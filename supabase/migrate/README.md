@@ -1,5 +1,7 @@
 # Tokyo → Frankfurt copy (Part 2, 29 October 2026)
 
+> **RETIRED, 2 December 2026.** The Tokyo project was deleted, so these files no longer run (`migrate.js` stops straight away). They're kept only as a record of how the move was done. A final copy of the Tokyo database is in the sailapp141 Drive: Old (Retired) Sail la Vie files → Maintenance folders → SailLaVie-backups.
+
 A one-off tool. Double-click the files in order:
 
 | File | What it does | Changes anything? |

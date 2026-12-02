@@ -1,4 +1,7 @@
 // =====================================================================
+// RETIRED 02.12.2026: the Tokyo project was deleted, so this script can no
+// longer run. Kept only as a record of how the move was done.
+// =====================================================================
 // NimoSail: copy everything from Tokyo to Frankfurt (Part 2, 29.10.2026)
 // =====================================================================
 // Run it with the .bat files in this folder, not by hand:
@@ -226,6 +229,11 @@ function ask(question){
 
 // ---------- main ----------
 async function main(){
+  // 02.12.2026: Tokyo is deleted. Stop before touching anything, so step 3
+  // can never empty Frankfurt by mistake.
+  log('RETIRED: the Tokyo project was deleted on 02.12.2026. Nothing was changed.');
+  process.exitCode = 1;
+  return;
   const mode = process.argv[2];
   fs.appendFileSync(LOG_FILE, '\n===== ' + new Date().toISOString() + ' ' + mode + ' =====\n');
   const s = readSecrets();

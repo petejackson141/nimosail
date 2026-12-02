@@ -6,6 +6,8 @@ sign-up trigger, photo storage and live updates.
 
 - **Moving to a new Supabase project** (e.g. Tokyo → Frankfurt): run this file
   in the new project's SQL Editor, then follow the "by hand" steps at the top of it.
+  (The old Tokyo project, `opejqowgcjltanvgxmxn`, was deleted on 2 December 2026;
+  the live project is Frankfurt, `lccwbkarqjohunofsghd`.)
 - **Every time the database changes**, update this file too, so it always
   matches the real database.
 - **Every new table needs a GRANT line** (section 1b of the master file) as well
