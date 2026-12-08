@@ -1,5 +1,5 @@
 // NimoSail - put a backup BACK into a Supabase project.
-// Run it with scripts\7-restore-data.bat (double-click).
+// Run it with scripts\7-restore-data.bat (Windows) or scripts/7-restore-data.command (Mac).
 //
 // When you'd use it:
 //   * The Supabase project is lost or broken, and you've made a new one.
@@ -27,12 +27,13 @@
 // backup's copy, so running it twice is safe.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 
 const LIVE_URL    = 'https://lccwbkarqjohunofsghd.supabase.co';   // the current live project: Frankfurt (NimoSail) since 29.10.2026
-const KEY_FILE    = 'C:\\Users\\Pete\\NimoSail-keys\\restore-target-secret-key.txt';
-const BACKUP_ROOT = process.env.NMS_BACKUP_ROOT || 'C:\\Users\\Pete\\NimoSail-backups';
+const KEY_FILE    = path.join(os.homedir(), 'NimoSail-keys', 'restore-target-secret-key.txt');   // os.homedir() = C:\Users\Pete on Windows, /Users/petejackson on the Mac
+const BACKUP_ROOT = process.env.NMS_BACKUP_ROOT || path.join(os.homedir(), 'NimoSail-backups');
 // Order matters: accounts first, then tables that point at them.
 const TABLES      = ['profiles', 'public_profiles', 'boats', 'crew', 'trips', 'noticeboard', 'friendships', 'sail_shares', 'feedback', 'blocks'];   // sail_shares added 04.11.2026, blocks 23.11.2026 (older backups have no blocks: skipped)
 const BUCKET      = 'trip-photos';

@@ -1,5 +1,5 @@
 // NimoSail - full backup of the Supabase data and photos to this laptop.
-// Run it with scripts\5-backup-data.bat (double-click). Read-only: it never
+// Run it with scripts\5-backup-data.bat (Windows) or scripts/5-backup-data.command (Mac). Read-only: it never
 // changes anything in Supabase.
 //
 // What it saves, in C:\Users\Pete\NimoSail-backups\<date-time>\ :
@@ -17,11 +17,12 @@
 // (Supabase -> Project Settings -> API Keys -> the secret / service_role key).
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const SUPABASE_URL = 'https://lccwbkarqjohunofsghd.supabase.co';   // Frankfurt (NimoSail), live since 29.10.2026
-const KEY_FILE     = 'C:\\Users\\Pete\\NimoSail-keys\\supabase-secret-key.txt';
-const BACKUP_ROOT  = 'C:\\Users\\Pete\\NimoSail-backups';
+const KEY_FILE     = path.join(os.homedir(), 'NimoSail-keys', 'supabase-secret-key.txt');   // os.homedir() = C:\Users\Pete on Windows, /Users/petejackson on the Mac
+const BACKUP_ROOT  = path.join(os.homedir(), 'NimoSail-backups');
 const TABLES       = ['profiles', 'public_profiles', 'boats', 'crew', 'trips', 'noticeboard', 'friendships', 'sail_shares', 'feedback', 'blocks'];   // sail_shares added 04.11.2026, blocks 23.11.2026
 const BUCKETS      = ['trip-photos'];
 
