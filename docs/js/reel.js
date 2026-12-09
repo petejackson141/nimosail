@@ -184,8 +184,8 @@ const REEL_MAP_PAD = { x: 140, top: 380, bottom: 680 }; // keep the track clear 
 function reelMapView(path){
   const W = REEL_W/2, H = REEL_H/2;
   const p0 = path.map(p=>reelProject(p.lng, p.lat, 0));
-  const minX=Math.min(...p0.map(p=>p.x)), maxX=Math.max(...p0.map(p=>p.x));
-  const minY=Math.min(...p0.map(p=>p.y)), maxY=Math.max(...p0.map(p=>p.y));
+  const xs = p0.map(p=>p.x), ys = p0.map(p=>p.y);
+  const minX=arrMin(xs), maxX=arrMax(xs), minY=arrMin(ys), maxY=arrMax(ys); // not Math.min(...): long tracks overflow it
   const availW = W - REEL_MAP_PAD.x, availH = H - (REEL_MAP_PAD.top + REEL_MAP_PAD.bottom)/2;
   const zoom = Math.max(1, Math.min(16, Math.log2(Math.min(availW/Math.max(maxX-minX,1e-6), availH/Math.max(maxY-minY,1e-6)))));
   // centre the track in the space between the title and the numbers

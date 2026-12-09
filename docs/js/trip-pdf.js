@@ -332,9 +332,10 @@ function tpStaticMapUrl(path, style, pal, w, h){
 // are only used if the page has less room left.
 function tpTrackAspect(path){ // height ÷ width of the track on a map
   const lats = path.map(p=>p.lat), lngs = path.map(p=>p.lng);
-  const midLat = (Math.min(...lats)+Math.max(...lats))/2;
-  const latSpan = (Math.max(...lats)-Math.min(...lats)) || 0.002;
-  const lngSpan = ((Math.max(...lngs)-Math.min(...lngs)) * Math.max(Math.cos(midLat*Math.PI/180),0.01)) || 0.002;
+  const minLat = arrMin(lats), maxLat = arrMax(lats), minLng = arrMin(lngs), maxLng = arrMax(lngs); // not Math.min(...): long tracks overflow it
+  const midLat = (minLat+maxLat)/2;
+  const latSpan = (maxLat-minLat) || 0.002;
+  const lngSpan = ((maxLng-minLng) * Math.max(Math.cos(midLat*Math.PI/180),0.01)) || 0.002;
   return latSpan/lngSpan;
 }
 function tpRouteHeights(trip, w, maxH){
@@ -379,7 +380,7 @@ function tpMapImageFor(trip, w, h){
 function tpMapSvg(path, w, h, pal){
   pal = Object.assign({water:TP.water, grid:'#9FC3D1', label:'#5C7A8F', track:TP.navy, halo:'#FFFFFF', start:'#2E8B57', end:TP.coral, frame:TP.navy}, pal||{});
   const lats = path.map(p=>p.lat), lngs = path.map(p=>p.lng);
-  const minLat=Math.min(...lats), maxLat=Math.max(...lats), minLng=Math.min(...lngs), maxLng=Math.max(...lngs);
+  const minLat=arrMin(lats), maxLat=arrMax(lats), minLng=arrMin(lngs), maxLng=arrMax(lngs); // not Math.min(...): long tracks overflow it
   const midLat=(minLat+maxLat)/2, midLng=(minLng+maxLng)/2;
   const lngScale = Math.max(Math.cos(midLat*Math.PI/180), 0.01);
   const latSpan = (maxLat-minLat) || 0.002, lngSpan = ((maxLng-minLng)*lngScale) || 0.002;

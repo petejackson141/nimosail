@@ -83,8 +83,8 @@ function gpxStats(points){
   for(let i=1;i<pts.length;i++) nm += haversineNm(pts[i-1], pts[i]);
   const timed = pts.filter(p=>p.t!=null);
   const times = timed.map(p=>p.t);
-  const start = times.length ? Math.min(...times) : null;
-  const end   = times.length ? Math.max(...times) : null;
+  const start = times.length ? arrMin(times) : null; // not Math.min(...): long tracks overflow it
+  const end   = times.length ? arrMax(times) : null;
   const secs = times.length>1 ? Math.round((end - start)/1000) : 0;
   const allTimed = timed.length === pts.length;
   let maxKt = 0;

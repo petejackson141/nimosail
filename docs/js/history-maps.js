@@ -123,7 +123,7 @@ async function thumbFetchJpeg(url){
 function historyTrackSvg(path){
   const mercY = lat=>{ const s = Math.sin(lat*Math.PI/180); return -Math.log((1+s)/(1-s))/(4*Math.PI); };
   const xs = path.map(p=>p.lng/360), ys = path.map(p=>mercY(p.lat));
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const minX = arrMin(xs), maxX = arrMax(xs), minY = arrMin(ys), maxY = arrMax(ys); // not Math.min(...): long tracks overflow it
   const pad = 18, w = THUMB_W, h = THUMB_H;
   const sc = Math.min((w-2*pad)/Math.max(maxX-minX, 1e-9), (h-2*pad)/Math.max(maxY-minY, 1e-9));
   const ox = (w - (maxX-minX)*sc)/2, oy = (h - (maxY-minY)*sc)/2;
@@ -1095,7 +1095,7 @@ function stopLiveConnCheck(){
 
 function buildPortholeSvg(path, live, sys, boxW, boxH){
   const lats = path.map(p=>p.lat), lngs = path.map(p=>p.lng);
-  const minLat=Math.min(...lats), maxLat=Math.max(...lats), minLng=Math.min(...lngs), maxLng=Math.max(...lngs);
+  const minLat=arrMin(lats), maxLat=arrMax(lats), minLng=arrMin(lngs), maxLng=arrMax(lngs); // not Math.min(...): long tracks overflowed it (09.12.2026)
   // The SVG's own viewBox now matches the actual box it's dropped into
   // (square porthole in-app, wide banner in the PDF cards) instead of
   // always being a fixed 260×260 square. That square used to get forced

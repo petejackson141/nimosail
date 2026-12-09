@@ -135,7 +135,24 @@ async function copyShareTextToClipboard(text){
     return false;
   }
 }
+// Backing out of the share sheet ("Share canceled" on Android, AbortError in
+// browsers) or a second tap while it's still opening ("Can't share while
+// sharing is in progress") isn't a failure: it ends quietly instead of being
+// thrown to the caller and logged as "PDF generation failed" (09.12.2026).
+function isShareCancel(e){
+  if(e && e.name === 'AbortError') return true;
+  const msg = (e && e.message) || String(e || '');
+  return /share canceled|share cancelled|sharing is in progress|abort/i.test(msg);
+}
 async function shareOrDownloadFile(blob, fileName, mimeType, title, downloadedToastKey, text){
+  try{
+    await shareOrDownloadFileInner(blob, fileName, mimeType, title, downloadedToastKey, text);
+  }catch(e){
+    if(isShareCancel(e)) return;
+    throw e;
+  }
+}
+async function shareOrDownloadFileInner(blob, fileName, mimeType, title, downloadedToastKey, text){
   await copyShareTextToClipboard(text);
   if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
     const { Filesystem, Share } = window.Capacitor.Plugins;
@@ -163,6 +180,13 @@ async function shareOrDownloadFile(blob, fileName, mimeType, title, downloadedTo
 }
 
 /* ---------- utils ---------- */
+// Lowest / highest number in a list, checked one at a time. Use these instead
+// of Math.min(...list) for anything as long as a GPS track: spreading a long
+// list into Math.min/max hits the phone's limit on function arguments and
+// crashes with "RangeError: Maximum call stack size exceeded" (seen 3-7 Dec
+// 2026 on the live screen's porthole map). (09.12.2026)
+function arrMin(list){ let m = Infinity;  for(let i=0;i<list.length;i++) if(list[i] < m) m = list[i]; return m; }
+function arrMax(list){ let m = -Infinity; for(let i=0;i<list.length;i++) if(list[i] > m) m = list[i]; return m; }
 function escapeHtml(s){
   return (s||'').toString().replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
