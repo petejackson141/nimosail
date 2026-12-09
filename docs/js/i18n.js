@@ -123,6 +123,7 @@ const TRANSLATIONS = {
   'active.seaState': 'Sea State',
   'active.skipper': 'Skipper',
   'active.temperature': 'Temperature',
+  'active.tempSign': 'Make it below zero / above zero',
   'active.title': 'Active Journey Log',
   'active.unitsHint': 'Units for this log entry — flip anytime, doesn\'t change your default',
   'active.waveDir': 'Wave Direction',
@@ -781,6 +782,7 @@ const TRANSLATIONS = {
   'active.seaState': 'Estado del Mar',
   'active.skipper': 'Patrón',
   'active.temperature': 'Temperatura',
+  'active.tempSign': 'Cambiar a bajo cero / sobre cero',
   'active.title': 'Registro de Travesía Activa',
   'active.unitsHint': 'Unidades para este registro — cámbialas cuando quieras, no afecta tu valor predeterminado',
   'active.waveDir': 'Dirección del Oleaje',
@@ -1251,6 +1253,7 @@ const TRANSLATIONS = {
   'active.seaState': 'מצב הים',
   'active.skipper': 'רב חובל',
   'active.temperature': 'טמפרטורה',
+  'active.tempSign': 'החלפה בין מתחת לאפס למעל אפס',
   'active.title': 'רישום שיט פעיל',
   'active.unitsHint': 'יחידות לרישום זה — ניתן להחליף בכל עת, זה לא משנה את ברירת המחדל שלכם',
   'active.waveDir': 'כיוון הגלים',
@@ -1801,6 +1804,7 @@ const TRANSLATIONS = {
   'active.seaState': 'Estado do Mar',
   'active.skipper': 'Comandante',
   'active.temperature': 'Temperatura',
+  'active.tempSign': 'Mudar para abaixo de zero / acima de zero',
   'active.title': 'Registo de Travessia Ativa',
   'active.unitsHint': 'Unidades para este registo — muda-as quando quiseres, não altera o teu padrão',
   'active.waveDir': 'Direção da Ondulação',
@@ -2459,6 +2463,7 @@ function applyStaticTranslations(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = t(el.getAttribute('data-i18n-ph')); });
   document.querySelectorAll('[data-i18n-title]').forEach(el=>{ el.title = t(el.getAttribute('data-i18n-title')); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
   document.documentElement.lang = currentLang;
   document.documentElement.dir = (currentLang==='he') ? 'rtl' : 'ltr';
   document.querySelectorAll('#languageChips .chip').forEach(el=>{ el.classList.toggle('active', el.getAttribute('data-lang')===currentLang); });

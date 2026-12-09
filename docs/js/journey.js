@@ -101,6 +101,17 @@ function updateTempLabel(){
   const v = document.getElementById('temp').value;
   document.getElementById('tempVal').textContent = v+'°C';
 }
+// The ± button next to the temperature box (09.12.2026). Number keyboards on
+// Samsung and iPhone have no minus key, so: type 5, tap ±, and it becomes −5
+// (tap again for 5). Kept inside the box's own range (−20 to 50 °C).
+function toggleTempSign(){
+  const el = document.getElementById('temp');
+  const v = parseFloat(el.value);
+  if(!v) return;                       // empty or 0: nothing to flip
+  const min = parseFloat(el.min), max = parseFloat(el.max);
+  el.value = Math.max(min, Math.min(max, -v));
+  updateTempLabel();
+}
 function updateGustsLabel(){
   const kts = parseFloat(document.getElementById('gusts').value)||0;
   document.getElementById('gustsVal').textContent = fmtSpeed(kts, activeUnitSystem);
