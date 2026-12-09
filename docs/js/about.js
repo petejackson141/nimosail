@@ -27,6 +27,12 @@ const PRIVACY_URL      = 'https://petejackson141.github.io/nimosail/privacy.html
 const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
 // Newest first. Add a line here with each release worth telling people about.
 const WHATS_NEW = [
+  { version: '09.12.2026', items: [
+    'Sharing a sail\'s PDF: the crew message is now copied for you, ready to paste into the WhatsApp chat with the PDF.',
+    'A new ± button for temperatures below zero.',
+    'A new NimoSail start-up screen.',
+    'Long sails no longer cause problems on the live map, and sharing and loading friends are more reliable.'
+  ]},
   { version: '18.11.2026', items: [
     'You can now report a sailor or a sail that breaks the rules, and block anyone you don\'t want contact with. Open their profile and tap Report or Block. Blocked sailors are listed in Settings › Account.',
     'Signing out now removes your logbook from this phone, so the next person to sign in on it only sees their own. It comes back when you sign in again. If a sail hasn\'t uploaded yet, NimoSail warns you first.'
