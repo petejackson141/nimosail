@@ -322,6 +322,19 @@ function personName(p){ return (p && (p.display_name || p.username)) || t('defau
 /* ---------- loading ---------- */
 // Pulls this person's public card, every friendship row they're part of, and
 // the public cards of everyone on the other side of those rows.
+// Waking the phone after hours: the 20-second friends check can fire before
+// Supabase has renewed the sign-in pass (it lasts an hour). The request then
+// goes out with an expired pass ("JWT expired", PGRST303) or none, so it's
+// treated as signed out ("permission denied for table friendships", 42501).
+// Seen 21 Nov - 4 Dec 2026. These two codes get one renew-and-retry before
+// anything is reported; a real permissions problem still fails the retry and
+// is reported as usual. (09.12.2026)
+let _friendsAuthRetried = false;
+function isAuthTimingError(e){
+  const code = (e && e.code) || '';
+  const msg = (e && e.message) || String(e || '');
+  return code === '42501' || code === 'PGRST303' || /JWT expired|permission denied for table/i.test(msg);
+}
 async function loadFriendsData(){
   if(!state.user){ resetFriendsState(); refreshFriendsUI(); return; }
   if(friendsState.loading){ _friendsReloadQueued = true; return; } // one more pass once this finishes
@@ -357,11 +370,23 @@ async function loadFriendsData(){
     unchanged = friendsState.loaded && !friendsState.failed &&
       JSON.stringify([friendsState.me, friendsState.rows, friendsState.people]) === JSON.stringify([mine.data || null, rows, people]);
     friendsState = { loaded:true, loading:false, failed:false, me: mine.data || null, rows, people };
+    _friendsAuthRetried = false;
   }catch(e){
     // No signal: expected, and the next check (every 20 s) will try again — so warn, don't report
     if(isNetworkError(e)) console.warn('friends load failed (no connection)', e);
-    else console.error('friends load failed', e);
-    friendsState.failed = !friendsState.loaded;
+    else if(isAuthTimingError(e) && !_friendsAuthRetried){
+      // Sign-in pass not renewed yet: renew it now and load again straight away
+      // (the reload runs through _friendsReloadQueued, just below the finally).
+      console.warn('friends load: sign-in pass expired, renewing and retrying', e);
+      _friendsAuthRetried = true;
+      try{ await getSupabaseClient().auth.refreshSession(); }catch(err){ console.warn('session refresh failed', err); }
+      _friendsReloadQueued = true;
+    }
+    else{
+      console.error('friends load failed', e);
+      _friendsAuthRetried = false;
+      friendsState.failed = !friendsState.loaded;
+    }
   }finally{
     friendsState.loading = false;
   }
