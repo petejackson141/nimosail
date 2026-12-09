@@ -6,7 +6,8 @@
 //      phone's share sheet then gets the PDF plus a ready-made message naming
 //      the crew, so you just pick the WhatsApp group / email.
 //   2. Send the track (GPX) — a standard .gpx file of the GPS track that opens
-//      in Navionics, Google Earth and most sailing apps. Only for tracked sails.
+//      in Navionics and most sailing and chart apps (not Google Earth on phones,
+//      which can't open GPX — wording fixed 09.12.2026). Only for tracked sails.
 //   3. Send to a friend's app — puts a copy of the sail in a NimoSail
 //      friend's account. It waits in their History ("Pete sent you a sail")
 //      until they add it or decline. Uses the `sail_shares` table

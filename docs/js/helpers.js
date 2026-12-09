@@ -113,7 +113,30 @@ function waitForImagesToLoad(container){
 // via the Share plugin. Both plugins are registered on window.Capacitor.Plugins
 // once installed + synced — no bundler/import needed for this vanilla-JS app.
 // `text` (optional) = a message sent with the file, e.g. the crew message from share.js
+// WhatsApp drops the text when a file is sent as a document (PDF, GPX), so the
+// message is ALSO copied to the clipboard first, with a toast telling the user
+// to paste it into the chat (09.12.2026). Email and most other apps still get
+// the text with the file as before.
+async function copyShareTextToClipboard(text){
+  if(!text) return false;
+  try{
+    const Clip = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Clipboard;
+    if(Clip && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
+      await Clip.write({ string: text });   // @capacitor/clipboard (native, reliable)
+    } else if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);   // browser fallback (web version)
+    } else {
+      return false;
+    }
+    showToast(t('toast.shareTextCopied'));
+    return true;
+  }catch(e){
+    console.warn('Copying the share message failed', e);
+    return false;
+  }
+}
 async function shareOrDownloadFile(blob, fileName, mimeType, title, downloadedToastKey, text){
+  await copyShareTextToClipboard(text);
   if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
     const { Filesystem, Share } = window.Capacitor.Plugins;
     const base64Data = await new Promise((resolve, reject)=>{
