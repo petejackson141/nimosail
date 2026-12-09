@@ -16,6 +16,8 @@
 //     (everything is wrapped in try/catch)
 //   * the same problem is only sent once per session (a repeat count is kept)
 //   * at most 20 reports per session
+//   * no-signal failures ("Failed to fetch" etc.) are ignored, not reported
+//     (09.12.2026), so being out of range never triggers an error email
 //   * reports wait on the phone while offline or signed out, and are sent
 //     when the app is next online and signed in (at most 30 kept waiting)
 //   * Android crashes that close the app are reported separately by Google
@@ -31,7 +33,13 @@
   let sentThisSession = 0, flushing = false;
 
   // Noise that isn't ours to fix: browser quirks, extensions, cross-origin "Script error."
-  const IGNORE = [/ResizeObserver loop/i, /^Script error\.?$/i, /chrome-extension:|moz-extension:/i, /Non-Error promise rejection captured/i];
+  // Last entry (09.12.2026): a request that never reached the server because
+  // there was no signal (e.g. out at sea) — not a bug, so it never goes in the
+  // log or the daily error email, wherever in the app it happens. Same wording
+  // as isNetworkError() in helpers.js: Chrome/Android "Failed to fetch",
+  // Firefox "NetworkError", Safari/iOS "Load failed", "Network request failed".
+  const IGNORE = [/ResizeObserver loop/i, /^Script error\.?$/i, /chrome-extension:|moz-extension:/i, /Non-Error promise rejection captured/i,
+                  /Failed to fetch|NetworkError|Load failed|Network request failed/i];
 
   const cut = (s, n)=> s==null ? null : String(s).slice(0, n);
   function platform(){
