@@ -663,7 +663,7 @@
     background:rgba(20,43,68,.82); color:#fff; border-radius:999px; padding:6px 11px 6px 8px; font-size:11px; font-weight:600; box-shadow:var(--shadow); pointer-events:none; }
   .map-wind-badge svg{ width:14px; height:14px; flex:0 0 auto; }
   /* "full screen" corner button, and the ✕ that closes full screen */
-  .map-expand-btn{ position:absolute; top:70px; right:10px; z-index:1100; width:34px; height:34px; border-radius:10px; border:none;
+  .map-expand-btn{ position:absolute; top:84px; right:10px; z-index:1100; width:34px; height:34px; border-radius:10px; border:none;
     background:rgba(20,43,68,.82); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); cursor:pointer; padding:0; }
   .map-expand-btn svg{ width:17px; height:17px; }
   .map-fs-close{ display:none; position:absolute; top:calc(10px + env(safe-area-inset-top)); right:10px; z-index:1300; width:42px; height:42px;
@@ -1258,6 +1258,11 @@ html[dir="rtl"] .ab-chev, html[dir="rtl"] .fr-chev, html[dir="rtl"] .cal-nav svg
 /* numbers and names keep their own direction: "14.6 NM", "8–17 kts", "+972 …" */
 html[dir="rtl"] :is(.stat-value, .nt-stat-value, .map-stats-overlay b, .wx-cell b, .range-value){ unicode-bidi:plaintext; }
 html[dir="rtl"] .range-value{ text-align:right; }
+/* the number font has no Hebrew letters: show the small Hebrew unit in the normal text font, upright */
+html[dir="rtl"] .stat-unit{ font-family:var(--font-body); font-style:normal; letter-spacing:0; }
+html[dir="rtl"] .map-stats-overlay div b{ line-height:20px; }
+/* certificate and PDF: a gap on both sides, as "NM" sits to the right of its number and "שע׳" to the left */
+:is(.cert-a4, .tp-page)[dir="rtl"] :is(.cert-stat-v, .n-band-stat b, .y-stat b, .m-stat b) small{ margin:0 3px; }
 /* a touch smaller, so the longer Hebrew words fit their boxes */
 html[dir="rtl"] .wx-cell b{ font-size:12.5px; }
 html[dir="rtl"] .wp-val{ font-size:13px; }

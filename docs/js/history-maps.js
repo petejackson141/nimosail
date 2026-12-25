@@ -143,8 +143,12 @@ function historyTrackSvg(path){
 function fmtDuration(secs){
   secs = secs||0;
   const h = Math.floor(secs/3600), m = Math.floor((secs%3600)/60);
+  // Hebrew: "2:10 שע׳" (or "45 דק׳"). The English way, a letter stuck to each number, is hard to read in Hebrew.
+  if(currentLang==='he') return h>0 ? `${h}:${String(m).padStart(2,'0')} ${t('unit.hourAbbr')}` : `${m} ${t('unit.minAbbr')}`;
   return h>0 ? `${h}${t('unit.hourAbbr')} ${m}${t('unit.minAbbr')}` : `${m}${t('unit.minAbbr')}`;
 }
+// The same for a big stat box: in Hebrew the unit is shown small, like "8.3 NM".
+function durationStat(secs){ return currentLang==='he' ? statWithUnit(fmtDuration(secs)) : fmtDuration(secs); }
 
 /* ============================================================
    GALLERY
@@ -243,7 +247,7 @@ async function openTripDetail(id, from, friendView){
       : `<p style="margin-top:12px;font-size:13px;">${d.toLocaleDateString(currentLocale(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${d.toLocaleTimeString(currentLocale(),{hour:'numeric',minute:'2-digit'})}${boat?' · '+bdi(escapeHtml(boat.name)):''}${trip.place?' · 📍&nbsp;'+bdi(escapeHtml(trip.place)):''}</p>`}
 
     <div class="stat-card stat-grid detail-stats" style="margin-top:14px;">
-      <div class="cell"><div class="stat-label">${t('detail.elapsed')}</div><div class="stat-value">${fmtDuration(trip.elapsedSeconds)}</div></div>
+      <div class="cell"><div class="stat-label">${t('detail.elapsed')}</div><div class="stat-value">${durationStat(trip.elapsedSeconds)}</div></div>
       <div class="cell"><div class="stat-label">${t('stat.distance')}</div><div class="stat-value">${statWithUnit(fmtDistance(trip.distanceNm||0))}</div></div>
       <div class="cell" style="margin-top:14px;"><div class="stat-label">${t('stat.avgSpeed')}</div><div class="stat-value">${statWithUnit(fmtSpeed(trip.avgSpeed||0))}</div></div>
       <div class="cell" style="margin-top:14px;"><div class="stat-label">${t('stat.maxSpeed')}</div><div class="stat-value">${tripMaxSpeed(trip)!=null ? statWithUnit(fmtSpeed(tripMaxSpeed(trip))) : '—'}</div></div>

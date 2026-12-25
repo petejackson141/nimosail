@@ -75,7 +75,7 @@ function renderProfileStats(){
   document.getElementById('profileStats').innerHTML = `<div class="stat-card stat-grid">
     <div class="cell"><div class="stat-label">${t('resume.totalSails')}</div><div class="stat-value">${state.tripIndex.length}</div></div>
     <div class="cell"><div class="stat-label">${t('resume.totalDistance')}</div><div class="stat-value">${nm.toFixed(1)}<span class="stat-unit"> NM</span></div></div>
-    <div class="cell"><div class="stat-label">${t('resume.timeAtSea')}</div><div class="stat-value">${fmtDuration(secs)}</div></div>
+    <div class="cell"><div class="stat-label">${t('resume.timeAtSea')}</div><div class="stat-value">${durationStat(secs)}</div></div>
     <div class="cell"><div class="stat-label">${t('profile.boatsSailed')}</div><div class="stat-value">${state.boats.length}</div></div>
   </div>`;
 }
@@ -117,7 +117,7 @@ function sailPostHtml(tr, avatar, who){
   const meta = [tr.place ? '📍 ' + bdi(escapeHtml(tr.place)) : '', boat ? '⛵ ' + bdi(escapeHtml(boat.name)) : ''].filter(Boolean).join(' · ');
   const chips = [];
   if(tr.distanceNm) chips.push('📏 ' + bdi(fmtDistance(tr.distanceNm)));
-  if(tr.elapsedSeconds) chips.push('⏱ ' + fmtDuration(tr.elapsedSeconds));
+  if(tr.elapsedSeconds) chips.push('⏱ ' + bdi(fmtDuration(tr.elapsedSeconds)));
   if(tr.avgSpeed) chips.push('💨 ' + bdi(fmtSpeed(tr.avgSpeed)));
   return `<div class="post-card" onclick="openTripDetail('${safeId(tr.id)}','profile')">
     <div class="post-head"><img src="${safeSrc(avatar)}" alt=""><div class="post-who"><div class="post-name">${who}</div><div class="post-when">${dateStr}</div></div><span class="post-badge sail">⛵ ${t('profile.postSail')}</span></div>
@@ -420,7 +420,7 @@ function renderResume(){
   const avg = secs>0 ? nm/(secs/3600) : 0;
   document.getElementById('resSails').textContent = trips.length;
   document.getElementById('resDist').innerHTML = fmtDistance(nm).replace(' ', '<span class="stat-unit"> ')+'</span>';
-  document.getElementById('resTime').textContent = fmtDuration(secs);
+  document.getElementById('resTime').innerHTML = durationStat(secs);
   document.getElementById('resAvg').innerHTML = fmtSpeed(avg).replace(' ', '<span class="stat-unit"> ')+'</span>';
   const el = document.getElementById('resumeList');
   el.innerHTML = trips.length ? trips.map(trip=>`<div class="trip-card" style="margin-top:12px;" onclick="openTripDetail('${safeId(trip.id)}')">

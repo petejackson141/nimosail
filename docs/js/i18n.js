@@ -1142,9 +1142,9 @@ const TRANSLATIONS = {
   'toast.tripLoadFail': 'לא ניתן היה לטעון את ההפלגה הזו',
   'toast.unitsMetric': 'יחידות ברירת מחדל: מטרי (קמ"ש, ק"מ)',
   'toast.unitsNautical': 'יחידות ברירת מחדל: ימי (קשר, מייל ימי)',
-  'unit.hourAbbr': 'ש',
+  'unit.hourAbbr': 'שע׳',
   'unit.metric': 'מטרי (קמ"ש / ק"מ)',
-  'unit.minAbbr': 'ד',
+  'unit.minAbbr': 'דק׳',
   'unit.nautical': 'ימי (קשר / מייל ימי)',
   // ---- Added 24.10.2026: newer phrases that had no Hebrew yet ----
   'action.delete': 'מחיקה',

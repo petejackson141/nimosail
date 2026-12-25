@@ -251,6 +251,9 @@ function certDistanceParts(nm){
 }
 function certDurationParts(secs){
   const h = Math.floor((secs||0)/3600), m = Math.floor(((secs||0)%3600)/60);
+  if(currentLang==='he'){ // "2:10 שע׳", as everywhere else in the app
+    return { value: h>0 ? `${h.toLocaleString(certLocale())}:${String(m).padStart(2,'0')}<small>${t('unit.hourAbbr')}</small>` : `${m}<small>${t('unit.minAbbr')}</small>` };
+  }
   return { value: `${h.toLocaleString(certLocale())}<small>${t('unit.hourAbbr')}</small> ${m}<small>${t('unit.minAbbr')}</small>` };
 }
 

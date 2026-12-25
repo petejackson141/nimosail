@@ -95,7 +95,9 @@ function tripPdfData(trip){
   const maxSpd = tripMaxSpeed(trip);
   const stats = [
     {value:num(fmtDistance(trip.distanceNm||0)), unit:distUnitLabel(), label:t('stat.distance'), icon:'pin'},
-    {value:fmtDuration(trip.elapsedSeconds), unit:'', label:t('detail.elapsed'), icon:'clock'},
+    (currentLang==='he' // "2:10" big and "שע׳" small, like the other numbers
+      ? {value:num(fmtDuration(trip.elapsedSeconds)), unit:fmtDuration(trip.elapsedSeconds).split(' ')[1], label:t('detail.elapsed'), icon:'clock'}
+      : {value:fmtDuration(trip.elapsedSeconds), unit:'', label:t('detail.elapsed'), icon:'clock'}),
     {value:num(fmtSpeed(trip.avgSpeed||0)), unit:speedUnitLabel(), label:t('stat.avgSpeed'), icon:'gauge'},
     // Max speed only when it was really measured or typed in (see tripMaxSpeed)
     ...(maxSpd!=null ? [{value:num(fmtSpeed(maxSpd)), unit:speedUnitLabel(), label:t('stat.maxSpeed'), icon:'gauge'}] : []),

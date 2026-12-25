@@ -893,7 +893,7 @@ function friendStatsHtml(list){
   return `<div class="stat-card stat-grid">
     <div class="cell"><div class="stat-label">${t('friends.statSails')}</div><div class="stat-value">${list.length}</div></div>
     <div class="cell"><div class="stat-label">${t('friends.statDistance')}</div><div class="stat-value">${nm.toFixed(1)}<span class="stat-unit"> NM</span></div></div>
-    <div class="cell"><div class="stat-label">${t('friends.statTime')}</div><div class="stat-value">${fmtDuration(secs)}</div></div>
+    <div class="cell"><div class="stat-label">${t('friends.statTime')}</div><div class="stat-value">${durationStat(secs)}</div></div>
     <div class="cell"><div class="stat-label">${t('friends.statLongest')}</div><div class="stat-value">${longest.toFixed(1)}<span class="stat-unit"> NM</span></div></div>
   </div>`;
 }
