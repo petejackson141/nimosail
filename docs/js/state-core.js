@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '25.12.2026.1030';
+const APP_VERSION = '25.12.2026.1100';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -210,6 +210,7 @@ async function boot(){
   const authReady = initAuth().catch(e => console.error('initAuth failed', e));
   currentLang = savedLanguage(); // the language chosen in Settings, or the one this phone started in
   applyStaticTranslations();
+  initAboutPage(); // about.js filled in the version and copyright lines before the language was known
   renderWebPushUI(); // push.js: Settings > Notifications card (iPhone / browser version only)
 
   await applyThemePreference();

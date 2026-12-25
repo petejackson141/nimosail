@@ -35,7 +35,7 @@ function renderLastSail(){
   const dateStr = new Date(last.date).toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'});
   // <bdi> keeps each part whole: in Hebrew, "14.6 NM" and "3ש 0ד" side by side got mixed together
   const meta = [fmtDistance(last.distanceNm||0), last.elapsedSeconds ? fmtDuration(last.elapsedSeconds) : '', dateStr, last.place ? escapeHtml(last.place) : '']
-    .filter(Boolean).map(part => `<bdi>${part}</bdi>`).join(' · ');
+    .filter(Boolean).map(bdi).join(' · ');
   wrap.innerHTML = `<div class="nt-last-sail" onclick="openTripDetail('${safeId(last.id)}','home')">
     <span class="nt-ls-pin" aria-hidden="true">📍</span>
     <div class="nt-ls-text">

@@ -354,18 +354,19 @@ function wxSummarise(samples, departure){
   if(dep!=null && !isNaN(dep) && s.length>1){
     const diff = peak.wind - dep;
     vs = Math.abs(diff)<3 ? {kind:'same', text:t('wx.vsSame')}
-       : diff>0 ? {kind:'up', text:t('wx.vsStronger', {n:wxSpd(diff), time:wxTime(peak.t)})}
-       : {kind:'down', text:t('wx.vsLighter', {n:wxSpd(-diff)})};
+       : diff>0 ? {kind:'up', text:isolateUnits(t('wx.vsStronger', {n:wxSpd(diff), time:wxTime(peak.t)}))}
+       : {kind:'down', text:isolateUnits(t('wx.vsLighter', {n:wxSpd(-diff)}))};
   }
+  const ahead = currentLang==='he' ? '←' : '→'; // "onwards" points left when you read right to left
   return {
-    text: parts.join(' '),
+    text: isolateUnits(parts.join(' ')),
     vs,
-    windRange: `${Math.round(wxSpdVal(low.wind))}–${wxSpd(peak.wind)}`,
-    maxGust: maxGust!=null ? wxSpd(maxGust) : '—',
-    shift: bigShift ? `${wxCompass(first.dir)} → ${wxCompass(last.dir)}` : t('wx.steadyDir', {dir:wxCompass(first.dir)}),
-    pressure: presDiff==null ? '—' : (Math.abs(presDiff)<1.5 ? '→ ' + t('wx.steady') : (presDiff<0 ? '↘ ' : '↗ ') + (presDiff>0?'+':'') + Math.round(presDiff) + ' hPa'),
-    waves: waves.length ? Math.max(...waves).toFixed(1)+' m' : '—',
-    temp: temps.length ? `${Math.round(Math.min(...temps))}–${Math.round(Math.max(...temps))}°C` : '—',
+    windRange: isolateLtr(`${Math.round(wxSpdVal(low.wind))}–${wxSpd(peak.wind)}`),
+    maxGust: maxGust!=null ? isolateLtr(wxSpd(maxGust)) : '—',
+    shift: bigShift ? `${wxCompass(first.dir)} ${ahead} ${wxCompass(last.dir)}` : t('wx.steadyDir', {dir:wxCompass(first.dir)}),
+    pressure: presDiff==null ? '—' : (Math.abs(presDiff)<1.5 ? ahead + ' ' + t('wx.steady') : isolateLtr((presDiff<0 ? '↘ ' : '↗ ') + (presDiff>0?'+':'') + Math.round(presDiff) + ' hPa')),
+    waves: waves.length ? isolateLtr(Math.max(...waves).toFixed(1)+' m') : '—',
+    temp: temps.length ? isolateLtr(`${Math.round(Math.min(...temps))}–${Math.round(Math.max(...temps))}°C`) : '—',
   };
 }
 
@@ -458,7 +459,7 @@ function sailWeatherInnerHtml(trip, readOnly){
       ? `<div class="wx-obs filled" id="wxObsBox" onclick="editSailWeatherObs()"><b>${t('wx.yourObs')} <span>✎</span></b><p>${escapeHtml(obs)}</p></div>`
       : `<div class="wx-obs" id="wxObsBox" onclick="editSailWeatherObs()">✎ ${t('wx.addObs')}</div>`;
   const tile = (label, val)=>`<div class="wx-cell"><small>${label}</small><b>${val}</b></div>`;
-  const rows = s.map(x=>`<tr><td>${wxTime(x.t)}</td><td>${wxSpd(x.wind)}</td><td>${x.gust!=null?Math.round(wxSpdVal(x.gust)):'—'}</td><td>${wxCompass(x.dir)}</td><td>${x.wave!=null?x.wave.toFixed(1)+' m':'—'}</td></tr>`).join('');
+  const rows = s.map(x=>`<tr><td>${wxTime(x.t)}</td><td>${bdi(wxSpd(x.wind))}</td><td>${x.gust!=null?Math.round(wxSpdVal(x.gust)):'—'}</td><td>${wxCompass(x.dir)}</td><td>${x.wave!=null?bdi(x.wave.toFixed(1)+' m'):'—'}</td></tr>`).join('');
 
   return `${title(t('wx.autoTag'))}
     <div class="card wx-card">

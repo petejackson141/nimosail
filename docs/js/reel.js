@@ -313,6 +313,7 @@ function reelDrawCover(ctx, img, x, y, w, h, scale, panX, panY){
 function reelText(ctx, text, x, y, font, color, align, spacing){
   ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'center'; ctx.textBaseline = 'alphabetic';
   if('letterSpacing' in ctx) ctx.letterSpacing = spacing ? spacing+'px' : '0px';
+  ctx.direction = /[\u0590-\u05FF]/.test(text) ? 'rtl' : 'ltr'; // so "14.6 NM" isn't turned round in Hebrew
   ctx.fillText(text, x, y);
   if('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }

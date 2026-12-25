@@ -43,8 +43,8 @@ function renderHistory(){
         : `<div class="trip-cover placeholder" data-thumb="${safeId(trip.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18l9-15 9 15z"/></svg></div>`}
       <div class="trip-body">
         <div class="trip-title">${escapeHtml(trip.title)}</div>
-        <div class="trip-meta">${trip.coverPhoto ? '' : `<span>📅 ${dateStr}</span>`}${trip.place && !trip.coverPhoto ? `<span>📍 ${escapeHtml(trip.place)}</span>` : ''}<span>⏱ ${dur}</span></div>
-        <div class="trip-meta"><span>📏 <b>${fmtDistance(trip.distanceNm||0)}</b></span><span>⚓ ${t('common.avgShort')} <b>${fmtSpeed(trip.avgSpeed||0)}</b></span></div>
+        <div class="trip-meta">${trip.coverPhoto ? '' : `<span>📅 ${dateStr}</span>`}${trip.place && !trip.coverPhoto ? `<span>📍 ${bdi(escapeHtml(trip.place))}</span>` : ''}<span>⏱ ${dur}</span></div>
+        <div class="trip-meta"><span>📏 <b>${bdi(fmtDistance(trip.distanceNm||0))}</b></span><span>⚓ ${t('common.avgShort')} <b>${bdi(fmtSpeed(trip.avgSpeed||0))}</b></span></div>
       </div>
     </div>`;
   }).join('');
@@ -178,7 +178,7 @@ async function renderGallery(){
     const d = new Date(trip.date);
     const dateStr = d.toLocaleDateString(currentLocale(),{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     return `<div class="gallery-date-group">
-      <div class="gallery-date-heading">${dateStr}${trip.title?`<span class="gallery-date-sub"> · ${escapeHtml(trip.title)}</span>`:''}</div>
+      <div class="gallery-date-heading">${bdi(dateStr)}${trip.title?`<span class="gallery-date-sub"> · ${bdi(escapeHtml(trip.title))}</span>`:''}</div>
       <div class="gallery-photo-grid">${trip.photos.map((p,pi)=>
         `<div class="gallery-photo-cell" onclick="openGalleryPhotoLightbox('${safeId(trip.id)}',${pi})"><img src="${safeSrc(p)}" loading="lazy"></div>`
       ).join('')}</div>
@@ -237,10 +237,10 @@ async function openTripDetail(id, from, friendView){
           <img class="trip-cover" src="${safeSrc(trip.coverPhoto)}" style="height:200px;">
           <div class="trip-cover-overlay">
             <div class="trip-cover-date">${d.toLocaleDateString(currentLocale(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${d.toLocaleTimeString(currentLocale(),{hour:'numeric',minute:'2-digit'})}</div>
-            ${trip.place || boat ? `<div class="trip-cover-place">${trip.place?'📍 '+escapeHtml(trip.place):''}${trip.place&&boat?' · ':''}${boat?escapeHtml(boat.name):''}</div>` : ''}
+            ${trip.place || boat ? `<div class="trip-cover-place">${trip.place?'📍 '+bdi(escapeHtml(trip.place)):''}${trip.place&&boat?' · ':''}${boat?bdi(escapeHtml(boat.name)):''}</div>` : ''}
           </div>
         </div>`
-      : `<p style="margin-top:12px;font-size:13px;">${d.toLocaleDateString(currentLocale(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${d.toLocaleTimeString(currentLocale(),{hour:'numeric',minute:'2-digit'})}${boat?' · '+escapeHtml(boat.name):''}${trip.place?' · 📍 '+escapeHtml(trip.place):''}</p>`}
+      : `<p style="margin-top:12px;font-size:13px;">${d.toLocaleDateString(currentLocale(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${d.toLocaleTimeString(currentLocale(),{hour:'numeric',minute:'2-digit'})}${boat?' · '+bdi(escapeHtml(boat.name)):''}${trip.place?' · 📍&nbsp;'+bdi(escapeHtml(trip.place)):''}</p>`}
 
     <div class="stat-card stat-grid detail-stats" style="margin-top:14px;">
       <div class="cell"><div class="stat-label">${t('detail.elapsed')}</div><div class="stat-value">${fmtDuration(trip.elapsedSeconds)}</div></div>
@@ -261,16 +261,16 @@ async function openTripDetail(id, from, friendView){
     <div class="card" style="padding:16px;">
       <div class="trip-meta">
         <span>${trip.weather?.sky?`${skyIcon(trip.weather.sky)} ${escapeHtml(skyLabel(trip.weather.sky))}`:''}</span>
-        <span>💨 ${escapeHtml(compassLabel(trip.weather?.windDir))||'—'} ${trip.weather?.windSpeed!=null?fmtSpeed(Number(trip.weather.windSpeed)||0):''}</span>
-        <span>${trip.weather?.gusts?`${t('detail.gustsShort')} ${fmtSpeed(Number(trip.weather.gusts)||0)}`:''}</span>
-        <span>🌊 ${escapeHtml(seaStateLabel(trip.weather?.seaState))||'—'}${trip.weather?.waveHeight?` (${Number(trip.weather.waveHeight)||0}m)`:''}${trip.weather?.waveDir?` ${t('detail.fromDir')} ${escapeHtml(compassLabel(trip.weather.waveDir))}`:''}</span>
-        <span>🌡 ${trip.weather?.temp?(Number(trip.weather.temp)||0)+'°C':'—'}</span>
+        <span>💨 ${escapeHtml(compassLabel(trip.weather?.windDir))||'—'} ${trip.weather?.windSpeed!=null?bdi(fmtSpeed(Number(trip.weather.windSpeed)||0)):''}</span>
+        <span>${trip.weather?.gusts?`${t('detail.gustsShort')} ${bdi(fmtSpeed(Number(trip.weather.gusts)||0))}`:''}</span>
+        <span>🌊 ${escapeHtml(seaStateLabel(trip.weather?.seaState))||'—'}${trip.weather?.waveHeight?` (${bdi((Number(trip.weather.waveHeight)||0)+'m')})`:''}${trip.weather?.waveDir?` ${t('detail.fromDir')}${currentLang==='he'?'':' '}${escapeHtml(compassLabel(trip.weather.waveDir))}`:''}</span>
+        <span>🌡 ${trip.weather?.temp?bdi((Number(trip.weather.temp)||0)+'°C'):'—'}</span>
       </div>
     </div>
 
     ${sailWeatherSectionHtml(trip, !!friendView)}
 
-    ${trip.notes ? `<div class="section-title">${t('active.notes')}</div><div class="card" style="padding:16px;"><p style="color:var(--ink);">${escapeHtml(trip.notes)}</p></div>` : ''}
+    ${trip.notes ? `<div class="section-title">${t('active.notes')}</div><div class="card" style="padding:16px;"><p class="detail-notes" style="color:var(--ink);">${escapeHtml(trip.notes)}</p></div>` : ''}
 
     ${tripSkipper ? `<div class="section-title">${t('active.skipper')}</div><div class="crew-chip-row">
       <div class="crew-chip active"><img src="${safeSrc(tripSkipper.photo||placeholderAvatar())}"><span>${escapeHtml(tripSkipper.name)}</span></div></div>` : ''}
@@ -830,9 +830,9 @@ function renderSpeedLegend(elId, sp, sys){
   if(!el) return;
   if(!sp || !trackSpeedColors){ el.style.display='none'; return; }
   el.style.display='flex';
-  el.innerHTML = `<span>${t('map.slow')} ${fmtSpeed(sp.range.lo, sys)}</span>`
-    + `<span class="speed-legend-bar" style="background:linear-gradient(90deg,${SPEED_COLORS.join(',')})"></span>`
-    + `<span>${fmtSpeed(sp.range.hi, sys)} ${t('map.fast')}</span>`;
+  el.innerHTML = `<span>${t('map.slow')} ${bdi(fmtSpeed(sp.range.lo, sys))}</span>`
+    + `<span class="speed-legend-bar" style="background:linear-gradient(${currentLang==='he'?-90:90}deg,${SPEED_COLORS.join(',')})"></span>`
+    + `<span>${currentLang==='he' ? t('map.fast')+' '+bdi(fmtSpeed(sp.range.hi, sys)) : fmtSpeed(sp.range.hi, sys)+' '+t('map.fast')}</span>`;
 }
 function renderMapStyleMenu(which){
   const menu = document.getElementById(which==='live' ? 'liveMapStyleMenu' : 'detailMapStyleMenu');
@@ -1158,7 +1158,7 @@ function buildPortholeSvg(path, live, sys, boxW, boxH){
       <line x1="${barX0}" y1="${barY}" x2="${barX0+barPx}" y2="${barY}" stroke="var(--navy)" stroke-width="2"/>
       <line x1="${barX0}" y1="${barY-4}" x2="${barX0}" y2="${barY+4}" stroke="var(--navy)" stroke-width="2"/>
       <line x1="${barX0+barPx}" y1="${barY-4}" x2="${barX0+barPx}" y2="${barY+4}" stroke="var(--navy)" stroke-width="2"/>
-      <text x="${w/2}" y="${barY+15}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--navy)" font-family="sans-serif">${barLabel}</text>
+      <text x="${w/2}" y="${barY+15}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--navy)" font-family="sans-serif">${isolateLtr(barLabel)}</text>
     </g>
   </svg>`;
 }

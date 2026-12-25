@@ -136,7 +136,7 @@ function renderBoats(){
     const sailsLabel = trips===1 ? t('boats.sailsSingular',{count:trips}) : t('boats.sailsPlural',{count:trips});
     return `<div class="${cardClass}" onclick='openBoatSheet(${JSON.stringify(b).replace(/'/g,"&apos;")})'>
       <img class="row-photo" src="${safeSrc(b.photo||placeholderAvatar())}">
-      <div class="row-info"><div class="name">${escapeHtml(b.name)}</div><div class="sub">${escapeHtml(b.type||'')}${b.type?' · ':''}${sailsLabel}</div></div>
+      <div class="row-info"><div class="name">${escapeHtml(b.name)}</div><div class="sub">${bdi(escapeHtml(b.type||''))}${b.type?' · ':''}${bdi(sailsLabel)}</div></div>
     </div>`;
   }).join('');
   updateViewToggleBtn('boats');
@@ -231,11 +231,11 @@ function renderCrew(){
   if(!shown.length){ el.className = ''; el.innerHTML = noSearchResultsHtml(); updateViewToggleBtn('crew'); return; }
   // Alphabetical by name — [...array] copies so .sort() doesn't reorder state.crew itself
   el.innerHTML = [...shown].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{
-    const contactBits = [c.phone, c.email].filter(Boolean).join(' · ');
+    const contactBits = [c.phone, c.email].filter(Boolean).map(x=>bdi(escapeHtml(x))).join(' · ');
     return `
     <div class="${cardClass}" onclick='openCrewSheet(${JSON.stringify(c).replace(/'/g,"&apos;")})'>
       <img class="row-photo round" src="${safeSrc(c.photo||placeholderAvatar())}">
-      <div class="row-info"><div class="name">${escapeHtml(c.name)}${c.friendUserId ? ` <span class="cf-badge">${t('cf.friendBadge')}</span>` : ''}</div><div class="sub">${escapeHtml(contactBits || c.note || '')}</div></div>
+      <div class="row-info"><div class="name">${escapeHtml(c.name)}${c.friendUserId ? ` <span class="cf-badge">${t('cf.friendBadge')}</span>` : ''}</div><div class="sub">${contactBits || bdi(escapeHtml(c.note || ''))}</div></div>
     </div>`;
   }).join('');
   updateViewToggleBtn('crew');

@@ -708,16 +708,16 @@ function renderProfileSailors(){
     ? `<div class="pf-crew-card pf-sailor-card me">
         <img src="${safeSrc(state.profile.avatar || friendsState.me.avatar_url || placeholderAvatar())}" alt="">
         <div class="nm">${escapeHtml((state.profile.name||'').trim() || personName(friendsState.me))}</div>
-        <div class="sb">@${escapeHtml(friendsState.me.username)}</div>
+        <div class="sb">${bdi('@'+escapeHtml(friendsState.me.username))}</div>
         <div class="pf-sailor-act"><span class="fr-status">${t('friends.you')}</span></div>
       </div>` : '';
   const cards = allSailors.list.map(p=>`<div class="pf-crew-card pf-sailor-card" onclick="openFriendPage('${safeId(p.user_id)}','profile')">
       <img src="${safeSrc(p.avatar_url || placeholderAvatar())}" alt="">
       <div class="nm">${escapeHtml(personName(p))}</div>
-      <div class="sb">${p.username ? '@'+escapeHtml(p.username) : ''}</div>
+      <div class="sb">${p.username ? bdi('@'+escapeHtml(p.username)) : ''}</div>
       ${loaded && friendsState.me ? `<div class="pf-sailor-act">${friendActionHtml(p.user_id)}</div>` : ''}
     </div>`).join('');
-  const hint = loaded && !friendsState.me ? `<div class="fr-hint" style="text-align:left;padding:0 2px 10px;">${t('friends.pickUsernameForList')}</div>` : '';
+  const hint = loaded && !friendsState.me ? `<div class="fr-hint" style="text-align:start;padding:0 2px 10px;">${t('friends.pickUsernameForList')}</div>` : '';
   const oldScroll = el.querySelector('.pf-crew-scroll');
   const keepLeft = oldScroll ? oldScroll.scrollLeft : 0; // redraws keep the row where it was swiped to
   el.innerHTML = (meCard || cards)
@@ -732,7 +732,7 @@ function friendRowHtml(p, actionHtml, onclick){
   return `<div class="row-card fr-row"${onclick ? ` onclick="${onclick}"` : ''}>
     <img class="row-photo round" src="${safeSrc((p && p.avatar_url) || placeholderAvatar())}" alt="">
     <div class="row-info"><div class="name">${escapeHtml(personName(p))}</div>
-      <div class="sub">${p && p.username ? '@'+escapeHtml(p.username) : ''}</div></div>
+      <div class="sub">${p && p.username ? bdi('@'+escapeHtml(p.username)) : ''}</div></div>
     ${actionHtml ? `<div class="fr-actions">${actionHtml}</div>` : ''}
   </div>`;
 }
@@ -765,7 +765,7 @@ function renderFriendsScreen(){
     if(document.getElementById('friendUsernameInput')){ /* keep the form as is */ }
     else meBox.innerHTML = `<div class="form-card">
       <div class="fr-card-title">${t('friends.chooseTitle')}</div>
-      <p class="fr-hint" style="margin:4px 0 12px;text-align:left;">${t('friends.chooseHint')}</p>
+      <p class="fr-hint" style="margin:4px 0 12px;text-align:start;">${t('friends.chooseHint')}</p>
       <input type="text" id="friendUsernameInput" maxlength="20" autocapitalize="words" autocomplete="off" spellcheck="false"
         placeholder="${t('friends.usernamePh')}" value="${me ? escapeHtml(me.username) : ''}">
       <div class="fr-error" id="friendUsernameError" style="display:none;"></div>
@@ -798,7 +798,7 @@ function renderFriendsScreen(){
     : `<div class="fr-hint" style="padding:14px 4px;">${t('friends.noFriends')}</div>`;
   if(SHOW_ALL_SAILORS_FOR_TESTING && me){
     html += `<div class="section-title">${t('friends.onApp')}</div>
-      <div class="fr-hint" style="text-align:left;padding:0 4px 8px;">${t('friends.onAppHint')}</div>` + allSailorsListHtml();
+      <div class="fr-hint" style="text-align:start;padding:0 4px 8px;">${t('friends.onAppHint')}</div>` + allSailorsListHtml();
   }
   lists.innerHTML = html;
   rerenderFriendSearch();
@@ -936,7 +936,7 @@ function friendPlanCardHtml(e){
   const p = dtParseDate(e.date);
   if(!p) return '';
   const n = noticeboardDaysFromToday(e.date);
-  const meta = [e.time ? '🕐 ' + escapeHtml(e.time) : '', e.place ? '📍 ' + escapeHtml(e.place) : '', e.boatName ? '⛵ ' + escapeHtml(e.boatName) : ''].filter(Boolean).join(' · ');
+  const meta = [e.time ? '🕐 ' + escapeHtml(e.time) : '', e.place ? '📍 ' + bdi(escapeHtml(e.place)) : '', e.boatName ? '⛵ ' + bdi(escapeHtml(e.boatName)) : ''].filter(Boolean).join(' · ');
   return `<div class="noticeboard-card tint-cream fr-plan${n === 0 ? ' is-today' : ''}">
     <div class="dc-date">
       <div class="dc-mon">${dtFmtDate(p, {month:'short'})}</div>
@@ -984,8 +984,8 @@ function renderFriendPage(){
   else if(!_friendSails.list.length) sails = `<div class="fr-hint" style="padding:14px 4px;">${t('friends.noSharedSails', {name: escapeHtml(name)})}</div>`;
   else sails = _friendSails.list.map(s=>{
     const d = new Date(s.date);
-    const meta = [isNaN(d) ? '' : d.toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'}),
-      s.place ? '📍 '+escapeHtml(s.place) : '', fmtDistance(Number(s.distanceNm)||0)].filter(Boolean).join(' · ');
+    const meta = [isNaN(d) ? '' : bdi(d.toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'})),
+      s.place ? '📍 '+bdi(escapeHtml(s.place)) : '', bdi(fmtDistance(Number(s.distanceNm)||0))].filter(Boolean).join(' · ');
     return `<div class="row-card" onclick="openFriendTrip('${safeId(s.id)}')">
       ${s.coverPhoto ? `<img class="row-photo" src="${safeSrc(s.coverPhoto)}" alt="">` : `<div class="row-photo fr-noimg">⛵</div>`}
       <div class="row-info"><div class="name">${escapeHtml(s.title || t('detail.tripFallback'))}</div><div class="sub">${meta}</div></div>
@@ -1016,7 +1016,7 @@ function renderFriendPage(){
     </div>
     <div class="form-card pf-bio-card" style="margin-top:12px;">
       <div class="pf-name">${escapeHtml(fullName)}</div>
-      ${p.username ? `<div class="fr-hero-user" style="margin-top:3px;">@${escapeHtml(p.username)}</div>` : ''}
+      ${p.username ? `<div class="fr-hero-user" style="margin-top:3px;">${bdi('@'+escapeHtml(p.username))}</div>` : ''}
       ${tags ? `<div class="pf-tags">${tags}</div>` : ''}
       ${fp && fp.bio ? `<div class="pf-bio">${escapeHtml(fp.bio)}</div>` : ''}
       ${contacts ? `<div class="pf-contacts">${contacts}</div>` : ''}

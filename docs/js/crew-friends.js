@@ -206,7 +206,7 @@ function openLinkCrewPicker(userId){
   document.getElementById('linkCrewList').innerHTML = cards.length
     ? cards.map(c=>`<div class="row-card fr-row">
         <img class="row-photo round" src="${safeSrc(c.photo||placeholderAvatar())}" alt="">
-        <div class="row-info"><div class="name">${escapeHtml(c.name)}</div><div class="sub">${escapeHtml([c.phone, c.email].filter(Boolean).join(' · '))}</div></div>
+        <div class="row-info"><div class="name">${escapeHtml(c.name)}</div><div class="sub">${[c.phone, c.email].filter(Boolean).map(x=>bdi(escapeHtml(x))).join(' · ')}</div></div>
         <div class="fr-actions"><button class="btn btn-primary btn-sm" onclick="linkCrewToFriend('${safeId(c.id)}','${safeId(userId)}')">${t('cf.link')}</button></div>
       </div>`).join('')
     : `<p class="fr-hint">${t('cf.noCrewToLink')}</p>`;

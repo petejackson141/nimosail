@@ -8,6 +8,19 @@
 // The photo viewer that used to live here is now js/photo-viewer.js.
 
 
+/* ---------- mixed Hebrew and English on one line (25.12.2026) ----------
+   In Hebrew the page runs right to left, but names, phone numbers and "12 kts"
+   can still be left to right. Side by side they get shuffled: "+972" shows as
+   "972+", "8–17 kts" as "kts 17–8". These keep each piece whole:
+     bdi(html)       for HTML: wraps an already-escaped piece in <bdi>
+     isolateLtr(txt) for plain text: always left to right (invisible marks, Hebrew only)
+     isolateUnits(txt) the same, for every "number + unit" inside a sentence */
+function bdi(html){ return html ? `<bdi>${html}</bdi>` : ''; }
+function isolateLtr(txt){ return currentLang==='he' ? '\u2066' + txt + '\u2069' : txt; }
+function isolateUnits(txt){
+  return currentLang==='he' ? txt.replace(/[-−+]?\d[\d.,–]*\s?(?:kts|km\/h|NM|km|hPa|°C|m\b)/g, m => isolateLtr(m.replace(' ', '\u00A0'))) : txt;
+}
+
 const PDF_ICON_SVG = {
   wind: `<svg viewBox="0 0 20 20" width="12" height="12"><path d="M2 7h10a3 3 0 1 0-2.5-4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M2 12h13a2.6 2.6 0 1 1-2.2 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
   wave: `<svg viewBox="0 0 20 20" width="12" height="12"><path d="M1 10c2-3 4-3 6 0s4 3 6 0 4-3 6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,

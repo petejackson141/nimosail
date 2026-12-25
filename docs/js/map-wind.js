@@ -101,7 +101,7 @@ class MapWind {
     const dir = (typeof degToCompass8==='function') ? compassLabel(degToCompass8(w.dir)) : Math.round(w.dir)+'°';
     const spd = (typeof wxSpd==='function') ? wxSpd(w.kt) : Math.round(w.kt)+' kn';
     el.style.display = 'flex';
-    el.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${to.toFixed(0)}deg)"><path d="M12 3l5 9h-3.5v9h-3v-9H7z" fill="currentColor"/></svg><span>${escapeHtml(dir)} ${escapeHtml(spd)}</span>`;
+    el.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${to.toFixed(0)}deg)"><path d="M12 3l5 9h-3.5v9h-3v-9H7z" fill="currentColor"/></svg><span>${escapeHtml(dir)} ${bdi(escapeHtml(spd))}</span>`;
   }
   start(){
     if(this.raf || this.dead || !mapWindOn || document.hidden) return;

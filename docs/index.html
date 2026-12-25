@@ -1252,6 +1252,30 @@ html[dir="rtl"] .input-icon-field svg.field-icon{ left:auto; right:14px; }
 html[dir="rtl"] .input-icon-field input{ padding-left:14px !important; padding-right:42px !important; }
 html[dir="rtl"] .input-icon-field input#authPassword{ padding-left:42px !important; }
 html[dir="rtl"] .password-toggle-btn{ right:auto; left:6px; }
+/* Everything below added 25.12.2026, after checking every screen in Hebrew */
+/* arrows that mean "open this" or "next / previous month" */
+html[dir="rtl"] .ab-chev, html[dir="rtl"] .fr-chev, html[dir="rtl"] .cal-nav svg{ transform:scaleX(-1); }
+/* numbers and names keep their own direction: "14.6 NM", "8–17 kts", "+972 …" */
+html[dir="rtl"] :is(.stat-value, .nt-stat-value, .map-stats-overlay b, .wx-cell b, .range-value){ unicode-bidi:plaintext; }
+html[dir="rtl"] .range-value{ text-align:right; }
+/* a touch smaller, so the longer Hebrew words fit their boxes */
+html[dir="rtl"] .wx-cell b{ font-size:12.5px; }
+html[dir="rtl"] .wp-val{ font-size:13px; }
+html[dir="rtl"] .pf-contact :is(a, span:last-child){ unicode-bidi:isolate; direction:ltr; }
+/* what people type can be English or Hebrew: right order inside, still lined up on the right */
+html[dir="rtl"] :is(.trip-title, .post-title, .post-text, .post-name, .pf-name, .pf-bio, .dc-title, .dc-notes, .nt-ls-title, .row-info .name, .wx-obs p, .detail-notes, .wx-cell b){ unicode-bidi:plaintext; text-align:right; }
+html[dir="rtl"] :is(input, textarea){ unicode-bidi:plaintext; text-align:right; }
+/* hours stay to the left of minutes, as every clock shows them */
+html[dir="rtl"] .wheel-wrap{ direction:ltr; }
+/* fixed left/right sides, mirrored */
+html[dir="rtl"] .stat-grid .cell + .cell{ border-left:0; }
+html[dir="rtl"] .stat-grid .cell:nth-child(even){ border-right:1px solid var(--border); }
+html[dir="rtl"] .pf-gear{ right:auto; left:12px; }
+html[dir="rtl"] .pf-cam-cover{ right:auto; left:11px; }
+html[dir="rtl"] .wx-chart-legend i{ margin-right:0; margin-left:5px; }
+html[dir="rtl"] .form-card-head .photo-count{ margin-left:0; margin-right:auto; }
+html[dir="rtl"] .cf-badge{ margin-left:0; margin-right:4px; }
+html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
 
   /* ---------- friends (js/friends.js) ---------- */
   .navitem{ position:relative; }
@@ -1805,7 +1829,7 @@ html[dir="rtl"] .password-toggle-btn{ right:auto; left:6px; }
       <div class="iconbtn back-icon" onclick="nav('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
       <h2 data-i18n="block.screenTitle">Blocked sailors</h2>
     </div>
-    <p class="fr-hint" style="text-align:left;padding:0 4px 12px;" data-i18n="block.screenHint">People you've blocked can't find you, send you friend requests or send you sails. Unblocking doesn't make you friends again.</p>
+    <p class="fr-hint" style="text-align:start;padding:0 4px 12px;" data-i18n="block.screenHint">People you've blocked can't find you, send you friend requests or send you sails. Unblocking doesn't make you friends again.</p>
     <div id="blockedList"></div>
   </section>
 

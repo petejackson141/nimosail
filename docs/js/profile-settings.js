@@ -114,11 +114,11 @@ function showMoreProfilePosts(){ profileFeedLimit += 10; renderProfileFeed(); }
 function sailPostHtml(tr, avatar, who){
   const boat = tr.boatId ? state.boats.find(b=>b.id===tr.boatId) : null;
   const dateStr = new Date(tr.date).toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'});
-  const meta = [tr.place ? '📍 ' + escapeHtml(tr.place) : '', boat ? '⛵ ' + escapeHtml(boat.name) : ''].filter(Boolean).join(' · ');
+  const meta = [tr.place ? '📍 ' + bdi(escapeHtml(tr.place)) : '', boat ? '⛵ ' + bdi(escapeHtml(boat.name)) : ''].filter(Boolean).join(' · ');
   const chips = [];
-  if(tr.distanceNm) chips.push('📏 ' + fmtDistance(tr.distanceNm));
+  if(tr.distanceNm) chips.push('📏 ' + bdi(fmtDistance(tr.distanceNm)));
   if(tr.elapsedSeconds) chips.push('⏱ ' + fmtDuration(tr.elapsedSeconds));
-  if(tr.avgSpeed) chips.push('💨 ' + fmtSpeed(tr.avgSpeed));
+  if(tr.avgSpeed) chips.push('💨 ' + bdi(fmtSpeed(tr.avgSpeed)));
   return `<div class="post-card" onclick="openTripDetail('${safeId(tr.id)}','profile')">
     <div class="post-head"><img src="${safeSrc(avatar)}" alt=""><div class="post-who"><div class="post-name">${who}</div><div class="post-when">${dateStr}</div></div><span class="post-badge sail">⛵ ${t('profile.postSail')}</span></div>
     <div class="post-title">${escapeHtml(tr.title || t('detail.tripFallback'))}</div>
@@ -132,10 +132,10 @@ function planPostHtml(e, avatar, who){
   const p = dtParseDate(e.date);
   const boat = e.boatId ? state.boats.find(b=>b.id===e.boatId) : null;
   const dateStr = p ? dtFmtDate(p, {weekday:'short', day:'numeric', month:'short', year:'numeric'}) : '';
-  const meta = [e.time ? '🕐 ' + e.time : '', e.place ? '📍 ' + escapeHtml(e.place) : '', boat ? '⛵ ' + escapeHtml(boat.name) : '',
+  const meta = [e.time ? '🕐 ' + e.time : '', e.place ? '📍 ' + bdi(escapeHtml(e.place)) : '', boat ? '⛵ ' + bdi(escapeHtml(boat.name)) : '',
     (state.user && e.visibility === 'friends') ? t('plan.sharedTag') : ''].filter(Boolean).join(' · ');  // 👥 Shared = friends can see it
   return `<div class="post-card plan" onclick="openNoticeboardSheet('${e.id}')">
-    <div class="post-head"><img src="${safeSrc(avatar)}" alt=""><div class="post-who"><div class="post-name">${who}</div><div class="post-when">${dateStr} · ${noticeboardWhenLabel(noticeboardDaysFromToday(e.date))}</div></div><span class="post-badge plan">📌 ${t('profile.postPlan')}</span></div>
+    <div class="post-head"><img src="${safeSrc(avatar)}" alt=""><div class="post-who"><div class="post-name">${who}</div><div class="post-when">${bdi(dateStr)} · ${bdi(noticeboardWhenLabel(noticeboardDaysFromToday(e.date)))}</div></div><span class="post-badge plan">📌 ${t('profile.postPlan')}</span></div>
     <div class="post-title">${escapeHtml(e.title)}</div>
     ${meta ? `<div class="post-meta">${meta}</div>` : ''}
     ${e.notes ? `<div class="post-text">${escapeHtml(e.notes)}</div>` : ''}
@@ -426,7 +426,7 @@ function renderResume(){
   el.innerHTML = trips.length ? trips.map(trip=>`<div class="trip-card" style="margin-top:12px;" onclick="openTripDetail('${safeId(trip.id)}')">
       <div class="trip-body">
         <div class="trip-title">${escapeHtml(trip.title)}</div>
-        <div class="trip-meta"><span>📅 ${new Date(trip.date).toLocaleDateString(currentLocale())}</span><span>📏 ${fmtDistance(trip.distanceNm||0)}</span><span>⏱ ${fmtDuration(trip.elapsedSeconds)}</span></div>
+        <div class="trip-meta"><span>📅 ${new Date(trip.date).toLocaleDateString(currentLocale())}</span><span>📏 ${bdi(fmtDistance(trip.distanceNm||0))}</span><span>⏱ ${fmtDuration(trip.elapsedSeconds)}</span></div>
       </div></div>`).join('')
     : `<p style="margin-top:10px;">${t('resume.emptyRange')}</p>`;
   window._resumeStats = { count:trips.length, nm, secs, avg };

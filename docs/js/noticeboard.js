@@ -62,7 +62,7 @@ function renderNoticeboard(){
   el.innerHTML = list.map(({e, n})=>{
     const p = dtParseDate(e.date);
     const boat = e.boatId ? state.boats.find(b=>b.id===e.boatId) : null;
-    const meta = [e.time ? '🕐 ' + e.time : '', e.place ? '📍 ' + escapeHtml(e.place) : '', boat ? '⛵ ' + escapeHtml(boat.name) : '',
+    const meta = [e.time ? '🕐 ' + e.time : '', e.place ? '📍 ' + bdi(escapeHtml(e.place)) : '', boat ? '⛵ ' + bdi(escapeHtml(boat.name)) : '',
       (state.user && e.visibility === 'friends') ? t('plan.sharedTag') : ''].filter(Boolean).join(' · ');
     const cls = 'noticeboard-card tint-cream' + (n === 0 ? ' is-today' : '') + (n < 0 ? ' is-past' : '');
     return `<div class="${cls}" onclick="openNoticeboardSheet('${e.id}')">

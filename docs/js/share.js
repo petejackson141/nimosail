@@ -242,7 +242,7 @@ function renderIncomingSails(){
     const date = d.date ? new Date(d.date).toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'}) : '';
     return `<div class="incoming-sail">
       <div class="incoming-sail-txt"><b>${t('share.incomingTitle', {name: escapeHtml(s.sender_name || t('default.sailorName'))})}</b>
-        <span>${escapeHtml(d.title || '')}${date ? ' · ' + date : ''}${d.distanceNm ? ' · ' + fmtDistance(d.distanceNm) : ''}</span>
+        <span>${[bdi(escapeHtml(d.title || '')), bdi(date), d.distanceNm ? bdi(fmtDistance(d.distanceNm)) : ''].filter(Boolean).join(' · ')}</span>
         ${typeof openReportSheet === 'function' ? `<span class="incoming-sail-report" onclick="reportIncomingSail('${safeId(s.id)}')">${t('report.sailLink')}</span>` : ''}</div>
       <div class="incoming-sail-btns">
         <button class="btn btn-primary btn-sm" onclick="acceptIncomingSail('${safeId(s.id)}')">${t('share.add')}</button>

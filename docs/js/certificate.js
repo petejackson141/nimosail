@@ -264,14 +264,14 @@ function buildCertificateHtml(d){
     : t(gps ? 'cert.gpsBetweenDates' : 'cert.betweenDates', {from:`<b>${certDate(d.fromISO)}</b>`, to:`<b>${certDate(d.toISO)}</b>`});
   // As skipper: the part of the sea time that sailing schools and authorities ask about
   const skipLine = d.skipperCount
-    ? `<div class="cert-skipper">${t('cert.asSkipper', {n:d.skipperCount, time:fmtDuration(d.skipperSecs), dist:fmtDistance(d.skipperNm)})}</div>` : '';
+    ? `<div class="cert-skipper">${t('cert.asSkipper', {n:d.skipperCount, time:fmtDuration(d.skipperSecs), dist:bdi(fmtDistance(d.skipperNm))})}</div>` : '';
   // The general record says up front how much of it was typed in by hand
   const selfLine = !gps && d.manual
     ? `<div class="cert-selfreported">${t('cert.includesSelfReported', {n:d.manual})}</div>` : '';
   const badge = `<div class="cert-kind-badge${gps?'':' general'}">${gps ? '🔒 ' + t('cert.badgeGps') : t('cert.badgeGeneral')}</div>`;
   const dist = certDistanceParts(d.nm), longest = certDistanceParts(d.longestNm), dur = certDurationParts(d.secs);
   // Vessels line: up to 4 names, then "+N" so a big fleet never wraps into the stats.
-  const shownBoats = d.boatNames.slice(0,4).map(escapeHtml).join(' · ') + (d.boatNames.length>4 ? ` · +${d.boatNames.length-4}` : '');
+  const shownBoats = d.boatNames.slice(0,4).map(n=>bdi(escapeHtml(n))).join(' · ') + (d.boatNames.length>4 ? ` · +${d.boatNames.length-4}` : '');
   const boats = d.boatNames.length
     ? `<div class="cert-vessels">${t('cert.vessels')}: <span>${shownBoats}</span></div>` : '';
   const fy = new Date(d.fromISO).getFullYear(), ty = new Date(d.toISO).getFullYear();
@@ -336,7 +336,7 @@ function buildCertLogPagesHtml(d){
     const rows = d.rows.slice(p*CERT_LOG_ROWS, (p+1)*CERT_LOG_ROWS).map((r,i)=>`<tr>
       <td>${p*CERT_LOG_ROWS+i+1}</td><td>${dFmt(r.start)}</td><td dir="ltr">${tFmt(r.start)}–${tFmt(r.end)}</td>
       <td class="l">${escapeHtml(r.boat)||'—'}</td><td>${roleTxt(r.role)}</td><td>${fmtDuration(r.secs)}</td>
-      <td>${fmtDistance(r.nm)}</td><td>${fmtSpeed(r.avg)}</td>
+      <td>${bdi(fmtDistance(r.nm))}</td><td>${bdi(fmtSpeed(r.avg))}</td>
       ${gps ? '' : `<td>${r.gps ? '🔒 GPS' : r.imported ? t('cert.imported') : r.received ? t('cert.received') : t('cert.byHand')}</td>`}</tr>`).join('');
     pages.push(`<div class="cert-a4 cert-log" dir="${rtl?'rtl':'ltr'}" style="width:${CERT_W}px;height:${CERT_H}px;">
       ${certContourSvg(CERT_W, CERT_H)}
@@ -344,7 +344,7 @@ function buildCertLogPagesHtml(d){
       <div class="cert-log-body">
         <div class="cert-log-head">
           <img src="images/Logo.png" alt="">
-          <div><div class="cert-log-title">${t('cert.voyageLog')}</div><div class="cert-log-sub">${escapeHtml(d.title)} · ${escapeHtml(d.name)}</div></div>
+          <div><div class="cert-log-title">${t('cert.voyageLog')}</div><div class="cert-log-sub">${bdi(escapeHtml(d.title))} · ${bdi(escapeHtml(d.name))}</div></div>
         </div>
         <table class="cert-log-table"><thead><tr>
           <th>#</th><th>${t('cert.colDate')}</th><th>${t('cert.colTimes')}</th><th class="l">${t('cert.colVessel')}</th><th>${t('cert.colRole')}</th>

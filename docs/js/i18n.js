@@ -1003,7 +1003,7 @@ const TRANSLATIONS = {
   'sheet.crewEmailPh': 'למשל alex@email.com',
   'sheet.crewNamePh': 'למשל אלכס',
   'sheet.crewNotePh': 'איך אתם מכירים אותם, תפקיד על הסיפון…',
-  'sheet.crewSocialPh': 'למשל ‎@alex@‏ או instagram.com/alex',
+  'sheet.crewSocialPh': 'למשל ⁦@alex⁩ או ⁦instagram.com/alex⁩',
   'sheet.defaultBadge': 'ברירת מחדל',
   'sheet.editBoat': 'עריכת כלי שיט',
   'sheet.editCrew': 'עריכת איש צוות',

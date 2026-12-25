@@ -49,7 +49,8 @@ function noticeboardReminderContent(plan, start){
   const when = new Intl.DateTimeFormat(dtLocale(), {weekday:'short', day:'numeric', month:'short'}).format(start) + (plan.time ? ' · ' + plan.time : '');
   return {
     title: t('noticeboard.remindTitle', {title: plan.title}),
-    body: [when, plan.place, boat ? boat.name : ''].filter(Boolean).join(' · ')
+    body: [when, plan.place, boat ? boat.name : ''].filter(Boolean)
+      .map(x => currentLang==='he' ? '\u2068' + x + '\u2069' : x).join(' · ') // invisible marks: each part keeps its own direction
   };
 }
 

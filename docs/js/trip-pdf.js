@@ -86,11 +86,11 @@ function tripPdfData(trip){
   const photos = (trip.photos||[]).filter(p=>{ if(!p || seen.has(p)) return false; seen.add(p); return true; });
   const w = trip.weather || {};
   const cond = [];
-  if(w.windDir || w.windSpeed!=null) cond.push({icon:'wind', label:t('pdf.condWind'), value:`${escapeHtml(compassLabel(w.windDir)||'')} ${w.windSpeed!=null&&w.windSpeed!==''?fmtSpeed(Number(w.windSpeed)):''}`.trim()});
-  if(w.gusts) cond.push({icon:'wind', label:t('pdf.condGusts'), value:fmtSpeed(Number(w.gusts))});
+  if(w.windDir || w.windSpeed!=null) cond.push({icon:'wind', label:t('pdf.condWind'), value:`${escapeHtml(compassLabel(w.windDir)||'')} ${w.windSpeed!=null&&w.windSpeed!==''?bdi(fmtSpeed(Number(w.windSpeed))):''}`.trim()});
+  if(w.gusts) cond.push({icon:'wind', label:t('pdf.condGusts'), value:bdi(fmtSpeed(Number(w.gusts)))});
   if(w.seaState) cond.push({icon:'wave', label:t('pdf.condSea'), value:escapeHtml(seaStateLabel(w.seaState))});
-  if(w.waveHeight) cond.push({icon:'wave', label:t('pdf.condWaves'), value:`${escapeHtml(String(w.waveHeight))} m`});
-  if(w.temp) cond.push({icon:'thermo', label:t('pdf.condTemp'), value:`${escapeHtml(String(w.temp))}°C`});
+  if(w.waveHeight) cond.push({icon:'wave', label:t('pdf.condWaves'), value:bdi(`${escapeHtml(String(w.waveHeight))} m`)});
+  if(w.temp) cond.push({icon:'thermo', label:t('pdf.condTemp'), value:bdi(`${escapeHtml(String(w.temp))}°C`)});
   const num = (s)=> s.split(' ')[0];
   const maxSpd = tripMaxSpeed(trip);
   const stats = [
