@@ -8,6 +8,39 @@
 // The photo viewer that used to live here is now js/photo-viewer.js.
 
 
+/* ---------- top speed from a GPS track (25.12.2026) ----------
+   How fast the boat went over the last 10 seconds, ending at point i: straight-line
+   distance divided by time. GPS wobble of a few metres hardly matters over 10 seconds,
+   but a real burst still shows. Returns null when it can't be measured: fewer than
+   10 seconds of track, points without times, or a GPS jump inside the 10 seconds. */
+const TOP_SPEED_WINDOW_MS = 10000;
+const TOP_SPEED_CEILING_KT = 60; // faster than this between two points is a GPS jump, whatever the boat
+function speedOverWindowKt(path, i){
+  const end = path[i];
+  if(!end || !(end.t > 0)) return null;
+  for(let j=i; j>0; j--){
+    const a = path[j-1], b = path[j];
+    if(!(a.t > 0) || b.jump) return null;
+    const h = (b.t - a.t)/3600000;
+    if(h < 0 || (h > 0 && haversineNm(a, b)/h >= TOP_SPEED_CEILING_KT)) return null;
+    if(end.t - a.t >= TOP_SPEED_WINDOW_MS) return haversineNm(a, end) / ((end.t - a.t)/3600000);
+  }
+  return null;
+}
+// The top speed of a whole track, or null. Remembered per track, because the video asks for every frame.
+const _trackTopSpeed = new WeakMap();
+function trackTopSpeedKt(path){
+  const known = _trackTopSpeed.get(path);
+  if(known && known.n === path.length) return known.kt;
+  let kt = null;
+  for(let i=1; i<path.length; i++){
+    const v = speedOverWindowKt(path, i);
+    if(v != null && (kt == null || v > kt)) kt = v;
+  }
+  _trackTopSpeed.set(path, {n: path.length, kt});
+  return kt;
+}
+
 /* ---------- mixed Hebrew and English on one line (25.12.2026) ----------
    In Hebrew the page runs right to left, but names, phone numbers and "12 kts"
    can still be left to right. Side by side they get shuffled: "+972" shows as

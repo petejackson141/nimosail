@@ -57,6 +57,12 @@ function tripMaxSpeed(trip){
   const max = Number(trip && trip.maxSpeed);
   if(!max || !isFinite(max)) return null;
   const tracked = !!(trip.path && trip.path.length>1);
+  // Recorded by the app: work it out from the track. Sails saved before 25.12.2026 hold a top speed
+  // that GPS wobble could make far too high. Typed-in and imported (GPX) speeds are left alone.
+  if(tracked && !trip.importedTrack && !(trip.gpsLock && trip.gpsLock.overridden)){
+    const kt = trackTopSpeedKt(trip.path);
+    if(kt != null) return Math.min(kt, max);
+  }
   if(!tracked && Math.abs(max - (Number(trip.avgSpeed)||0)) < 0.005) return null;
   return max;
 }

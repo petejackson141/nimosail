@@ -866,7 +866,6 @@ function startGPS(){
   lastFixTime = null;
   bestRejectedFix = null;
   pendingJumpCandidate = null;
-  pendingMaxSpeedCandidate = null;
   if(useSailTracker()){
     nativeGpsActive = true;
     startSailTracker();
@@ -971,11 +970,6 @@ function onFix(pos){
 // just gets dropped. We don't count a confirmed jump's distance/speed toward
 // trip stats, since we don't actually know the true path across whatever
 // gap caused the dispute.
-// Holds a single fast segment's speed until the NEXT segment either
-// corroborates it (real burst — gets promoted to maxSpeed in commitFix) or
-// fails to (lone GPS jitter spike — gets dropped). Reset alongside
-// bestRejectedFix/pendingJumpCandidate at the start/end of every trip.
-let pendingMaxSpeedCandidate = null;
 function acceptFix(point){
   const prev = currentTrip.path[currentTrip.path.length-1];
   if(!prev){ commitFix(point, false); return; }
@@ -1010,27 +1004,16 @@ function commitFix(point, countStats){
     const segNm = haversineNm(prev, point);
     const dtHours = (point.t - prev.t)/3600000;
     if(dtHours>0){
-      const instSpeed = segNm/dtHours;
       currentTrip.distanceNm += segNm;
-
-      // A single two-point instant speed can spike from ordinary GPS jitter
-      // — at typical sailing speeds, even a few meters of position error over
-      // a short interval reads as a "fast" burst. A real burst of speed shows
-      // up across consecutive fixes; a glitch doesn't. So a fast segment only
-      // becomes the new max once the FOLLOWING segment corroborates it (at
-      // least half as fast) — otherwise it's held as a candidate and dropped.
-      if(pendingMaxSpeedCandidate){
-        if(instSpeed > pendingMaxSpeedCandidate.speed*0.5){
-          currentTrip.maxSpeed = Math.max(currentTrip.maxSpeed, pendingMaxSpeedCandidate.speed);
-        }
-        pendingMaxSpeedCandidate = null;
-      }
-      if(instSpeed > currentTrip.maxSpeed){
-        pendingMaxSpeedCandidate = {speed: instSpeed};
-      }
     }
   }
+  // A jump whose true route is unknown (see acceptFix): mark it, so speeds are never measured across it.
+  if(!countStats && prev) point.jump = true;
   currentTrip.path.push(point);
+  // Top speed is measured over 10 seconds, not between two fixes a second apart: there, a few
+  // metres of GPS wobble looked like a burst (13.3 kt on a sail that never passed 7). See helpers.js.
+  const recentSpeed = speedOverWindowKt(currentTrip.path, currentTrip.path.length-1);
+  if(recentSpeed != null && recentSpeed > currentTrip.maxSpeed) currentTrip.maxSpeed = recentSpeed;
   if(currentTrip.path.length===1) autoFillPlaceFrom(point.lat, point.lng); // first fix of the sail: name where it started
   bestRejectedFix = null;
   gpsEl.textContent = t('gps.live'); gpsEl.style.color='var(--navy)';
@@ -1101,7 +1084,6 @@ function stopGPS(){
   lastFixTime = null;
   bestRejectedFix = null;
   pendingJumpCandidate = null;
-  pendingMaxSpeedCandidate = null;
   clearRecordingNotification();
   stopLiveConnCheck();
   releaseWakeLock();
