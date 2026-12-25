@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '09.12.2026.2008';
+const APP_VERSION = '25.12.2026.1030';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -126,7 +126,7 @@ let state = {
   boats: [],
   crew: [],
   noticeboard: [],       // planned future sails, written on the Noticeboard screen — see noticeboard.js
-  profile: { name:'', role:'', license:'', phone:'', email:'', social:'', bio:'', avatar:'', cover:'', theme:'light', unitSystem:'nautical', language:'en' },
+  profile: { name:'', role:'', license:'', phone:'', email:'', social:'', bio:'', avatar:'', cover:'', theme:'light', unitSystem:'nautical' },
   // Per-screen list/grid display choice for the Fleet and Crew screens — see
   // toggleListView()/renderBoats()/renderCrew(). Persisted so the choice sticks
   // between app launches, same as everything else in `state`.
@@ -184,6 +184,8 @@ async function boot(){
   const [idx, boats, crew, profile, viewPrefs, noticeboard] = await Promise.all([
     storeGet(KEYS.INDEX), storeGet(KEYS.BOATS), storeGet(KEYS.CREW), storeGet(KEYS.PROFILE), storeGet(KEYS.VIEW_PREFS), storeGet(KEYS.NOTICEBOARD)
   ]);
+  // Nothing saved on this phone at all = a brand-new install: open in the phone's language (i18n.js)
+  await chooseFirstLanguage(![idx, boats, crew, profile, viewPrefs, noticeboard].some(Boolean));
   state.tripIndex = idx || [];
   state.boats = boats || [];
   state.crew = crew || [];
@@ -206,7 +208,7 @@ async function boot(){
   // doesn't delay the app opening — renderAccountUI() updates Settings
   // whenever it resolves, even after the rest of boot() finishes.
   const authReady = initAuth().catch(e => console.error('initAuth failed', e));
-  currentLang = savedLanguage(); // English or Hebrew (the language chosen in Settings)
+  currentLang = savedLanguage(); // the language chosen in Settings, or the one this phone started in
   applyStaticTranslations();
   renderWebPushUI(); // push.js: Settings > Notifications card (iPhone / browser version only)
 

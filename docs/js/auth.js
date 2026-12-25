@@ -820,6 +820,11 @@ async function resolveProfileSyncOnSignInImpl(){
 async function applyCloudProfile(cloudProfile, opts){
   state.profile = cloudProfile;
   await storeSet(KEYS.PROFILE, state.profile);
+  if(savedLanguage() !== currentLang){ // the account uses another language than this phone
+    currentLang = savedLanguage();
+    applyStaticTranslations();
+    refreshDynamicScreensForLanguage();
+  }
   await applyThemePreference();
   document.getElementById('homeName').textContent = state.profile.name || t('default.sailorName');
   refreshAvatars();

@@ -366,9 +366,11 @@ function openResetSheet(){ openSheet('sheetReset'); }
 async function resetAllData(){
   for(const t of state.tripIndex){ await storeDelete('trip:'+t.id); }
   await storeDelete(KEYS.INDEX); await storeDelete(KEYS.BOATS); await storeDelete(KEYS.CREW); await storeDelete(KEYS.NOTICEBOARD); await storeDelete(KEYS.PROFILE);
-  state = { tripIndex:[], boats:[], crew:[], noticeboard:[], viewPrefs:{ boats:'list', crew:'list' }, profile:{name:'',role:'',license:'',phone:'',email:'',social:'',bio:'',avatar:'',theme:'light',unitSystem:'nautical',language:'en'} };
+  state = { tripIndex:[], boats:[], crew:[], noticeboard:[], viewPrefs:{ boats:'list', crew:'list' }, profile:{name:'',role:'',license:'',phone:'',email:'',social:'',bio:'',avatar:'',theme:'light',unitSystem:'nautical'} };
   syncNoticeboardReminders(); // nothing left on the Noticeboard -> cancel any pending reminders
-  currentLang = 'en';
+  // Stay in the language on screen, now and the next time the app opens
+  firstLanguage = currentLang;
+  await storeSet(FIRST_LANG_KEY, firstLanguage);
   stopAutoThemeWatch();
   cachedThemeCoords = null;
   autoThemeLocationDenied = false;

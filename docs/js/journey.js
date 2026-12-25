@@ -33,14 +33,15 @@ function renderLastSail(){
   if(!state.tripIndex.length){ wrap.innerHTML = ''; return; }
   const last = state.tripIndex.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
   const dateStr = new Date(last.date).toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'});
-  const meta = [dateStr, last.place ? escapeHtml(last.place) : ''].filter(Boolean).join(' · ');
-  const stats = [fmtDistance(last.distanceNm||0), last.elapsedSeconds ? fmtDuration(last.elapsedSeconds) : ''].filter(Boolean).join(' · ');
+  // <bdi> keeps each part whole: in Hebrew, "14.6 NM" and "3ש 0ד" side by side got mixed together
+  const meta = [fmtDistance(last.distanceNm||0), last.elapsedSeconds ? fmtDuration(last.elapsedSeconds) : '', dateStr, last.place ? escapeHtml(last.place) : '']
+    .filter(Boolean).map(part => `<bdi>${part}</bdi>`).join(' · ');
   wrap.innerHTML = `<div class="nt-last-sail" onclick="openTripDetail('${safeId(last.id)}','home')">
     <span class="nt-ls-pin" aria-hidden="true">📍</span>
     <div class="nt-ls-text">
       <div class="nt-ls-label">${t('home.lastSail')}</div>
       <div class="nt-ls-title">${escapeHtml(last.title || t('detail.tripFallback'))}</div>
-      <div class="nt-ls-meta">${[stats, meta].filter(Boolean).join(' · ')}</div>
+      <div class="nt-ls-meta">${meta}</div>
     </div>
     ${last.coverPhoto ? `<img class="nt-ls-thumb" src="${safeSrc(last.coverPhoto)}" alt="">` : ''}
     <svg class="nt-ls-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
@@ -348,7 +349,7 @@ function crewMemberById(id){
 function renderAddedCrewChips(){
   const row = document.getElementById('addedCrewRow');
   const added = (currentTrip?.crewIds||[]).map(id=>{ const m = crewMemberById(id); return m ? {...m, id} : null; }).filter(Boolean);
-  if(!added.length){ row.innerHTML = `<p style="font-size:12.5px;">No crew added yet — tap "+ Add Crew" below.</p>`; return; }
+  if(!added.length){ row.innerHTML = `<p style="font-size:12.5px;">${escapeHtml(t('active.noCrewYet'))}</p>`; return; }
   row.innerHTML = added.map(c=>`
     <div class="crew-chip active">
       <img src="${safeSrc(c.photo||placeholderAvatar())}"><span>${escapeHtml(c.name)}</span>
@@ -409,7 +410,7 @@ function skipperById(id){ return crewMemberById(id); }
 function renderSkipperChip(){
   const row = document.getElementById('skipperChipRow');
   const skipper = currentTrip?.skipperId ? skipperById(currentTrip.skipperId) : null;
-  if(!skipper){ row.innerHTML = `<p style="font-size:12.5px;">No skipper set — tap "Choose Skipper" below.</p>`; return; }
+  if(!skipper){ row.innerHTML = `<p style="font-size:12.5px;">${escapeHtml(t('active.noSkipperYet'))}</p>`; return; }
   row.innerHTML = `
     <div class="crew-chip active">
       <img src="${safeSrc(skipper.photo||placeholderAvatar())}"><span>${escapeHtml(skipper.name)}</span>
