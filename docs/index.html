@@ -693,12 +693,18 @@
     font-variant-numeric:tabular-nums; box-shadow:var(--shadow); pointer-events:none; }
   .ew-caption{ text-align:center; font-size:11.5px; color:var(--ink-muted); margin-top:2px; }
   /* Mapbox's logo + attribution sit bottom-left/right; keep them clear of our pills. */
-  #liveTrackMap .mapboxgl-ctrl-bottom-left, #liveTrackMap .mapboxgl-ctrl-bottom-right{ margin-bottom:44px; }
-  /* live map (31.10.2026): the re-center button sits above the wind badge */
-  #liveMapWrap .map-recenter-btn{ bottom:50px; }
-  .map-fs #liveMapRecenterBtn{ bottom:calc(100px + env(safe-area-inset-bottom)); }
+  #liveTrackMap .mapboxgl-ctrl-bottom-left, #liveTrackMap .mapboxgl-ctrl-bottom-right,
+  #detailTrackMap .mapboxgl-ctrl-bottom-left, #detailTrackMap .mapboxgl-ctrl-bottom-right,
+  #everywhereMap .mapboxgl-ctrl-bottom-left, #everywhereMap .mapboxgl-ctrl-bottom-right{ margin-bottom:44px; }
+  /* Full screen: our pills are lifted by the phone's own bottom bar and the speed key sits above
+     them, so the logo and (i) go above both. Mapbox's terms say neither may be covered. */
+  .map-fs #liveTrackMap .mapboxgl-ctrl-bottom-left, .map-fs #liveTrackMap .mapboxgl-ctrl-bottom-right,
+  .map-fs #detailTrackMap .mapboxgl-ctrl-bottom-left, .map-fs #detailTrackMap .mapboxgl-ctrl-bottom-right{ margin-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  .map-fs #everywhereMap .mapboxgl-ctrl-bottom-left, .map-fs #everywhereMap .mapboxgl-ctrl-bottom-right{ margin-bottom:calc(48px + env(safe-area-inset-bottom)); }
+  /* live map: the re-center button sits above the wind badge and Mapbox's (i) */
+  #liveMapWrap .map-recenter-btn{ bottom:88px; }
+  .map-fs #liveMapRecenterBtn{ bottom:calc(128px + env(safe-area-inset-bottom)); }
   #liveTrackMap{ cursor:pointer; }
-  #detailTrackMap .mapboxgl-ctrl-bottom-left, #detailTrackMap .mapboxgl-ctrl-bottom-right{ margin-bottom:44px; }
 
   /* ---------- list rows (boats/crew) ---------- */
   .row-card{ display:flex; align-items:center; gap:14px; background:var(--surface-ivory); border:1px solid var(--border);
