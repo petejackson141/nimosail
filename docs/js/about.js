@@ -127,11 +127,18 @@ function openLegalLink(kind){
   if(!url){ showToast(kind === 'privacy' ? t('about.privacyLater') : t('about.termsLater')); return; }
   openExternalUrl(url);
 }
-function emailSupport(extraBody){
+// Opens the person's own email app: from the About page, "Prefer email?" on Contact us, or
+// Send message when not signed in. The version, phone and language go under the message
+// (26.12.2026), where they can be seen and deleted before sending. If the Contact us box is
+// unticked, none of it is added, the version in the subject included.
+function emailSupport(message){
   if(!SUPPORT_EMAIL) return;
-  const subject = encodeURIComponent('NimoSail ' + APP_VERSION);
-  const body = extraBody ? '&body=' + encodeURIComponent(extraBody) : '';
-  location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}${body}`;
+  const includeDevice = document.getElementById('contactIncludeDevice').checked;
+  const subject = includeDevice ? 'NimoSail ' + APP_VERSION : 'NimoSail';
+  let body = message || '';
+  if(includeDevice) body += `\n\n\n---\nNimoSail ${APP_VERSION} · ${deviceSummary()}`;
+  body = body.replace(/\r?\n/g, '\r\n'); // email links need this kind of line break
+  location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}` + (body ? '&body=' + encodeURIComponent(body) : '');
 }
 
 /* ---------- info pages ---------- */
@@ -192,6 +199,8 @@ const CONTACT_PLACEHOLDERS = {   // translation keys — looked up with t() when
 };
 let contactState = { topic: 'feedback', screenshot: null, sending: false };
 
+// What gets sent with a message, e.g. "Android 16 · SM-A155F · app · Hebrew". Always in
+// English, because it is for whoever reads the message. iPhones don't reveal their model.
 function deviceSummary(){
   const ua = navigator.userAgent || '';
   const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -204,13 +213,15 @@ function deviceSummary(){
   else if(/Mac OS X/.test(ua)) os = 'Mac';
   let model = '';
   const m = ua.match(/Android\s[\d.]+;\s([^;)]+)/);
-  if(m && m[1] && m[1].trim() !== 'K') model = m[1].trim();
-  return [os, model, isNative ? 'app' : 'web'].filter(Boolean).join(' · ');
+  if(m) model = m[1].replace(/\s*Build\/.*$/, '').trim(); // "SM-A155F Build/BP4A…" -> "SM-A155F"
+  if(model === 'K') model = ''; // Chrome's stand-in when it hides the model
+  const language = currentLang === 'he' ? 'Hebrew' : 'English';
+  return [os, model, isNative ? 'app' : 'web', language].filter(Boolean).join(' · ');
 }
 
 function openContact(topic){
   setContactTopic(topic || 'feedback');
-  document.getElementById('contactDeviceLine').textContent = t('contact.deviceLine', {version: APP_VERSION, device: deviceSummary()});
+  document.getElementById('contactDeviceLine').textContent = t('contact.deviceLine', {version: APP_VERSION, device: isolateLtr(deviceSummary())});
   nav('contact');
 }
 function setContactTopic(topic){
