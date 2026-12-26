@@ -128,7 +128,7 @@ function openLegalLink(kind){
   openExternalUrl(url);
 }
 // Opens the person's own email app: from the About page, "Prefer email?" on Contact us, or
-// Send message when not signed in. The version, phone and language go under the message
+// "Can't sign in?" on the welcome screen (Contact us can't be opened when signed out). The version, phone and language go under the message
 // (26.12.2026), where they can be seen and deleted before sending. If the Contact us box is
 // unticked, none of it is added, the version in the subject included.
 function emailSupport(message){

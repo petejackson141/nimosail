@@ -427,6 +427,9 @@
   .welcome-gate{ position:fixed; inset:0; z-index:90; display:none; align-items:center; justify-content:center; padding:24px;
     background:rgba(10,22,34,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
   .welcome-gate.show{ display:flex; }
+  .wg-help{ display:block; min-height:44px; margin:12px auto 0; padding:8px 12px; background:none; border:0; cursor:pointer;
+    font:inherit; font-size:14px; font-weight:600; color:var(--navy); text-decoration:underline; text-underline-offset:3px; }
+  html[data-theme="dark"] .wg-help{ color:var(--gold); }
   .wg-card{ width:100%; max-width:380px; text-align:center; background:var(--bg-elevated); border:1px solid var(--border);
     border-radius:var(--radius-lg); box-shadow:0 30px 60px -20px rgba(10,22,34,.6); padding:26px 22px 18px; }
   .wg-logo{ width:112px; height:112px; border-radius:50%; overflow:hidden; margin:0 auto 10px; box-shadow:0 12px 22px -8px rgba(20,43,68,.4); }
@@ -2570,6 +2573,8 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <p class="wg-sub" data-i18n="welcome.subtitle">Sign in or create an account to keep your sailing safe and synced across all your devices.</p>
     <button class="btn btn-primary" onclick="welcomeSignIn()" data-i18n="welcome.signIn">Sign in</button>
     <button class="btn btn-outline" style="margin-top:10px;" onclick="welcomeSignUp()" data-i18n="welcome.signUp">Create account</button>
+    <!-- Contact us is behind this screen, so this is the only way to reach us if signing in doesn't work. -->
+    <button type="button" class="wg-help" onclick="emailSupport()" data-i18n="welcome.help">Can't sign in? Email us</button>
   </div>
 </div>
 
