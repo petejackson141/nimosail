@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '26.12.2026.1600';
+const APP_VERSION = '26.12.2026.1645';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -185,7 +185,9 @@ async function boot(){
     storeGet(KEYS.INDEX), storeGet(KEYS.BOATS), storeGet(KEYS.CREW), storeGet(KEYS.PROFILE), storeGet(KEYS.VIEW_PREFS), storeGet(KEYS.NOTICEBOARD)
   ]);
   // Nothing saved on this phone at all = a brand-new install: open in the phone's language (i18n.js)
-  await chooseFirstLanguage(![idx, boats, crew, profile, viewPrefs, noticeboard].some(Boolean));
+  const isNewInstall = ![idx, boats, crew, profile, viewPrefs, noticeboard].some(Boolean);
+  await chooseFirstLanguage(isNewInstall);
+  await skipWhatsNewOnNewInstall(isNewInstall); // about.js: no "What's new" pop-up for someone who has just installed
   state.tripIndex = idx || [];
   state.boats = boats || [];
   state.crew = crew || [];

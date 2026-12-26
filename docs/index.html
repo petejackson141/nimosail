@@ -728,6 +728,16 @@
   @keyframes slideUp{ from{ transform:translateY(24px); opacity:.4; } to{ transform:translateY(0); opacity:1; } }
   .sheet-handle{ width:38px; height:4px; background:var(--border); border-radius:4px; margin:0 auto 16px; }
   .sheet h3{ font-size:18px; margin-bottom:16px; }
+  /* "What's new" pop-up after an update (js/about.js): a sheet, so the back button and tapping
+     outside already work, but shown as a card in the middle of the screen. */
+  .whats-new{ align-self:center; width:calc(100% - 48px); max-width:360px; padding:24px 22px 22px; border-radius:var(--radius-lg);
+    background:var(--surface-ivory); border:1px solid var(--border); box-shadow:0 30px 60px -20px rgba(10,22,34,.6); }
+  .whats-new .wn-logo{ width:72px; height:72px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 12px; box-shadow:0 10px 18px -8px rgba(20,43,68,.4); }
+  .whats-new h3{ font-size:20px; line-height:1.3; text-align:center; outline:none; }
+  .whats-new ul{ list-style:none; margin:0 0 20px; padding:0; display:grid; gap:12px; font-size:15px; line-height:1.45; color:var(--ink); }
+  .whats-new li{ position:relative; padding-inline-start:20px; }
+  .whats-new li::before{ content:""; position:absolute; inset-inline-start:2px; top:.5em; width:8px; height:8px; border-radius:50%; background:var(--teal); }
+  .whats-new .btn-ghost{ margin:4px 0 -10px; }
 
   /* ---------- toggle switch (theme) ---------- */
   .theme-toggle{ display:flex; align-items:center; justify-content:space-between; background:var(--surface-ivory); border:1px solid var(--border);
@@ -2509,6 +2519,15 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <button class="btn btn-danger" onclick="resetAllData()" data-i18n="sheet.eraseEverything">Yes, erase everything</button>
     <div style="height:10px;"></div>
     <button class="btn btn-ghost" onclick="closeSheets()" data-i18n="action.cancel">Cancel</button>
+  </div>
+
+  <!-- Pop-up after an update (js/about.js → showWhatsNewAfterUpdate). The text comes from WHATS_NEW there. -->
+  <div class="sheet whats-new" id="sheetWhatsNew" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle" style="display:none;">
+    <img class="wn-logo" src="images/Logo.png" alt="">
+    <h3 id="whatsNewTitle" tabindex="-1" data-i18n="whatsNew.title">What's new in NimoSail</h3>
+    <div id="whatsNewList"></div>
+    <button class="btn btn-primary" onclick="closeSheets()" data-i18n="whatsNew.gotIt">Got it</button>
+    <button class="btn btn-ghost" id="whatsNewAllBtn" onclick="seeAllWhatsNew()" data-i18n="whatsNew.seeAll">See all changes</button>
   </div>
 
   <!-- Delete account (js/auth.js → deleteMyAccount). Needs delete-account-supabase.sql run once in Supabase. -->

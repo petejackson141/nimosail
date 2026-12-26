@@ -62,6 +62,8 @@ else hideNativeSplash();
     splash.classList.add('hide');
     setTimeout(() => splash.remove(), 450); // logo fades (.15s), then background (.25s after a .15s delay) — see the critical CSS in index.html
   }
+  // Once Home is in view: the "What's new" pop-up, if this is the first time since an update (about.js)
+  setTimeout(showWhatsNewAfterUpdate, 600);
 })();
 
 // Register service worker for offline app-shell caching + installability.

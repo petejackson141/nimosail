@@ -25,72 +25,82 @@ const SUPPORT_EMAIL    = 'support@nimosail.app'; // 17.11.2026: was sailapp141@g
 const USER_MANUAL_URL  = 'https://petejackson141.github.io/nimosail/NimoSail-User-Guide.pdf';
 const PRIVACY_URL      = 'https://petejackson141.github.io/nimosail/privacy.html';
 const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
-// Newest first. Add a line here with each release worth telling people about.
+/* ---------- What's new: the list, and the pop-up after an update ----------
+   Newest first. For a release worth telling people about, copy this template to
+   the TOP of the list and fill it in:
+
+  { version: 'DD.MM.YYYY',
+    en: [
+      'First thing that is new.',
+      'Second thing.'
+    ],
+    he: [
+      '...',
+      '...'
+    ] },
+
+   - The pop-up shows the first four lines of the newest entry; Settings > About >
+     What's new shows every line of every entry. Keep lines short, best news first.
+   - version is also how a phone remembers what it has shown, so each release needs
+     its own. Changing it later makes the pop-up appear again.
+   - No entry for a release (small fixes only) = no pop-up.
+   - he missing or empty = Hebrew users see the English lines.
+   The entries from before the launch are kept in the App Bible. */
 const WHATS_NEW = [
-  { version: '09.12.2026', items: [
-    'Sharing a sail\'s PDF: the crew message is now copied for you, ready to paste into the WhatsApp chat with the PDF.',
-    'A new ± button for temperatures below zero.',
-    'A new NimoSail start-up screen.',
-    'Long sails no longer cause problems on the live map, and sharing and loading friends are more reliable.'
-  ]},
-  { version: '18.11.2026', items: [
-    'You can now report a sailor or a sail that breaks the rules, and block anyone you don\'t want contact with. Open their profile and tap Report or Block. Blocked sailors are listed in Settings › Account.',
-    'Signing out now removes your logbook from this phone, so the next person to sign in on it only sees their own. It comes back when you sign in again. If a sail hasn\'t uploaded yet, NimoSail warns you first.'
-  ]},
-  { version: '17.11.2026', items: [
-    'Sails saved with no signal now upload by themselves as soon as you are back in range, so you don\'t have to remember to open the app again.',
-    'NimoSail now updates through Google Play.'
-  ]},
-  { version: '13.11.2026', items: [
-    'Sail la Vie is now NimoSail: a new name and a new look. Sign in with the same email and password, and all your sails, boats, crew and photos are still there.',
-    'The NimoSail app installs as a new app. Once you have signed in and checked your sails, you can uninstall the old Sail la Vie app.',
-    'The user guide has new screenshots.'
-  ]},
-  { version: '07.11.2026', items: [
-    'Notifications when a friend sends you a sail, sends you a friend request or accepts yours, even when the app is closed.',
-    'iPhone: turn notifications on in Settings → Notifications (add the app to your Home Screen first).',
-    'The last few seconds of a recorded sail are no longer lost when you end the journey.',
-    'GPX files from SeaPeople now import correctly.'
-  ]},
-  { version: '04.11.2026', items: [
-    'New Mapbox maps, with an animated wind layer.',
-    '"Everywhere I\'ve sailed" map on your Profile.',
-    'Import a GPX track for a sail you log by hand.',
-    'Choose your tracking icon in Settings.',
-    'Merge a crew member with a friend, and share your past sails with them.',
-    'Automatic weather for sails you log by hand.',
-    'Short video reels of your sails.',
-    'Automatic error reporting, so problems get fixed faster.'
-  ]},
-  { version: '21.10.2026', items: [
-    'Your profile, cover, boat and crew photos are now backed up to the cloud and stay in sync across your devices.',
-    'The Nautical map style has a clearer, more colourful background under the sea marks.',
-    'Location only needs “While using the app” now. Recording still carries on with the screen off.',
-    'The user guide is updated, and a small security fix.'
-  ]},
-  { version: '01.10.2026', items: [
-    'The black box that flashed when opening the app is gone.',
-    'Security and privacy improvements behind the scenes.'
-  ]},
-  { version: '29.09.2026', items: [
-    'New About page with the user manual, contact form and legal information (Settings → Help & About).',
-    'Privacy policy and terms of use added.',
-    'Delete your account from Settings → Account.',
-    'Send feedback, report a problem or suggest a feature straight from the app.',
-    'An account is now needed to use the app, and you choose a username when you first sign in.',
-    'Usernames can now have spaces and capitals, like “Pete Jackson”.'
-  ]},
-  { version: '27.09.2026', items: [
-    'Friends: find other sailors, send friend requests and see the sails they share with you.',
-    'Choose Only me or Friends each time you save a sail or a Noticeboard plan.',
-    '"Weather on the water" report on each recorded sail.',
-    'Sail photos are now stored in the cloud, compressed, up to 20 per sail.'
-  ]},
-  { version: '26.09.2026', items: [
-    'Sailing certificate as an A4 PDF.',
-    'Sail PDF export rebuilt with the Nautical Magazine, Minimalist Yacht Club and Memory Page designs.'
-  ]}
+  { version: '26.12.2026',
+    en: [
+      'NimoSail now comes in Hebrew as well as English. Choose yours in Settings.',
+      'Top speed is more accurate: a GPS wobble no longer makes it too high.',
+      'When you share a sail\'s PDF, your crew message is copied too, ready to paste into WhatsApp.'
+    ],
+    he: [
+      'NimoSail זמינה עכשיו גם בעברית. אפשר לבחור שפה בהגדרות.',
+      'המהירות המרבית מדויקת יותר: סטייה רגעית ב־GPS כבר לא מקפיצה אותה.',
+      'כשמשתפים PDF של הפלגה, גם ההודעה לצוות מועתקת, מוכנה להדבקה ב־WhatsApp.'
+    ] }
 ];
+const WHATS_NEW_POPUP_MAX = 4;
+const WHATS_NEW_SEEN_KEY = 'whats-new-seen'; // the version of the last entry this phone has shown
+
+// One entry as a bullet list in the current language. A list that falls back to
+// English is marked as English, so it reads left to right on a Hebrew screen.
+function whatsNewListHtml(entry, max){
+  const lang = (entry[currentLang] && entry[currentLang].length) ? currentLang : 'en';
+  const items = max ? entry[lang].slice(0, max) : entry[lang];
+  return `<ul lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">${items.map(i => `<li>${_esc(i)}</li>`).join('')}</ul>`;
+}
+
+// boot() calls this before the pop-up can appear. Someone who has only just installed
+// NimoSail hasn't had an update, so the newest entry counts as already seen.
+async function skipWhatsNewOnNewInstall(isNewInstall){
+  if(!isNewInstall || !WHATS_NEW.length) return;
+  if(await storeGet(WHATS_NEW_SEEN_KEY)) return; // signed out or reset, not a new install
+  await storeSet(WHATS_NEW_SEEN_KEY, WHATS_NEW[0].version);
+}
+
+// Called once each time the app opens, after the start-up screen has gone (units.js).
+async function showWhatsNewAfterUpdate(){
+  const entry = WHATS_NEW[0];
+  if(!entry || storageTier === 'memory') return; // nothing can be remembered: it would show every time
+  if(await storeGet(WHATS_NEW_SEEN_KEY) === entry.version) return;
+  // Never get in the way of a sail being recorded or edited, signing in, or anything
+  // already open. It isn't marked as seen, so it waits for the next time the app opens.
+  const busy = currentTrip
+    || !document.getElementById('screen-home').classList.contains('active')
+    || document.querySelector('.overlay.active, .welcome-gate.show, .cc-overlay');
+  if(busy) return;
+  document.getElementById('whatsNewList').innerHTML = whatsNewListHtml(entry, WHATS_NEW_POPUP_MAX);
+  // Only offer "See all changes" when the full list has something the pop-up doesn't
+  const hasMore = WHATS_NEW.length > 1 || entry.en.length > WHATS_NEW_POPUP_MAX;
+  document.getElementById('whatsNewAllBtn').style.display = hasMore ? '' : 'none';
+  openSheet('sheetWhatsNew');
+  document.getElementById('whatsNewTitle').focus(); // screen readers start at the title
+  await storeSet(WHATS_NEW_SEEN_KEY, entry.version); // seen, however it gets closed
+}
+function seeAllWhatsNew(){
+  closeSheets();
+  setTimeout(() => showInfoPage('whatsnew'), 60); // let closeSheets() finish stepping back first
+}
 
 /* ---------- small helpers ---------- */
 function _esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -139,7 +149,7 @@ function showInfoPage(kind){
   let title = '', html = '';
   if(kind === 'whatsnew'){
     title = t('about.whatsNew');
-    html = WHATS_NEW.map(r => `<h3>${_esc(r.version)}</h3><ul>${r.items.map(i => `<li>${_esc(i)}</li>`).join('')}</ul>`).join('');
+    html = WHATS_NEW.map(r => `<h3>${_esc(r.version)}</h3>${whatsNewListHtml(r)}`).join('');
   } else if(kind === 'licence'){
     title = t('about.licence');
     html = `
