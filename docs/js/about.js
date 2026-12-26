@@ -45,7 +45,7 @@ const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
      buttons are translated, once, in i18n.js.
    The entries from before the launch are kept in the App Bible. */
 const WHATS_NEW = [
-  { version: '26.12.2026',
+  { version: '27.12.2026',
     items: [
       'NimoSail now comes in Hebrew as well as English. Choose yours in Settings.',
       'Top speed is more accurate: a GPS wobble no longer makes it too high.',
