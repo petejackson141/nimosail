@@ -30,13 +30,9 @@ const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
    the TOP of the list and fill it in:
 
   { version: 'DD.MM.YYYY',
-    en: [
+    items: [
       'First thing that is new.',
       'Second thing.'
-    ],
-    he: [
-      '...',
-      '...'
     ] },
 
    - The pop-up shows the first four lines of the newest entry; Settings > About >
@@ -44,30 +40,26 @@ const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
    - version is also how a phone remembers what it has shown, so each release needs
      its own. Changing it later makes the pop-up appear again.
    - No entry for a release (small fixes only) = no pop-up.
-   - he missing or empty = Hebrew users see the English lines.
+   - The items are always in English, whatever language the app is in (decided 26.12.2026:
+     translating them for every release isn't realistic). Only the pop-up's title and
+     buttons are translated, once, in i18n.js.
    The entries from before the launch are kept in the App Bible. */
 const WHATS_NEW = [
   { version: '26.12.2026',
-    en: [
+    items: [
       'NimoSail now comes in Hebrew as well as English. Choose yours in Settings.',
       'Top speed is more accurate: a GPS wobble no longer makes it too high.',
       'When you share a sail\'s PDF, your crew message is copied too, ready to paste into WhatsApp.'
-    ],
-    he: [
-      'NimoSail זמינה עכשיו גם בעברית. אפשר לבחור שפה בהגדרות.',
-      'המהירות המרבית מדויקת יותר: סטייה רגעית ב־GPS כבר לא מקפיצה אותה.',
-      'כשמשתפים PDF של הפלגה, גם ההודעה לצוות מועתקת, מוכנה להדבקה ב־WhatsApp.'
     ] }
 ];
 const WHATS_NEW_POPUP_MAX = 4;
 const WHATS_NEW_SEEN_KEY = 'whats-new-seen'; // the version of the last entry this phone has shown
 
-// One entry as a bullet list in the current language. A list that falls back to
-// English is marked as English, so it reads left to right on a Hebrew screen.
+// One entry as a bullet list. Marked as English, so it reads left to right on a Hebrew
+// screen and a screen reader uses an English voice for it.
 function whatsNewListHtml(entry, max){
-  const lang = (entry[currentLang] && entry[currentLang].length) ? currentLang : 'en';
-  const items = max ? entry[lang].slice(0, max) : entry[lang];
-  return `<ul lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">${items.map(i => `<li>${_esc(i)}</li>`).join('')}</ul>`;
+  const items = max ? entry.items.slice(0, max) : entry.items;
+  return `<ul lang="en" dir="ltr">${items.map(i => `<li>${_esc(i)}</li>`).join('')}</ul>`;
 }
 
 // boot() calls this before the pop-up can appear. Someone who has only just installed
@@ -91,7 +83,7 @@ async function showWhatsNewAfterUpdate(){
   if(busy) return;
   document.getElementById('whatsNewList').innerHTML = whatsNewListHtml(entry, WHATS_NEW_POPUP_MAX);
   // Only offer "See all changes" when the full list has something the pop-up doesn't
-  const hasMore = WHATS_NEW.length > 1 || entry.en.length > WHATS_NEW_POPUP_MAX;
+  const hasMore = WHATS_NEW.length > 1 || entry.items.length > WHATS_NEW_POPUP_MAX;
   document.getElementById('whatsNewAllBtn').style.display = hasMore ? '' : 'none';
   openSheet('sheetWhatsNew');
   document.getElementById('whatsNewTitle').focus(); // screen readers start at the title
