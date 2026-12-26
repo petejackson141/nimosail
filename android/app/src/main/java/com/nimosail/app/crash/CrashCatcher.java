@@ -5,6 +5,7 @@ import android.app.ApplicationExitInfo;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
+import android.os.Process;
 
 import androidx.annotation.RequiresApi;
 
@@ -59,16 +60,18 @@ public final class CrashCatcher {
 
     private static final String FOLDER = "crash-notes";
     private static final String LAST_CHECK_FILE = "last-exit-check.txt";
+    private static final String RUNS_FILE = "runs.txt";
+    private static final int MAX_RUNS = 20;
     private static final int MAX_NOTES = 5;
     // The same limits as the error_reports table (supabase/error-reports.sql).
     private static final int MAX_MESSAGE = 1000, MAX_STACK = 4000;
-    // Android only lets us leave 128 bytes with it (setProcessStateSummary).
     private static final int MAX_BUSY = 60;
 
     private static final Object LOCK = new Object();
     private static volatile Context context;
     private static volatile String busyWith = "";   // "" = nothing special
     private static volatile boolean noteWritten = false;
+    private static long startedAt;                 // when this run of the app began
 
     private CrashCatcher() {}
 
@@ -81,6 +84,7 @@ public final class CrashCatcher {
         try {
             if (context != null) return;
             context = base;
+            startedAt = System.currentTimeMillis();
             // First time ever: only report what happens from now on, not
             // closures from before the catcher existed.
             if (!lastCheckFile().exists()) writeLastCheck(System.currentTimeMillis());
@@ -98,7 +102,7 @@ public final class CrashCatcher {
                     else System.exit(10);
                 }
             });
-            leaveSummaryWithAndroid();
+            rememberThisRun();
         } catch (Throwable ignored) {
             // The app must start even if the catcher can't.
         }
@@ -111,24 +115,62 @@ public final class CrashCatcher {
      */
     public static void setBusyWith(String what) {
         try {
-            busyWith = what == null ? "" : cut(what.replace('|', ' '), MAX_BUSY);
-            leaveSummaryWithAndroid();
+            busyWith = what == null ? "" : cut(what.replace('|', ' ').replace('\n', ' '), MAX_BUSY);
+            rememberThisRun();
         } catch (Throwable ignored) {
         }
     }
 
     /**
-     * Android 11+: leave a short text with Android ("version|busy with|noted").
-     * It gives it back with its record of why the app closed, so we know which
-     * version was running and whether the crash already has a note.
+     * Android's record of a closure doesn't say which version was running, what
+     * the app was busy with, or whether we already wrote a note. So each run of
+     * the app keeps one line about itself in a small file of ours:
+     *     process number|started at|version|busy with|noted
+     * and the next run looks the closed one up by its process number.
+     * (Android can store such a text for us, but on 26.12.2026 a test crash in
+     * the GPS recorder came back without it and was reported twice.)
      */
-    private static void leaveSummaryWithAndroid() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || context == null) return;
-        ActivityManager am = context.getSystemService(ActivityManager.class);
-        if (am == null) return;
-        byte[] summary = (cut(appVersion(), 40) + "|" + busyWith + "|" + (noteWritten ? "noted" : ""))
-                .getBytes(StandardCharsets.UTF_8);
-        am.setProcessStateSummary(summary.length <= 128 ? summary : Arrays.copyOf(summary, 128));
+    private static void rememberThisRun() throws IOException {
+        if (context == null) return;
+        synchronized (LOCK) {
+            String me = Process.myPid() + "|" + startedAt + "|";
+            List<String> runs = readRuns();
+            for (int i = runs.size() - 1; i >= 0; i--) {
+                if (runs.get(i).startsWith(me)) runs.remove(i);   // replaced by the new line below
+            }
+            runs.add(me + cut(appVersion(), 40).replace('|', ' ') + "|" + busyWith + "|" + (noteWritten ? "noted" : ""));
+            while (runs.size() > MAX_RUNS) runs.remove(0);
+            // Temporary name first, so closing halfway can't damage the file.
+            File temp = new File(notesDir(), "runs.tmp");
+            writeFile(temp, join(runs));
+            if (!temp.renameTo(new File(notesDir(), RUNS_FILE))) throw new IOException("Could not save the run");
+        }
+    }
+
+    private static List<String> readRuns() {
+        List<String> runs = new ArrayList<>();
+        try {
+            for (String line : readFile(new File(notesDir(), RUNS_FILE)).split("\n")) {
+                if (line.split("\\|", -1).length == 5) runs.add(line);   // skip anything damaged
+            }
+        } catch (IOException ignored) {
+            // No file yet.
+        }
+        return runs;
+    }
+
+    /** The line of the run Android says has closed: {number, started, version, busy, noted}, or null. */
+    private static String[] findRun(int processNumber, long closedAt) {
+        String[] found = null;
+        for (String line : readRuns()) {   // oldest first, so the latest match wins
+            String[] run = line.split("\\|", -1);
+            try {
+                // Android reuses process numbers, so it must also have started before the closure.
+                if (Integer.parseInt(run[0]) == processNumber && Long.parseLong(run[1]) <= closedAt) found = run;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return found;
     }
 
     // ------------------------------------------------------------------
@@ -156,7 +198,7 @@ public final class CrashCatcher {
                     appVersion(), busyWith, System.currentTimeMillis());
             noteWritten = true;
         }
-        leaveSummaryWithAndroid();
+        rememberThisRun();
     }
 
     private static String title(Throwable t) {
@@ -202,11 +244,10 @@ public final class CrashCatcher {
 
     @RequiresApi(Build.VERSION_CODES.R)
     private static boolean noteExit(ApplicationExitInfo exit) throws JSONException, IOException {
-        byte[] raw = exit.getProcessStateSummary();
-        String[] summary = (raw == null ? "" : new String(raw, StandardCharsets.UTF_8)).split("\\|", -1);
-        String version = summary[0].isEmpty() ? null : summary[0];
-        String busy = summary.length > 1 ? summary[1] : "";
-        boolean alreadyNoted = summary.length > 2 && summary[2].equals("noted");
+        String[] run = findRun(exit.getPid(), exit.getTimestamp());
+        String version = run == null || run[2].isEmpty() ? null : run[2];
+        String busy = run == null ? "" : run[3];
+        boolean alreadyNoted = run != null && run[4].equals("noted");
         String details = exit.getDescription() == null ? "" : exit.getDescription();
         long when = exit.getTimestamp();
 
