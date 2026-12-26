@@ -29,6 +29,11 @@
 // this, a Contact us message with an early line break, and every report from
 // the Report button (topic "report"), was saved but never emailed.
 //
+// 26.12.2026: crashes, freezes and "Android closed it while recording" (from
+// the crash catcher, android/.../crash/CrashCatcher.java) come first in the
+// daily summary, in their own table with the phone model, and the subject
+// says how many there were.
+//
 // Deploy: Supabase -> Edge Functions -> Deploy a new function -> Via editor,
 // name it notify-email, paste this whole file, and turn OFF
 // "Verify JWT" (the secret header does that job instead).
@@ -118,7 +123,7 @@ async function sendFeedback(id: string) {
 async function sendErrorSummary(isTest: boolean) {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { data: rows, error } = await db.from("error_reports")
-    .select("created_at, kind, message, source, screen, app_version, platform, user_id, repeats")
+    .select("created_at, kind, message, source, screen, app_version, platform, device, user_id, repeats")
     .gte("created_at", since)
     .order("created_at", { ascending: false })
     .limit(2000);
@@ -127,48 +132,66 @@ async function sendErrorSummary(isTest: boolean) {
   if (!rows.length && !isTest) return new Response("No errors - no email");
 
   // group the same error (same message + same place in the code) together
-  type Group = { message: string; source: string; count: number; users: Set<string>;
+  // crashes are kept apart from errors: they closed the whole app
+  const CLOSED = ["crash", "freeze", "killed"];
+  type Group = { closed: boolean; devices: Set<string>; message: string; source: string; count: number; users: Set<string>;
                  versions: Set<string>; platforms: Set<string>; screens: Set<string>; last: string };
   const groups = new Map<string, Group>();
   for (const r of rows) {
-    const key = r.message + "|" + (r.source ?? "");
-    const g = groups.get(key) ?? { message: r.message, source: r.source ?? "", count: 0,
+    const closed = CLOSED.includes(r.kind);
+    const key = closed + "|" + r.message + "|" + (r.source ?? "");
+    const g = groups.get(key) ?? { closed, devices: new Set(), message: r.message, source: r.source ?? "", count: 0,
       users: new Set(), versions: new Set(), platforms: new Set(), screens: new Set(), last: r.created_at };
     g.count += r.repeats ?? 1;
     if (r.user_id) g.users.add(r.user_id);
     if (r.app_version) g.versions.add(r.app_version);
     if (r.platform) g.platforms.add(r.platform);
     if (r.screen) g.screens.add(r.screen);
+    if (closed && r.device) g.devices.add(r.device);
     if (r.created_at > g.last) g.last = r.created_at;
     groups.set(key, g);
   }
   const list = [...groups.values()].sort((a, b) => b.count - a.count);
-  const total = list.reduce((n, g) => n + g.count, 0);
+  const crashes = list.filter((g) => g.closed);
+  const errors = list.filter((g) => !g.closed);
+  const count = (groups: Group[]) => groups.reduce((n, g) => n + g.count, 0);
+  const crashTotal = count(crashes), errorTotal = count(errors);
+  const crashText = `${crashTotal} crash${crashTotal === 1 ? "" : "es"}`;
+  const errorText = `${errorTotal} error${errorTotal === 1 ? "" : "s"}`;
+  // "2 crashes and 5 errors", or just the one there is
+  const totals = [crashTotal ? crashText : "", errorTotal ? errorText : ""].filter(Boolean).join(" and ");
   const people = new Set(rows.map((r) => r.user_id).filter(Boolean)).size;
 
-  const tableRows = list.map((g) => `
+  const tableRows = (groups: Group[]) => groups.map((g) => `
     <tr style="border-top:1px solid #ddd;vertical-align:top">
       <td style="padding:6px;text-align:right"><b>${g.count}</b></td>
       <td style="padding:6px">${esc(g.message)}<br><span style="color:#888;font-size:12px">${esc(g.source)}</span></td>
       <td style="padding:6px">${g.users.size}</td>
-      <td style="padding:6px;font-size:12px">${esc([...g.versions].join(", "))}<br>${esc([...g.platforms].join(", "))}</td>
+      <td style="padding:6px;font-size:12px">${esc([...g.versions].join(", "))}<br>${esc([...(g.closed ? g.devices : g.platforms)].join(", "))}</td>
       <td style="padding:6px;font-size:12px">${esc([...g.screens].join(", "))}</td>
       <td style="padding:6px;font-size:12px">${israelTime(g.last)}</td>
     </tr>`).join("");
 
-  const html = rows.length ? `
-    <h2 style="font-family:sans-serif;color:#0b5c7a">NimoSail errors - last 24 hours</h2>
-    <p style="font-family:sans-serif">${total} error${total === 1 ? "" : "s"}, ${list.length} different, from ${people} user${people === 1 ? "" : "s"}.</p>
+  // the same table for both; only the headings differ
+  const table = (groups: Group[], what: string, where: string, during: string) => `
     <table style="font-family:sans-serif;font-size:13px;border-collapse:collapse">
-      <tr style="text-align:left;color:#555"><th style="padding:6px">Times</th><th style="padding:6px">Error / where</th><th style="padding:6px">Users</th><th style="padding:6px">Version / platform</th><th style="padding:6px">Screen</th><th style="padding:6px">Last seen</th></tr>
-      ${tableRows}
-    </table>
+      <tr style="text-align:left;color:#555"><th style="padding:6px">Times</th><th style="padding:6px">${what}</th><th style="padding:6px">Users</th><th style="padding:6px">${where}</th><th style="padding:6px">${during}</th><th style="padding:6px">Last seen</th></tr>
+      ${tableRows(groups)}
+    </table>`;
+
+  const html = rows.length ? `
+    <h2 style="font-family:sans-serif;color:#0b5c7a">NimoSail ${crashTotal ? "crashes and errors" : "errors"} - last 24 hours</h2>
+    <p style="font-family:sans-serif">${totals}, ${list.length} different, from ${people} user${people === 1 ? "" : "s"}.</p>
+    ${crashes.length ? `<h3 style="font-family:sans-serif;color:#b3402f">Crashes (the app closed)</h3>`
+      + table(crashes, "What happened / where", "Version / phone", "While") : ""}
+    ${crashes.length && errors.length ? `<h3 style="font-family:sans-serif;color:#0b5c7a">Errors (the app stayed open)</h3>` : ""}
+    ${errors.length ? table(errors, "Error / where", "Version / platform", "Screen") : ""}
     <p style="font-family:sans-serif;font-size:12px;color:#888">Full details (stack traces): Supabase -> Table Editor -> error_reports.</p>`
     : `<p style="font-family:sans-serif">Test email: no errors in the last 24 hours. The daily summary is working.</p>`;
 
   await sendEmail({
     subject: rows.length
-      ? `NimoSail: ${total} error${total === 1 ? "" : "s"} in the last 24 hours`
+      ? `NimoSail: ${totals} in the last 24 hours`
       : "NimoSail: error summary test (no errors)",
     html,
   });

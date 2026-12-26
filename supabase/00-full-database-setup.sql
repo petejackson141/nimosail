@@ -170,7 +170,7 @@ create table if not exists public.error_reports (     -- crash / error reporting
   created_at   timestamptz not null default now(),
   happened_at  timestamptz,
   kind         text not null default 'error'
-               constraint error_reports_kind_check check (kind in ('error', 'promise', 'logged')),
+               constraint error_reports_kind_check check (kind in ('error', 'promise', 'logged', 'crash', 'freeze', 'killed')),
   message      text not null
                constraint error_reports_message_check check (char_length(message) between 1 and 1000),
   source       text  constraint error_reports_source_check check (source is null or char_length(source) <= 300),

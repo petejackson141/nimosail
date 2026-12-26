@@ -8,6 +8,13 @@
 //   * 'promise' — the same, inside something that was waiting (a fetch, a save)
 //   * 'logged'  — a failure the app DID catch and wrote to the console with
 //                 console.error (e.g. "send sail failed"), so we see those too
+// and, in the Android app (26.12.2026), what closed the whole app last time:
+//   * 'crash'   — the app crashed
+//   * 'freeze'  — the app stopped responding and was closed
+//   * 'killed'  — Android closed it while a sail was being recorded
+// A closing app can't send anything, so the Android side leaves a note on the
+// phone (android/.../crash/CrashCatcher.java) and collectCrashNotes() below
+// picks it up the next time the app opens.
 // Each report: the message, where in the code, app version, Android/web,
 // device type and which screen was open. Never sails, photos or positions.
 //
@@ -20,8 +27,8 @@
 //     (09.12.2026), so being out of range never triggers an error email
 //   * reports wait on the phone while offline or signed out, and are sent
 //     when the app is next online and signed in (at most 30 kept waiting)
-//   * Android crashes that close the app are reported separately by Google
-//     Play (Play Console -> Android vitals), not here.
+//   * Google Play also counts crashes itself (Play Console -> Android vitals),
+//     but only for people who installed from Google Play and agreed to share.
 //
 // To read them: Supabase -> Table Editor -> error_reports, or the query at the
 // top of supabase/error-reports.sql.
@@ -134,7 +141,61 @@
     }catch(e){}
   };
 
-  // 3. send what's waiting: on start-up, when back online, when the app comes
+  // 3. crashes that closed the whole app (Android app only). The notes the
+  // Android side left on the phone join the same queue as everything else.
+  const TAKEN_KEY = 'crashNotesTaken';   // ids already queued, so none is sent twice
+  function readTaken(){ try{ return JSON.parse(localStorage.getItem(TAKEN_KEY) || '[]'); }catch(e){ return []; } }
+
+  async function collectCrashNotes(){
+    try{
+      const catcher = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CrashCatcher;
+      if(!catcher || platform() !== 'android') return; // web version, or iPhone (no catcher there yet)
+      const { notes, testBuild } = await catcher.getNotes();
+      if(testBuild) showCrashTests(catcher);
+      if(!notes || !notes.length) return;
+
+      const taken = readTaken();
+      const fresh = notes.filter(n=>!taken.includes(n.id));
+      if(fresh.length){
+        const q = readQueue();
+        fresh.forEach(n=> q.push({
+          kind: n.kind, message: cut(n.message, 1000) || 'App closed unexpectedly',
+          source: cut(n.source, 300), stack: cut(n.stack, 4000),
+          screen: cut(n.busyWith, 60) || null,   // no screen to name, so: what it was busy with
+          app_version: cut(n.appVersion, 40),    // the version that crashed, which may be older than this one
+          platform: 'android', device: cut(n.device, 200),
+          happened_at: new Date(n.happenedAt).toISOString(), repeats: 1
+        }));
+        writeQueue(q);
+        localStorage.setItem(TAKEN_KEY, JSON.stringify(taken.concat(fresh.map(n=>n.id)).slice(-20)));
+        setTimeout(flush, 2000);
+      }
+      // Android can take a few seconds to really save what we just stored. If
+      // the app crashed again before then, both the queue and the note would be
+      // gone, so the notes are only deleted a little later.
+      const ids = notes.map(n=>n.id);
+      setTimeout(()=>{ catcher.deleteNotes({ids}).catch(()=>{}); }, 15000);
+    }catch(e){ /* the notes stay on the phone for next time */ }
+  }
+
+  // Test buttons at the bottom of Settings (index.html, #crashTests). Only in
+  // builds run from Android Studio: the Android side decides, and refuses to
+  // run the tests in a release build even if the buttons were made visible.
+  function showCrashTests(catcher){
+    const box = document.getElementById('crashTests');
+    if(!box) return;
+    const run = (id, test)=>{
+      const b = document.getElementById(id);
+      if(b) b.onclick = ()=> test().catch(()=>{ if(typeof showToast === 'function') showToast('Start a sail first, then try again'); });
+    };
+    run('crashTestApp', ()=>catcher.testCrash({}));
+    run('crashTestGps', ()=>catcher.testCrash({thread: 'SailTrackerGps'})); // the thread's name in SailTrackerService.java
+    run('crashTestFreeze', ()=>catcher.testFreeze());
+    box.style.display = 'block';
+  }
+  window.addEventListener('load', ()=>setTimeout(collectCrashNotes, 1500));
+
+  // 4. send what's waiting: on start-up, when back online, when the app comes
   // back on screen, and every minute while anything is waiting. (Android's
   // in-app browser doesn't always announce "back online", so the regular
   // check matters — it only reads the phone's own list, so it costs nothing.)

@@ -12,6 +12,9 @@
 --     quietly sends a short technical report: the error message, where in
 --     the code it happened, app version, device type and screen. No sails,
 --     photos or positions. Written by js/error-report.js.
+--   * 26.12.2026: three more kinds, for when the whole Android app closes:
+--     'crash', 'freeze' and 'killed' (Android closed it while recording).
+--     Written on the phone by android/.../crash/CrashCatcher.java.
 --   * the app can only ADD reports, never read them back. You read them in
 --     Supabase -> Table Editor -> error_reports (newest first).
 --   * reports older than 90 days are deleted automatically (each new
@@ -19,7 +22,7 @@
 --     when they delete their account.
 --
 -- To see the latest problems, run:
---   select created_at, app_version, platform, screen, kind, message, source
+--   select created_at, kind, app_version, platform, device, screen, message, source
 --   from public.error_reports order by created_at desc limit 50;
 -- =====================================================================
 
@@ -29,7 +32,7 @@ create table if not exists public.error_reports (
   created_at   timestamptz not null default now(),
   happened_at  timestamptz,                    -- when it happened on the phone (may be earlier if it was offline)
   kind         text not null default 'error'
-               constraint error_reports_kind_check check (kind in ('error', 'promise', 'logged')),
+               constraint error_reports_kind_check check (kind in ('error', 'promise', 'logged', 'crash', 'freeze', 'killed')),
   message      text not null
                constraint error_reports_message_check check (char_length(message) between 1 and 1000),
   source       text  constraint error_reports_source_check check (source is null or char_length(source) <= 300),
@@ -42,6 +45,11 @@ create table if not exists public.error_reports (
 );
 create index if not exists error_reports_created_idx on public.error_reports (created_at desc);
 create index if not exists error_reports_user_id_idx on public.error_reports (user_id);
+
+-- a database made before 26.12.2026 only allowed the first three kinds
+alter table public.error_reports drop constraint if exists error_reports_kind_check;
+alter table public.error_reports add constraint error_reports_kind_check
+  check (kind in ('error', 'promise', 'logged', 'crash', 'freeze', 'killed'));
 
 -- access (needed since Supabase's 30 October 2026 change): add only, never read back
 revoke all on public.error_reports from anon, authenticated;

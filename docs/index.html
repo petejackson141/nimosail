@@ -1939,6 +1939,17 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
       </button>
     </div>
 
+    <!-- Crash catcher tests (js/error-report.js). Hidden unless the app was run from
+         Android Studio, so users never see it: that's why it's English only (no data-i18n). -->
+    <div id="crashTests" dir="ltr" style="display:none;">
+      <div class="section-title">Crash tests (test builds only)</div>
+      <div class="card" style="padding:16px;">
+        <button class="btn btn-outline" id="crashTestApp">Crash test</button>
+        <button class="btn btn-outline" style="margin-top:8px;" id="crashTestGps">Crash in the GPS recorder</button>
+        <button class="btn btn-outline" style="margin-top:8px;" id="crashTestFreeze">Freeze test</button>
+      </div>
+    </div>
+
     <div style="text-align:center;font-size:11.5px;color:var(--ink-muted);margin-top:18px;" id="appVersionLine"></div>
   </section>
 

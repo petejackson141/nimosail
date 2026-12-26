@@ -24,6 +24,7 @@ import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
+import com.nimosail.app.crash.CrashCatcher;
 
 /**
  * NimoSail's own GPS recorder.
@@ -108,6 +109,7 @@ public class SailTrackerService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        CrashCatcher.setBusyWith("recording a sail"); // so a crash report says so
         // Safe to call again when already running: it replaces the existing
         // GPS request rather than adding a second one.
         startUpdates();
@@ -166,6 +168,7 @@ public class SailTrackerService extends Service {
         if (client != null && callback != null) client.removeLocationUpdates(callback);
         if (gpsThread != null) gpsThread.quitSafely();
         instance = null;
+        CrashCatcher.setBusyWith(null);
         super.onDestroy();
     }
 
