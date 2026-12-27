@@ -4,12 +4,16 @@
 // Sends Pete an email when:
 //   1. someone sends the app's "Contact us" form (straight away), and
 //   2. once a day, a summary of the app's error reports from the last
-//      24 hours (only if there were any).
+//      24 hours (only if there were any), and
+//   3. a free limit (photo storage, database, active users) first passes
+//      70% or 90%.
 //
 // Who calls it: never the app. Only the database calls it, through
 // supabase/email-alerts.sql:
 //   * a trigger on the feedback table sends {"type":"feedback","id":"..."}
 //   * a daily cron job (08:00 Israel winter time) sends {"type":"daily-errors"}
+//   * the nightly usage count (usage-stats.sql) sends {"type":"usage-limit"}
+//     with the limits that need a warning
 // Every call must carry the secret header x-notify-secret, so nobody else
 // can make it send emails.
 //
@@ -33,6 +37,8 @@
 // the crash catcher, android/.../crash/CrashCatcher.java) come first in the
 // daily summary, in their own table with the phone model, and the subject
 // says how many there were.
+//
+// 27.12.2026: warning emails when a free limit passes 70% or 90%.
 //
 // Deploy: Supabase -> Edge Functions -> Deploy a new function -> Via editor,
 // name it notify-email, paste this whole file, and turn OFF
@@ -62,6 +68,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     if (body.type === "feedback") return await sendFeedback(body.id);
     if (body.type === "daily-errors") return await sendErrorSummary(body.test === true);
+    if (body.type === "usage-limit") return await sendUsageWarning(body.items ?? [], body.test === true);
     return new Response("Unknown type", { status: 400 });
   } catch (e) {
     console.error(e);
@@ -196,6 +203,43 @@ async function sendErrorSummary(isTest: boolean) {
     html,
   });
   return new Response("Error summary sent");
+}
+
+// ---------- 3. A free limit is filling up ----------
+// The database decides when to warn (once at 70%, once at 90%); this only
+// writes the email.
+type Limit = { label: string; pct: number; level: number; used: number; allowed: number; unit: string };
+
+async function sendUsageWarning(items: Limit[], isTest: boolean) {
+  if (!items.length) return new Response("Nothing to warn about");
+  const list = [...items].sort((a, b) => b.pct - a.pct);
+  const amount = (n: number, unit: string) => unit === "bytes"
+    ? Math.round(n / 1e6).toLocaleString("en-GB") + " MB"
+    : n.toLocaleString("en-GB") + " " + unit;
+  const state = (level: number) => level >= 90 ? "Red" : level >= 70 ? "Amber" : "Fine";
+  const color = (level: number) => level >= 90 ? "#b3402f" : level >= 70 ? "#8a5a00" : "#0f5e52";
+
+  const html = `
+    <h2 style="font-family:sans-serif;color:#0b5c7a">${isTest ? "Test: NimoSail free limits" : "A NimoSail free limit is filling up"}</h2>
+    ${isTest ? `<p style="font-family:sans-serif">This is only a test. The real email comes when a limit first passes 70%, and again at 90%.</p>` : ""}
+    <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">
+      <tr style="text-align:left;color:#555"><th style="padding:6px">Limit</th><th style="padding:6px">Used</th><th style="padding:6px">Allowed</th><th style="padding:6px">State</th></tr>
+      ${list.map((i) => `<tr style="border-top:1px solid #ddd">
+        <td style="padding:6px"><b>${esc(i.label)}</b></td>
+        <td style="padding:6px">${esc(amount(i.used, i.unit))} (${i.pct}%)</td>
+        <td style="padding:6px">${esc(amount(i.allowed, i.unit))}</td>
+        <td style="padding:6px;color:${color(i.level)}"><b>${state(i.level)}</b></td></tr>`).join("")}
+    </table>
+    <p style="font-family:sans-serif;font-size:12px;color:#888">These are the limits of Supabase's free plan. The trend is on your NimoSail usage stats page.</p>`;
+
+  const top = list[0];
+  await sendEmail({
+    subject: isTest
+      ? "NimoSail: usage warning test"
+      : `NimoSail ${state(top.level).toLowerCase()} warning: ${oneLine(top.label, 40)} at ${top.pct}% of the free limit`,
+    html,
+  });
+  return new Response("Usage warning sent");
 }
 
 // ---------- helpers ----------
