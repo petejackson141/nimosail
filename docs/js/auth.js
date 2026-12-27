@@ -208,6 +208,31 @@ async function setupAuthDeepLinks(){
    the app was closed and reopened after a previous login) and subscribes to
    future auth changes so state.user + the Settings screen stay correct
    whenever the session changes (sign in, sign out, token refresh). */
+/* ---------- opening with no signal (27.12.2026) ----------
+   A sign-in pass lasts about an hour and is renewed over the internet. With no signal it can't
+   be renewed, and Supabase then answers "no session", as if the person had signed out. At sea
+   that put the welcome gate over the whole logbook, with no way past it.
+   Supabase only deletes the saved sign-in from the phone when the person really is signed out
+   (or the server refuses it). So: still saved = still signed in, just waiting for signal.
+   This only opens the logbook already on this phone. The server still checks a fresh pass
+   before it sends or accepts anything. */
+let _syncWhenBack = false; // opened on the saved sign-in: sync once the pass has been renewed
+function savedSession(){
+  try{
+    const s = JSON.parse(localStorage.getItem(getSupabaseClient().auth.storageKey));
+    return (s && s.refresh_token && s.user && s.user.id) ? s : null;
+  }catch(e){ return null; }
+}
+// The signal is back and the pass renewed: do what start-up couldn't.
+function syncAfterOfflineStart(){
+  _syncWhenBack = false;
+  for(const fn of [resolveProfileSyncOnSignIn, resolveBoatsSyncOnSignIn, resolveCrewSyncOnSignIn,
+                   resolveTripsSyncOnSignIn, resolveNoticeboardSyncOnSignIn, retryPendingTripUploads]){
+    fn().catch(e => console.error('sync after offline start failed', e));
+  }
+  if(typeof loadFriendsData === 'function') loadFriendsData(); // friends.js
+}
+
 async function initAuth(){
   // If the app was launched by tapping the confirmation link (app was fully
   // closed), turn that link into a signed-in session FIRST, so the session
@@ -215,8 +240,17 @@ async function initAuth(){
   // boot-time sync below then runs for it, so no extra sync here.
   await setupAuthDeepLinks();
 
-  const { data } = await getSupabaseClient().auth.getSession();
+  // With no signal getSession() keeps trying for up to half a minute, so don't hold the app back:
+  // open on the saved sign-in straight away (or after 2 seconds, if the signal is only weak).
+  const checking = getSupabaseClient().auth.getSession();
+  if(savedSession()){
+    const wait = navigator.onLine === false ? 0 : 2000;
+    const answered = await Promise.race([checking.then(() => true, () => true), new Promise(r => setTimeout(() => r(false), wait))]);
+    if(!answered) applySession(savedSession());
+  }
+  const { data } = await checking;
   applySession(data.session);
+  if(!data.session && state.user) _syncWhenBack = true;
 
   if(data.session){
     // Silent pull on a restored session, so edits made on another device
@@ -236,12 +270,16 @@ async function initAuth(){
 
   getSupabaseClient().auth.onAuthStateChange((event, session) => {
     applySession(session);
+    // setTimeout: Supabase calls made inside this callback would wait for it to finish
+    if(session && _syncWhenBack) setTimeout(syncAfterOfflineStart, 0);
     if(event === 'PASSWORD_RECOVERY') openNewPasswordSheet();
   });
   if(data.session && _openedFromRecoveryLink) openNewPasswordSheet();
 }
 
-function applySession(session){
+function applySession(session, signedOutForSure){
+  // No session, but the sign-in is still saved on the phone: no signal, not signed out (see savedSession)
+  if(!session && !signedOutForSure) session = savedSession();
   const hadUser = !!state.user;
   state.user = session ? { id: session.user.id, email: session.user.email } : null;
   // Signed out: go back to Home (under the welcome gate), so whoever signs in
@@ -781,9 +819,21 @@ async function submitNewPassword(){
   }
 }
 
+// Can the server be reached right now? A phone can say it's online with no working internet,
+// so ask Supabase, and don't wait long for the answer.
+async function canReachServer(){
+  if(navigator.onLine === false) return false;
+  try{
+    const ask = getSupabaseClient().auth.getUser().then(({ error }) => !(error && (isNetworkError(error) || error.name === 'AuthRetryableFetchError')));
+    return await Promise.race([ask, new Promise(r => setTimeout(() => r(false), 6000))]);
+  }catch(e){ return false; }
+}
+
 async function signOutUser(){
   // A sail being recorded lives only on this phone until it's saved: finish it first.
   if(typeof currentTrip !== 'undefined' && currentTrip){ showToast(t('acct.signOutRecording')); return; }
+  // Signing in needs the internet, so signing out without it would lock the person out of the app.
+  if(!(await canReachServer())){ showToast(t('acct.signOutOffline')); return; }
   if(!(await confirmDialog('signOut', {icon:'logout'}))) return;
   // Signing out removes the logbook from this phone (below), so first try to
   // upload any sails still waiting for signal, and warn if some still can't.
@@ -841,6 +891,7 @@ async function clearLocalAccountData(){
   await storeSet(KEYS.PROFILE, profile);
   state.tripIndex = []; state.boats = []; state.crew = []; state.noticeboard = []; state.profile = profile;
   _localOwnerConfirmed = null;
+  document.getElementById('homeName').textContent = t('default.sailorName'); // Home still said "Good morning, <their name>"
   await clearPhotoCacheOnPhone();
   if(typeof syncNoticeboardReminders === 'function') syncNoticeboardReminders(); // cancel the old account's plan reminders
   for(const fn of ['renderHistory','renderHomeStats','renderBoats','renderCrew','renderNoticeboard','renderProfileScreen','refreshAvatars']){
@@ -1917,7 +1968,7 @@ async function deleteMyAccount(){
   // The account is gone. Sign out on this device (the session no longer exists online).
   try{ await sb.auth.signOut({ scope: 'local' }); }catch(e){}
   forgetGoogleAccount();
-  applySession(null);
+  applySession(null, true);
   _setDeleteBusy(false);
 
   if(eraseDevice){

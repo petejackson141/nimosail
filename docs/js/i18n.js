@@ -596,6 +596,7 @@ const TRANSLATIONS = {
   'dlg.signOutPending.body': '{n} of your sails haven\'t reached your account yet, probably because there\'s no internet. If you sign out now, they\'ll be removed from this phone and lost. To keep them, connect to the internet first, wait a moment, then sign out.',
   'dlg.signOutPending.ok': 'Sign out anyway',
   'acct.signOutRecording': 'You\'re recording a sail. End it before signing out.',
+  'acct.signOutOffline': 'No internet connection. You can\'t sign out now, because you\'d need the internet to sign back in.',
   'dlg.loadCloudProfile.title': 'Use your saved profile?',
   'dlg.loadCloudProfile.body': 'This account already has a profile saved online. Load it to replace the profile on this phone, or keep the one on this phone instead.',
   'dlg.loadCloudProfile.ok': 'Load saved',
@@ -1083,6 +1084,7 @@ const TRANSLATIONS = {
   'dlg.signOutPending.body': '{n} מההפלגות שלכם עוד לא הגיעו לחשבון, כנראה כי אין אינטרנט. אם תתנתקו עכשיו, הן יוסרו מהטלפון הזה ויאבדו. כדי לשמור אותן, התחברו לאינטרנט, חכו רגע ורק אז התנתקו.',
   'dlg.signOutPending.ok': 'להתנתק בכל זאת',
   'acct.signOutRecording': 'אתם מתעדים הפלגה. סיימו אותה לפני ההתנתקות.',
+  'acct.signOutOffline': 'אין חיבור לאינטרנט. אי אפשר להתנתק עכשיו, כי צריך אינטרנט כדי להתחבר שוב.', // 27.12.2026: for Macy to check
   'dlg.loadCloudProfile.title': 'להשתמש בפרופיל השמור?',
   'dlg.loadCloudProfile.body': 'לחשבון הזה כבר יש פרופיל שמור בענן. אפשר להשתמש בו במקום הפרופיל שבטלפון, או להשתמש בפרופיל שבטלפון.',
   'dlg.loadCloudProfile.ok': 'טען נתונים שנשמרו',

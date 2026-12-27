@@ -153,6 +153,8 @@
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;height:100%;}
+  /* A word too long for the screen (an email address at the largest text size) wraps, or it pushes the whole page sideways. */
+  body{ overflow-wrap:break-word; }
   body{
     background:var(--bg-gradient); color:var(--ink); font-family:var(--font-body);
     -webkit-font-smoothing:antialiased; overscroll-behavior:none;
