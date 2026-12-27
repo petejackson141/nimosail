@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '27.12.2026.1728';
+const APP_VERSION = '27.12.2026.1814';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -273,6 +273,24 @@ function safeId(s){ return String(s == null ? '' : s).replace(/[^A-Za-z0-9_.:-]/
 function placeholderAvatar(){
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#16324F"/><circle cx="40" cy="32" r="14" fill="#BFE0EA"/><path d="M14 70c0-16 12-26 26-26s26 10 26 26" fill="#BFE0EA"/></svg>`);
 }
+
+/* ---------- large text ----------
+   Phones have their own text size setting. This measures it with a hidden letter that should be
+   100px tall (.text-size-probe): 200px means the phone is doubling every font. From 1.25 up,
+   the page gets the "big-text" class, and the LARGE TEXT rules in index.html rearrange the
+   screens so nothing is cut off. At normal size nothing changes. */
+function checkTextSize(){
+  const probe = document.createElement('div');
+  probe.className = 'text-size-probe';
+  probe.textContent = 'M';
+  document.body.appendChild(probe);
+  const ts = Math.max(1, probe.offsetHeight / 100) || 1;
+  probe.remove();
+  document.documentElement.style.setProperty('--ts', ts.toFixed(2));
+  document.documentElement.classList.toggle('big-text', ts >= 1.25);
+}
+checkTextSize();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkTextSize(); }); // changed while the app was in the background
 
 /* ---------- navigation: nav(name) is the app's entire "router" — it just
    shows the matching .screen div and hides the rest. No URL involved, but it

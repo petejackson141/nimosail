@@ -255,8 +255,8 @@
   .stat-grid .cell + .cell{ border-left:1px solid var(--border); }
   .stat-label{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-muted); font-weight:600; }
   .stat-value{ font-family:var(--font-display); font-size:26px; font-weight:700; color:var(--navy); }
-  .elapsed-time{ color:var(--navy); }
-  html[data-theme="dark"] .stat-value, html[data-theme="dark"] .elapsed-time{ color:var(--gold); }
+  .elapsed-time{ font-family:var(--font-display); font-size:42px; font-weight:700; letter-spacing:.02em; color:var(--navy); }
+  html[data-theme="dark"] .stat-value, html[data-theme="dark"] .elapsed-time, html[data-theme="dark"] .nt-stat-value{ color:var(--gold); }
   /* Home screen's Total Sails / Distance Logged box is styled in the .home-stats block further down */
   .stat-unit{ font-size:13px; font-weight:500; color:var(--ink-muted); }
 
@@ -918,8 +918,8 @@
   /* ---------- "when" tap targets ---------- */
   .when-row{ display:grid; grid-template-columns:1.6fr 1fr; gap:10px; }
   .gps-locked{ opacity:.5; pointer-events:none; } /* GPS lock (journey.js) */
-  .gps-lock-note{ margin:0 0 12px; padding:10px 12px; border-radius:12px; background:rgba(23,117,143,.1); color:#16324F; font-size:12.5px; line-height:1.45; }
-  .gps-badge{ display:inline-block; margin-top:10px; padding:5px 10px; border-radius:20px; background:rgba(23,117,143,.12); color:#17758F; font-size:12px; font-weight:600; }
+  .gps-lock-note{ margin:0 0 12px; padding:10px 12px; border-radius:12px; background:rgba(23,117,143,.1); color:var(--navy-text); font-size:12.5px; line-height:1.45; }
+  .gps-badge{ display:inline-block; margin-top:10px; padding:5px 10px; border-radius:20px; background:rgba(23,117,143,.12); color:var(--tonal-ink); font-size:12px; font-weight:600; }
   .gps-badge.manual{ background:rgba(92,122,143,.12); color:var(--page-muted); }
   .when-pill{ display:flex; align-items:center; gap:8px; width:100%; min-width:0; text-align:start; cursor:pointer;
     background:var(--field-bg); border:1.5px solid var(--field-border); border-radius:var(--radius-md); padding:11px 10px;
@@ -1354,6 +1354,93 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   .fr-plan{ cursor:default; }
   .fr-plan:active{ transform:none; }
   .friend-shared-by{ margin:12px 0 2px; font-size:13px; font-weight:600; color:var(--teal); }
+
+  /* ============================================================
+     TAP AREAS (accessibility round 2)
+     Small round buttons, chips and switches look the same size as before, but an invisible
+     edge around them (::after) makes the part your finger can hit bigger: 44px where there's room.
+     ============================================================ */
+  .iconbtn, .chip, .switch, .link-plain, .greet{ position:relative; }
+  .pf-float, .pf-cam-avatar{ position:absolute; }
+  .iconbtn::after, .chip::after, .switch::after, .link-plain::after, .greet::after, .cal-nav::after,
+  .map-expand-btn::after, .map-style-toggle::after, .map-replay-btn::after, .photo-thumb .rm::after, .photo-thumb .setdef::after{ content:''; position:absolute; }
+  /* (measured from inside the 1px border, so 40px + 2x3px - 2px = 44) */
+  .iconbtn::after, .greet::after{ inset:-3px; }
+  .pf-cam-cover::after{ inset:-4px; }
+  .pf-cam-avatar::after{ inset:-6px; }
+  .map-expand-btn::after{ inset:-5px; }
+  .cal-nav{ position:relative; }
+  .cal-nav::after{ inset:-3px; }
+  .chip::after{ inset:-7px 0; }
+  .switch::after{ inset:-7px 0; }
+  .link-plain::after{ inset:-7px 0; }  /* no more than half the gap, so "Delete account" can't be hit by mistake */
+  .map-style-toggle::after, .map-replay-btn::after{ inset:-8px 0; }
+  .photo-thumb .rm::after{ inset:-3px -3px -14px -14px; }
+  .photo-thumb .setdef::after{ inset:-3px -14px -14px -3px; }
+
+  /* ============================================================
+     LARGE TEXT (accessibility round 2)
+     Only used when the phone's own text size is turned well up: checkTextSize() in
+     state-core.js puts "big-text" on the page and the size in --ts (1 = normal, 2 = twice).
+     Android multiplies EVERY font size by that number, even ones set here, so:
+       calc(11px / var(--ts))            = stays 11px (icons and symbols)
+       min(42px, calc(15vw / var(--ts))) = grows with the phone, but stops at 15% of the screen width
+     Reading text is never held back; only big numbers and short labels that can't wrap are.
+     ============================================================ */
+  .text-size-probe{ position:absolute; top:0; left:0; visibility:hidden; pointer-events:none; font-size:100px; line-height:1; }
+  .big-text .elapsed-time{ font-size:min(42px, calc(15vw / var(--ts))); white-space:nowrap; }
+  .big-text .navitem{ min-width:0; }
+  .big-text .navitem span{ font-size:min(10.5px, calc(4.2vw / var(--ts))); letter-spacing:0; }
+  .big-text .nt-wordmark{ font-size:min(36px, calc(17vw / var(--ts))); }
+  .big-text .nt-btn-primary, .big-text .nt-btn-secondary{ width:100%; height:auto; min-height:49px; padding:10px 16px; line-height:1.2; }
+  /* Home: the three shortcuts and two totals go one under the other, so whole words fit */
+  .big-text .nt-quicklinks, .big-text .nt-stats{ flex-direction:column; }
+  .big-text .nt-quicklink{ flex-direction:row; gap:14px; padding:8px 16px; text-align:start; }
+  .big-text .nt-quicklink svg{ flex:0 0 auto; }
+  .big-text .nt-stat-value, .big-text .stat-value{ white-space:nowrap; }
+  .big-text :is(.nt-ls-title, .nt-ls-meta){ white-space:normal; overflow-wrap:anywhere; }
+  .big-text .nt-last-sail{ flex-wrap:wrap; }
+  .big-text .nt-last-sail .nt-ls-text{ flex:1 1 60%; }
+  .big-text .nt-last-sail .nt-ls-pin{ display:none; }
+  /* speeds, distance and so on: two across */
+  .big-text .stat-grid .cell{ padding:6px 4px; min-width:0; }
+  .big-text .stat-label{ font-size:min(11px, calc(4.6vw / var(--ts))); letter-spacing:.04em; }
+  .big-text .stat-value{ font-size:min(26px, calc(8.4vw / var(--ts))); }
+  .big-text .stat-value .stat-unit{ font-size:min(13px, calc(4.8vw / var(--ts))); }
+  .big-text #gpsStatus{ font-size:min(15px, calc(6vw / var(--ts))) !important; white-space:normal; }
+  /* weather: one line each, name on one side and value on the other */
+  .big-text .wx-tiles{ grid-template-columns:minmax(0,1fr); }
+  .big-text .wx-cell{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 12px; }
+  .big-text .wx-cell b{ white-space:normal; overflow:visible; }
+  .big-text .wx-title{ flex-wrap:wrap; }
+  .big-text .wx-hourly{ overflow-x:auto; }
+  .big-text #profileCoverEmpty svg{ flex:0 0 auto; }
+  /* track map: the three numbers fit, and the full-screen button moves clear of them */
+  .big-text .map-stats-overlay{ gap:8px; }
+  .big-text .map-stats-overlay div{ min-width:0; }
+  .big-text .map-stats-overlay div b{ font-size:min(15px, calc(4.8vw / var(--ts))); white-space:nowrap; }
+  .big-text .map-stats-overlay div span{ font-size:min(8.5px, calc(3.2vw / var(--ts))); }
+  .big-text #detailMapExpandBtn{ top:auto; bottom:96px; }
+  .big-text :is(.map-style-toggle, .map-replay-btn){ font-size:min(11px, calc(3.8vw / var(--ts))); }
+  /* noticeboard and profile posts */
+  .big-text .dc-top{ flex-wrap:wrap; }
+  .big-text .dc-title{ display:block; overflow:visible; }
+  .big-text .dc-meta{ white-space:normal; }
+  .big-text .dc-notes{ display:block; }
+  .big-text .dc-date{ flex:0 0 auto; min-width:58px; padding:7px 8px 6px; }
+  .big-text :is(.post-name, .ab-sub){ white-space:normal; overflow-wrap:anywhere; }
+  /* forms: side-by-side boxes go one under the other */
+  .big-text :is(.when-row, .two-col){ grid-template-columns:minmax(0,1fr); }
+  .big-text .two-col{ margin-bottom:16px; }
+  .big-text .wp-val{ white-space:normal; }
+  .big-text .btn svg{ flex:0 0 auto; }
+  .big-text .tonal-row{ flex-wrap:wrap; }
+  .big-text .tonal-row .btn{ flex:1 1 100%; white-space:normal; }
+  /* symbols inside a fixed circle or box stay the size of their circle */
+  .big-text .fc-icon{ font-size:calc(17px / var(--ts)); }
+  .big-text .wp-ico{ font-size:calc(22px / var(--ts)); }
+  .big-text .switch .knob{ font-size:calc(13px / var(--ts)); }
+  .big-text .photo-thumb .rm, .big-text .weather-autofill-banner .dismiss{ font-size:calc(11px / var(--ts)); }
 </style>
 </head>
 <body>
@@ -1433,7 +1520,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
       </div>
       <div class="stat-card" style="text-align:center;">
         <div class="stat-label" data-i18n="active.elapsedTime">Elapsed Time</div>
-        <div style="font-family:var(--font-display);font-size:42px;font-weight:700;letter-spacing:.02em;" class="elapsed-time" id="elapsedDisplay">00:00:00</div>
+        <div class="elapsed-time" id="elapsedDisplay">00:00:00</div>
       </div>
 
       <div class="stat-card stat-grid" style="margin-top:14px;">
