@@ -766,12 +766,13 @@
   .whats-new .btn-ghost{ margin:4px 0 -10px; }
 
   /* ---------- toggle switch (theme) ---------- */
-  .theme-toggle{ display:flex; align-items:center; justify-content:space-between; background:var(--surface-ivory); border:1px solid var(--border);
+  .theme-toggle{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface-ivory); border:1px solid var(--border);
     border-radius:var(--radius-md); padding:14px 16px; box-shadow:var(--shadow); }
   .switch{ width:52px; height:30px; border-radius:999px; background:var(--navy-deep); position:relative; cursor:pointer; flex:0 0 auto; }
   .switch .knob{ width:24px; height:24px; border-radius:50%; background:var(--gold); position:absolute; top:3px; left:3px; transition:left .2s ease;
     display:flex; align-items:center; justify-content:center; font-size:13px; }
-  html[data-theme="dark"] .switch .knob{ left:25px; }
+  /* slides across when it's on (metric). It used to follow the Night theme instead, left over from when this was the theme switch */
+  .switch[aria-checked="true"] .knob{ left:25px; }
 
   /* ---------- misc ---------- */
   /* small text that sits straight on the page backdrop, not on a card (see --page-muted) */

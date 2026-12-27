@@ -28,7 +28,7 @@ Object.assign(TRANSLATIONS.en, {
   'a11y.changePhoto': 'Change profile photo',
   'a11y.appName': 'Nimo Sail',
 });
-// Drafted by Claude, still to be checked by a native speaker
+// Drafted by Claude, approved by Pete 27 Dec 2026
 Object.assign(TRANSLATIONS.he, {
   'a11y.back': 'חזרה',
   'a11y.removeMap': 'הסרת תמונת המפה',
