@@ -1402,6 +1402,9 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   .big-text .nt-last-sail{ flex-wrap:wrap; }
   .big-text .nt-last-sail .nt-ls-text{ flex:1 1 60%; }
   .big-text .nt-last-sail .nt-ls-pin{ display:none; }
+  /* Last Sail: the photo goes across the top of the card, so it isn't tiny beside the large words */
+  .big-text .nt-last-sail .nt-ls-thumb{ order:-1; flex:1 1 100%; width:100%; height:auto; aspect-ratio:16/9; object-position:50% 30%; border-radius:12px; margin-bottom:4px; }
+
   /* speeds, distance and so on: two across */
   .big-text .stat-grid .cell{ padding:6px 4px; min-width:0; }
   .big-text .stat-label{ font-size:min(11px, calc(4.6vw / var(--ts))); letter-spacing:.04em; }
