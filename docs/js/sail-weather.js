@@ -297,6 +297,7 @@ function editSailWeatherObs(){
   const cur = (window._detailTrip && window._detailTrip.weatherObs) || '';
   box.className = 'wx-obs editing';
   box.onclick = null;
+  box.removeAttribute('role'); box.removeAttribute('tabindex'); // it holds a text box and two buttons now, so it isn't a button itself
   box.innerHTML = `
     <textarea id="wxObsInput" rows="3" placeholder="${escapeHtml(t('wx.obsPlaceholder'))}">${escapeHtml(cur)}</textarea>
     <div class="wx-obs-actions">
@@ -476,8 +477,8 @@ function sailWeatherInnerHtml(trip, readOnly){
   const obsHtml = readOnly
     ? (obs ? `<div class="wx-obs filled"><b>${t('wx.yourObs')}</b><p>${escapeHtml(obs)}</p></div>` : '')
     : obs
-      ? `<div class="wx-obs filled" id="wxObsBox" onclick="editSailWeatherObs()"><b>${t('wx.yourObs')} <span>✎</span></b><p>${escapeHtml(obs)}</p></div>`
-      : `<div class="wx-obs" id="wxObsBox" onclick="editSailWeatherObs()">✎ ${t('wx.addObs')}</div>`;
+      ? `<div class="wx-obs filled" id="wxObsBox" role="button" tabindex="0" onclick="editSailWeatherObs()"><b>${t('wx.yourObs')} <span>✎</span></b><p>${escapeHtml(obs)}</p></div>`
+      : `<div class="wx-obs" id="wxObsBox" role="button" tabindex="0" onclick="editSailWeatherObs()">✎ ${t('wx.addObs')}</div>`;
   const tile = (label, val)=>`<div class="wx-cell"><small>${label}</small><b>${val}</b></div>`;
   const rows = s.map(x=>`<tr><td>${wxTime(x.t)}</td><td>${bdi(wxSpd(x.wind))}</td><td>${x.gust!=null?Math.round(wxSpdVal(x.gust)):'—'}</td><td>${wxCompass(x.dir)}</td><td>${x.wave!=null?bdi(x.wave.toFixed(1)+' m'):'—'}</td></tr>`).join('');
 

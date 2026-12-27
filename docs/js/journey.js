@@ -36,7 +36,7 @@ function renderLastSail(){
   // <bdi> keeps each part whole: in Hebrew, "14.6 NM" and "3ש 0ד" side by side got mixed together
   const meta = [fmtDistance(last.distanceNm||0), last.elapsedSeconds ? fmtDuration(last.elapsedSeconds) : '', dateStr, last.place ? escapeHtml(last.place) : '']
     .filter(Boolean).map(bdi).join(' · ');
-  wrap.innerHTML = `<div class="nt-last-sail" onclick="openTripDetail('${safeId(last.id)}','home')">
+  wrap.innerHTML = `<div class="nt-last-sail" role="button" tabindex="0" onclick="openTripDetail('${safeId(last.id)}','home')">
     <span class="nt-ls-pin" aria-hidden="true">📍</span>
     <div class="nt-ls-text">
       <div class="nt-ls-label">${t('home.lastSail')}</div>
@@ -44,7 +44,7 @@ function renderLastSail(){
       <div class="nt-ls-meta">${meta}</div>
     </div>
     ${last.coverPhoto ? `<img class="nt-ls-thumb" src="${safeSrc(last.coverPhoto)}" alt="">` : ''}
-    <svg class="nt-ls-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    <svg class="nt-ls-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
   </div>`;
 }
 function renderHomeStats(){
@@ -326,6 +326,7 @@ function refreshLogUnitsUI(){
   document.getElementById('logUnitsKnobLive').textContent = knob;
   document.getElementById('logUnitsLabelLive').textContent = label;
   document.getElementById('logUnitsKnobPast').textContent = knob;
+  ['logUnitsKnobLive','logUnitsKnobPast'].forEach(id=> document.getElementById(id).parentElement.setAttribute('aria-checked', String(sys==='metric')));
   document.getElementById('logUnitsLabelPast').textContent = label;
   document.getElementById('manualDistanceLabel').textContent = t('active.manualDistanceLabel', {unit: distUnitLabel(sys)});
   document.getElementById('pastDistanceLabel').textContent = t('active.distanceUnitLabel', {unit: distUnitLabel(sys)});
@@ -352,8 +353,8 @@ function renderAddedCrewChips(){
   if(!added.length){ row.innerHTML = `<p style="font-size:12.5px;">${escapeHtml(t('active.noCrewYet'))}</p>`; return; }
   row.innerHTML = added.map(c=>`
     <div class="crew-chip active">
-      <img src="${safeSrc(c.photo||placeholderAvatar())}"><span>${escapeHtml(c.name)}</span>
-      <div class="rm" onclick="removeAddedCrew('${c.id}')">✕</div>
+      <img src="${safeSrc(c.photo||placeholderAvatar())}" alt=""><span>${escapeHtml(c.name)}</span>
+      <button type="button" class="rm" onclick="removeAddedCrew('${c.id}')" aria-label="${t('a11y.remove', {name: escapeHtml(c.name)})}">✕</button>
     </div>`).join('');
 }
 function removeAddedCrew(id){
@@ -375,14 +376,14 @@ function renderCrewPickList(){
   // appears in this picker, never in the managed Crew roster (renderCrew),
   // and there's no way to edit or delete it from here.
   const selfRow = `
-    <div class="crew-pick-row${crewPickTempIds.includes(SKIPPER_SELF_ID)?' selected':''}" data-id="${SKIPPER_SELF_ID}" onclick="toggleCrewPick('${SKIPPER_SELF_ID}')">
-      <img src="${safeSrc(state.profile.avatar||placeholderAvatar())}">
+    <div class="crew-pick-row${crewPickTempIds.includes(SKIPPER_SELF_ID)?' selected':''}" data-id="${SKIPPER_SELF_ID}" role="button" tabindex="0" onclick="toggleCrewPick('${SKIPPER_SELF_ID}')">
+      <img src="${safeSrc(state.profile.avatar||placeholderAvatar())}" alt="">
       <div class="name">${escapeHtml(state.profile.name||t('default.sailorName'))} ${t('active.youSuffix')}</div>
       <div class="crew-pick-check"></div>
     </div>`;
   const crewRows = [...state.crew].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`
-    <div class="crew-pick-row${crewPickTempIds.includes(c.id)?' selected':''}" data-id="${c.id}" onclick="toggleCrewPick('${c.id}')">
-      <img src="${safeSrc(c.photo||placeholderAvatar())}">
+    <div class="crew-pick-row${crewPickTempIds.includes(c.id)?' selected':''}" data-id="${c.id}" role="button" tabindex="0" onclick="toggleCrewPick('${c.id}')">
+      <img src="${safeSrc(c.photo||placeholderAvatar())}" alt="">
       <div class="name">${escapeHtml(c.name)}</div>
       <div class="crew-pick-check"></div>
     </div>`).join('');
@@ -413,8 +414,8 @@ function renderSkipperChip(){
   if(!skipper){ row.innerHTML = `<p style="font-size:12.5px;">${escapeHtml(t('active.noSkipperYet'))}</p>`; return; }
   row.innerHTML = `
     <div class="crew-chip active">
-      <img src="${safeSrc(skipper.photo||placeholderAvatar())}"><span>${escapeHtml(skipper.name)}</span>
-      <div class="rm" onclick="clearSkipper()">✕</div>
+      <img src="${safeSrc(skipper.photo||placeholderAvatar())}" alt=""><span>${escapeHtml(skipper.name)}</span>
+      <button type="button" class="rm" onclick="clearSkipper()" aria-label="${t('a11y.remove', {name: escapeHtml(skipper.name)})}">✕</button>
     </div>`;
 }
 function clearSkipper(){
@@ -428,14 +429,14 @@ function openSelectSkipperSheet(){
 function renderSkipperPickList(){
   const el = document.getElementById('skipperPickList');
   const selfRow = `
-    <div class="crew-pick-row${currentTrip.skipperId===SKIPPER_SELF_ID?' selected':''}" data-id="${SKIPPER_SELF_ID}" onclick="selectSkipper('${SKIPPER_SELF_ID}')">
-      <img src="${safeSrc(state.profile.avatar||placeholderAvatar())}">
+    <div class="crew-pick-row${currentTrip.skipperId===SKIPPER_SELF_ID?' selected':''}" data-id="${SKIPPER_SELF_ID}" role="button" tabindex="0" onclick="selectSkipper('${SKIPPER_SELF_ID}')">
+      <img src="${safeSrc(state.profile.avatar||placeholderAvatar())}" alt="">
       <div class="name">${escapeHtml(state.profile.name||t('default.sailorName'))} ${t('active.youSuffix')}</div>
       <div class="crew-pick-check"></div>
     </div>`;
   const crewRows = [...state.crew].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`
-    <div class="crew-pick-row${currentTrip.skipperId===c.id?' selected':''}" data-id="${c.id}" onclick="selectSkipper('${c.id}')">
-      <img src="${safeSrc(c.photo||placeholderAvatar())}">
+    <div class="crew-pick-row${currentTrip.skipperId===c.id?' selected':''}" data-id="${c.id}" role="button" tabindex="0" onclick="selectSkipper('${c.id}')">
+      <img src="${safeSrc(c.photo||placeholderAvatar())}" alt="">
       <div class="name">${escapeHtml(c.name)}</div>
       <div class="crew-pick-check"></div>
     </div>`).join('');
@@ -1170,9 +1171,9 @@ function renderActivePhotoStrip(){
   strip.querySelectorAll('.photo-thumb').forEach(n=>n.remove());
   currentTrip.photos.forEach((p,i)=>{
     const div = document.createElement('div'); div.className='photo-thumb';
-    div.innerHTML = `<img src="${safeSrc(p)}" onclick="setActiveCover(${i})">
+    div.innerHTML = `<img src="${safeSrc(p)}" alt="" role="button" tabindex="0" aria-label="${t('a11y.makeCover', {n: i+1})}" onclick="setActiveCover(${i})">
       ${currentTrip.coverPhoto===p?`<div class="cover-badge">${t('active.coverBadge')}</div>`:''}
-      <div class="rm" onclick="removeActivePhoto(${i})">✕</div>`;
+      <button type="button" class="rm" onclick="removeActivePhoto(${i})" aria-label="${t('a11y.removePhoto', {n: i+1})}">✕</button>`;
     strip.insertBefore(div, strip.firstChild);
   });
   // Editing keeps the existing cover untouched by default (see endJourney) — this
@@ -1289,9 +1290,9 @@ function openCoverPickSheet(mode){
   currentTrip._pickedCoverIndex = existingIdx>=0 ? existingIdx : 0;
   const strip = document.getElementById('coverPickStrip');
   strip.innerHTML = currentTrip.photos.map((p,i)=>`
-    <div class="photo-thumb pickable${i===currentTrip._pickedCoverIndex?' selected':''}" data-i="${i}" onclick="pickCoverThumb(${i})">
-      <img src="${safeSrc(p)}">
-    </div>`).join('');
+    <button type="button" class="photo-thumb pickable${i===currentTrip._pickedCoverIndex?' selected':''}" data-i="${i}" onclick="pickCoverThumb(${i})" aria-label="${t('a11y.photo', {n: i+1})}">
+      <img src="${safeSrc(p)}" alt="">
+    </button>`).join('');
   document.getElementById('skipCoverPickBtn').style.display = coverPickMode==='onSave' ? 'block' : 'none';
   openSheet('sheetCoverPick');
 }

@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '27.12.2026.1824';
+const APP_VERSION = '27.12.2026.1858';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -371,9 +371,10 @@ function updateViewToggleBtn(kind){
   // Icon shows the view you'd switch TO, matching the convention used by
   // most list/grid toggles (tap the grid icon to switch into grid view).
   btn.innerHTML = isGrid
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+    ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
+    : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
   btn.title = isGrid ? t('action.viewAsList') : t('action.viewAsGrid');
+  btn.setAttribute('aria-label', btn.title); // TalkBack doesn't read titles
 }
 // Features still being built. While a flag is true, its button shows a
 // "Coming soon" tag and tapping it just explains that, instead of opening a
@@ -396,7 +397,10 @@ function comingSoonTag(key){
 function showToast(msg){
   const toastEl = document.getElementById('toast'); toastEl.textContent = msg; toastEl.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 2200);
+  window._toastTimer = setTimeout(()=>{
+    toastEl.classList.remove('show');
+    window._toastTimer = setTimeout(()=>{ toastEl.textContent = ''; }, 300); // once it has faded: a screen reader could still find the old words
+  }, 2200);
 }
 function closeSheets(fromPopState){
   // Sheets (modals) are just divs toggled between display:none/block — hiding "all of them"

@@ -27,10 +27,10 @@ function openShareSheet(){
   if(!trip){ showToast(t('toast.openTripFirst')); return; }
   const hasTrack = !!(trip.path && trip.path.length > 1);
   const opt = (icon, title, sub, onclick, disabled)=>`
-    <div class="share-opt${disabled ? ' disabled' : ''}"${disabled ? '' : ` onclick="${onclick}"`}>
+    <button type="button" class="share-opt${disabled ? ' disabled' : ''}"${disabled ? ' disabled' : ` onclick="${onclick}"`}>
       <span class="share-opt-ico" aria-hidden="true">${icon}</span>
       <span class="share-opt-txt"><b>${title}</b><span>${sub}</span></span>
-    </div>`;
+    </button>`;
   document.getElementById('shareOptions').innerHTML =
     opt('📄', t('share.pdfTitle'), t('share.pdfSub'), 'sharePdfToCrew()') +
     opt('🧭', t('share.gpxTitle'), hasTrack ? t('share.gpxSub') : t('share.gpxNoTrack'), 'shareTripGpx()', !hasTrack) +
@@ -245,7 +245,7 @@ function renderIncomingSails(){
     return `<div class="incoming-sail">
       <div class="incoming-sail-txt"><b>${t('share.incomingTitle', {name: escapeHtml(s.sender_name || t('default.sailorName'))})}</b>
         <span>${[bdi(escapeHtml(d.title || '')), bdi(date), d.distanceNm ? bdi(fmtDistance(d.distanceNm)) : ''].filter(Boolean).join(' · ')}</span>
-        ${typeof openReportSheet === 'function' ? `<span class="incoming-sail-report" onclick="reportIncomingSail('${safeId(s.id)}')">${t('report.sailLink')}</span>` : ''}</div>
+        ${typeof openReportSheet === 'function' ? `<button type="button" class="as-text incoming-sail-report" onclick="reportIncomingSail('${safeId(s.id)}')">${t('report.sailLink')}</button>` : ''}</div>
       <div class="incoming-sail-btns">
         <button class="btn btn-primary btn-sm" onclick="acceptIncomingSail('${safeId(s.id)}')">${t('share.add')}</button>
         <button class="btn btn-outline btn-sm" onclick="declineIncomingSail('${safeId(s.id)}')">${t('share.decline')}</button>

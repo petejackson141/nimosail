@@ -371,8 +371,8 @@ let _certData = null;
 
 function renderCertKindPicker(){
   const el = document.getElementById('certKindPicker'); if(!el) return;
-  el.innerHTML = Object.keys(CERT_KINDS).map(k=>`<div class="pdf-theme-opt${k===currentCertKind?' active':''}" onclick="selectCertKind('${k}')">
-    <span class="pdf-theme-swatch" style="background:${CERT_KINDS[k].swatch}"></span>${t(CERT_KINDS[k].label)}</div>`).join('');
+  el.innerHTML = Object.keys(CERT_KINDS).map(k=>`<button type="button" class="pdf-theme-opt${k===currentCertKind?' active':''}" onclick="selectCertKind('${k}')">
+    <span class="pdf-theme-swatch" style="background:${CERT_KINDS[k].swatch}"></span>${t(CERT_KINDS[k].label)}</button>`).join('');
   const hint = document.getElementById('certKindHint'); if(hint) hint.textContent = t(CERT_KINDS[currentCertKind].hint);
   document.getElementById('certTitle').placeholder = t(CERT_KINDS[currentCertKind].title);
 }

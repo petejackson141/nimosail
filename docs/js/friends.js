@@ -713,7 +713,7 @@ function renderProfileSailors(){
       </div>` : '';
   const cards = allSailors.list.map(p=>`<div class="pf-crew-card pf-sailor-card" onclick="openFriendPage('${safeId(p.user_id)}','profile')">
       <img src="${safeSrc(p.avatar_url || placeholderAvatar())}" alt="">
-      <div class="nm">${escapeHtml(personName(p))}</div>
+      <div class="nm" role="button" tabindex="0">${escapeHtml(personName(p))}</div>
       <div class="sb">${p.username ? bdi('@'+escapeHtml(p.username)) : ''}</div>
       ${loaded && friendsState.me ? `<div class="pf-sailor-act">${friendActionHtml(p.user_id)}</div>` : ''}
     </div>`).join('');
@@ -731,7 +731,7 @@ function renderProfileSailors(){
 function friendRowHtml(p, actionHtml, onclick){
   return `<div class="row-card fr-row"${onclick ? ` onclick="${onclick}"` : ''}>
     <img class="row-photo round" src="${safeSrc((p && p.avatar_url) || placeholderAvatar())}" alt="">
-    <div class="row-info"><div class="name">${escapeHtml(personName(p))}</div>
+    <div class="row-info"${onclick ? ' role="button" tabindex="0"' : ''}><div class="name">${escapeHtml(personName(p))}</div>
       <div class="sub">${p && p.username ? bdi('@'+escapeHtml(p.username)) : ''}</div></div>
     ${actionHtml ? `<div class="fr-actions">${actionHtml}</div>` : ''}
   </div>`;
@@ -809,9 +809,9 @@ function renderProfileFriends(){
   const el = document.getElementById('profileFriends');
   if(!el) return;
   if(!state.user){
-    el.innerHTML = `<div class="row-card fr-summary" onclick="openAuthSheet('signin')">
+    el.innerHTML = `<div class="row-card fr-summary" role="button" tabindex="0" onclick="openAuthSheet('signin')">
       <div class="row-info"><div class="name">${t('friends.signedOutTitle')}</div><div class="sub">${t('friends.signedOutHint')}</div></div>
-      <svg class="fr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>`;
+      <svg class="fr-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>`;
     return;
   }
   if(!friendsState.loaded && !friendsState.loading && !friendsState.failed) loadFriendsData();
@@ -819,11 +819,11 @@ function renderProfileFriends(){
   const pending = friendsState.loaded ? incomingRequests().length : 0;
   const faces = ids.slice(0,4).map(id=>`<img src="${safeSrc((friendsState.people[id]||{}).avatar_url || placeholderAvatar())}" alt="">`).join('');
   const countText = !friendsState.loaded ? (friendsState.failed ? t('friends.title') : t('friends.loading')) : ids.length===1 ? t('friends.countOne') : ids.length ? t('friends.count', {n: ids.length}) : t('friends.title');
-  el.innerHTML = `<div class="row-card fr-summary" onclick="nav('friends')">
+  el.innerHTML = `<div class="row-card fr-summary" role="button" tabindex="0" onclick="nav('friends')">
     ${faces ? `<div class="fr-faces">${faces}</div>` : ''}
     <div class="row-info"><div class="name">${countText}</div>${ids.length ? '' : `<div class="sub">${t('friends.cardEmpty')}</div>`}</div>
     ${pending ? `<span class="fr-pill">${t('friends.pending', {n: pending})}</span>` : ''}
-    <svg class="fr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <svg class="fr-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
   </div>`;
 }
 
@@ -986,7 +986,7 @@ function renderFriendPage(){
     const d = new Date(s.date);
     const meta = [isNaN(d) ? '' : bdi(d.toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'})),
       s.place ? '📍 '+bdi(escapeHtml(s.place)) : '', bdi(fmtDistance(Number(s.distanceNm)||0))].filter(Boolean).join(' · ');
-    return `<div class="row-card" onclick="openFriendTrip('${safeId(s.id)}')">
+    return `<div class="row-card" role="button" tabindex="0" onclick="openFriendTrip('${safeId(s.id)}')">
       ${s.coverPhoto ? `<img class="row-photo" src="${safeSrc(s.coverPhoto)}" alt="">` : `<div class="row-photo fr-noimg">⛵</div>`}
       <div class="row-info"><div class="name">${escapeHtml(s.title || t('detail.tripFallback'))}</div><div class="sub">${meta}</div></div>
     </div>`;
@@ -1009,10 +1009,10 @@ function renderFriendPage(){
        <div class="profile-stats">${friendStatsHtml(_friendSails.list)}</div>` : '';
   body.innerHTML = `
     <div class="pf-cover">
-      ${fp && fp.cover ? `<img src="${safeSrc(fp.cover)}" alt="" style="cursor:zoom-in;" onclick="viewFriendPhoto('cover')">` : ''}
+      ${fp && fp.cover ? `<img src="${safeSrc(fp.cover)}" alt="" style="cursor:zoom-in;" role="button" tabindex="0" aria-label="${t('a11y.viewCover')}" onclick="viewFriendPhoto('cover')">` : ''}
     </div>
     <div class="pf-idrow">
-      <div class="pf-avatar"><img class="pf-avatar-img" src="${safeSrc(avatar)}" alt="" onclick="viewFriendPhoto('avatar')"></div>
+      <div class="pf-avatar"><img class="pf-avatar-img" src="${safeSrc(avatar)}" alt="" role="button" tabindex="0" aria-label="${t('a11y.viewPhoto')}" onclick="viewFriendPhoto('avatar')"></div>
     </div>
     <div class="form-card pf-bio-card" style="margin-top:12px;">
       <div class="pf-name">${escapeHtml(fullName)}</div>
@@ -1027,10 +1027,10 @@ function renderFriendPage(){
     <div class="section-divider pf"><span>${t('friends.sharedSails')}</span></div>
     ${sails}
     ${isFriend && typeof crewLinkOnFriendPageHtml === 'function' ? crewLinkOnFriendPageHtml(openFriendId) : ''}
-    ${isFriend && !blockedByMe ? `<div class="link-plain" style="color:var(--coral);text-align:center;margin-top:22px;" onclick="removeFriendPrompt('${safeId(openFriendId)}')">${t('friends.remove')}</div>` : ''}
+    ${isFriend && !blockedByMe ? `<button type="button" class="link-plain" style="color:var(--coral);text-align:center;margin-top:22px;" onclick="removeFriendPrompt('${safeId(openFriendId)}')">${t('friends.remove')}</button>` : ''}
     <div class="fr-safety">
-      <div class="link-plain" onclick="openReportSheet({userId:'${safeId(openFriendId)}'})">${t('report.link', {name: escapeHtml(name)})}</div>
-      ${blockedByMe ? '' : `<div class="link-plain" onclick="blockUserPrompt('${safeId(openFriendId)}')">${t('block.link', {name: escapeHtml(name)})}</div>`}
+      <button type="button" class="link-plain" onclick="openReportSheet({userId:'${safeId(openFriendId)}'})">${t('report.link', {name: escapeHtml(name)})}</button>
+      ${blockedByMe ? '' : `<button type="button" class="link-plain" onclick="blockUserPrompt('${safeId(openFriendId)}')">${t('block.link', {name: escapeHtml(name)})}</button>`}
     </div>`;
 }
 async function openFriendTrip(tripId){
@@ -1064,7 +1064,7 @@ async function askTripVisibility(){
 }
 function tripVisibilityChipHtml(trip){
   const isFriends = trip.visibility === 'friends';
-  return `<div class="vis-chip${isFriends ? ' on' : ''}" onclick="toggleTripVisibility()">${isFriends ? t('vis.chipFriends') : t('vis.chipPrivate')}</div>`;
+  return `<button type="button" class="vis-chip${isFriends ? ' on' : ''}" onclick="toggleTripVisibility()">${isFriends ? t('vis.chipFriends') : t('vis.chipPrivate')}</button>`;
 }
 // Flips the open sail between Only me and Friends, saves it, and pushes it up.
 async function toggleTripVisibility(){

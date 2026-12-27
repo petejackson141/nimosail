@@ -189,6 +189,16 @@
   @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
   @media (prefers-reduced-motion: reduce){ .screen{animation:none;} }
 
+  /* Real buttons that keep the look they had as plain boxes (accessibility round 3). Browsers give
+     <button> its own font, border, padding and grey background; this takes them all off. :where()
+     counts as the weakest possible rule, so each class's own look always wins over it. */
+  :where(button.iconbtn, button.navitem, button.chip, button.link-plain, button.nt-quicklink, button.add-photo-tile, button.switch, button.map-style-toggle, button.lightbox-close, button.lightbox-btn, button.vis-chip, button.rm, button.setdef, button.dismiss, button.map-style-opt, button.track-icon-opt, button.pdf-theme-opt, button.share-opt, button.incoming-sail-report, button.gallery-photo-cell, button.reel-pick, button.photo-thumb){
+    display:block; appearance:none; -webkit-appearance:none; margin:0; padding:0; border:0; border-radius:0; background:none;
+    font:inherit; letter-spacing:inherit; text-transform:inherit; text-align:inherit; color:inherit; cursor:pointer; }
+  :where(button.link-plain, button.map-style-opt, button.share-opt, button.pdf-theme-opt){ width:100%; }
+  :where(button.as-text){ display:inline; width:auto; }
+  .switch .knob{ display:flex; }
+
   h1,h2,h3{ font-family:var(--font-display); margin:0; letter-spacing:-0.01em; color:var(--ink); }
   .app-title{ font-family:'Libre Baskerville',Georgia,serif; font-style:italic; font-weight:700; letter-spacing:normal; }
   .eyebrow{ font-family:var(--font-display); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-muted); }
@@ -1463,16 +1473,16 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ HOME ============ -->
   <section class="screen" id="screen-home">
     <div class="topbar">
-      <div class="greet" onclick="nav('profile')" style="cursor:pointer;">
+      <div class="greet" role="button" tabindex="0" onclick="nav('profile')" style="cursor:pointer;">
         <img class="avatar" id="homeAvatar" src="" alt="">
         <div><div class="eyebrow" id="homeGreeting">Ahoy</div><div style="font-weight:700;" id="homeName">Sailor</div></div>
       </div>
-      <div class="iconbtn" onclick="nav('settings')" title="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
-      </div>
+      <button type="button" class="iconbtn" onclick="nav('settings')" title="Settings" data-i18n-title="nav.settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+      </button>
     </div>
 
-    <div class="nt-wordmark">NimoSail</div>
+    <div class="nt-wordmark" role="heading" aria-level="1" aria-label="Nimo Sail" data-i18n-aria="a11y.appName">NimoSail</div>
 
     <button class="nt-btn-primary" onclick="openStartJourneySheet()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L18 14H12Z" fill="currentColor"/><path d="M12 7.5L7.2 14H12Z" fill="currentColor"/><path d="M4.3 14h15.4c-.4 2.9-3.6 4.3-7.7 4.3s-7.3-1.4-7.7-4.3Z" fill="currentColor"/><path d="M3 19.1c1.8-1.15 3.6-1.15 5.4 0s3.6 1.15 5.4 0 3.6-1.15 5.4 0" stroke="currentColor" stroke-width="0.85" fill="none" stroke-linecap="round"/><path d="M3 21.1c1.8-1.15 3.6-1.15 5.4 0s3.6 1.15 5.4 0 3.6-1.15 5.4 0" stroke="currentColor" stroke-width="0.85" fill="none" stroke-linecap="round"/></svg>
@@ -1489,18 +1499,18 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div id="lastSailWrap"></div>
 
     <div class="nt-quicklinks">
-      <div class="nt-quicklink" onclick="nav('resume')">
+      <button type="button" class="nt-quicklink" onclick="nav('resume')">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9c-2.2-1.6-5.6-2-9-1.3v15c3.4-.7 6.8-.3 9 1.3 2.2-1.6 5.6-2 9-1.3v-15c-3.4-.7-6.8-.3-9 1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 13h5M19 16h5M19 19h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M16 4.6l1 2.3 2.5.3-1.8 1.7.4 2.4-2.1-1.2-2.1 1.2.4-2.4-1.8-1.7 2.5-.3z" fill="#C97B4A" stroke="currentColor" stroke-width="0.7" stroke-linejoin="round"/></svg>
         <span data-i18n="resume.title">Sailing Resume</span>
-      </div>
-      <div class="nt-quicklink" onclick="nav('gallery')">
+      </button>
+      <button type="button" class="nt-quicklink" onclick="nav('gallery')">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="20" cy="13" r="2.6" fill="#C97B4A"/><path d="M7.5 20.5l4.7-4.9 3 3 3.6-4.8 6.7 6.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span data-i18n="home.gallery">Gallery</span>
-      </div>
-      <div class="nt-quicklink" onclick="nav('noticeboard')">
+      </button>
+      <button type="button" class="nt-quicklink" onclick="nav('noticeboard')">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8l7-2.5 8 2.5 7-2.5v18l-7 2.5-8-2.5-7 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 5.5v18M20 8v18" stroke="currentColor" stroke-width="1.3"/><path d="M8 13c3 1 5 4 8 3s4-4 7 0" stroke="#C97B4A" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.2 2.2" fill="none"/><path d="M21.6 12l2 2M23.6 12l-2 2" stroke="#C97B4A" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span data-i18n="home.noticeboard">Noticeboard</span>
-      </div>
+      </button>
     </div>
   </section>
 
@@ -1511,15 +1521,15 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ ACTIVE JOURNEY ============ -->
   <section class="screen" id="screen-active">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="confirmLeaveActive()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="confirmLeaveActive()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 id="activeScreenTitle" data-i18n="active.title">Active Journey Log</h2>
-      <div class="iconbtn" id="activeDiscardIcon" onclick="discardJourney()" title="Discard journey" data-i18n-title="active.discardTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg></div>
+      <button type="button" class="iconbtn" id="activeDiscardIcon" onclick="discardJourney()" title="Discard journey" data-i18n-title="active.discardTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg></button>
     </div>
 
     <div id="liveStatsBlock">
       <div class="weather-autofill-banner" id="weatherAutoFillBanner" style="display:none;" onclick="scrollToLogEntryWeather(event)">
-        <span id="weatherAutoFillText"></span>
-        <div class="dismiss" onclick="event.stopPropagation();dismissWeatherAutoFillBanner()">✕</div>
+        <span id="weatherAutoFillText" role="button" tabindex="0"></span>
+        <button type="button" class="dismiss" onclick="event.stopPropagation();dismissWeatherAutoFillBanner()" aria-label="Close" data-i18n-aria="map.close">✕</button>
       </div>
       <div class="stat-card" style="text-align:center;">
         <div class="stat-label" data-i18n="active.elapsedTime">Elapsed Time</div>
@@ -1538,7 +1548,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
           <div style="font-weight:600;font-size:14px;" id="logUnitsLabelLive">Nautical (kts / NM)</div>
           <p style="font-size:12px;" data-i18n="active.unitsHint">Units for this log entry — flip anytime, doesn't change your default</p>
         </div>
-        <div class="switch" onclick="toggleLogUnitSystem()"><div class="knob" id="logUnitsKnobLive">⚓</div></div>
+        <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Metric units" data-i18n-aria="a11y.metric" onclick="toggleLogUnitSystem()"><span class="knob" id="logUnitsKnobLive">⚓</span></button>
       </div>
 
       <div class="stat-label" style="text-align:center;margin-top:16px;" data-i18n="active.liveTrack">Live Track</div>
@@ -1546,20 +1556,20 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <div class="map-mode-badge offline" id="liveMapModeBadge"><span class="dot"></span><span id="liveMapModeText" data-i18n="active.checkingConnection">Checking connection…</span></div>
         <div class="map-fs-wrap" id="liveMapWrap" style="position:relative;">
           <div class="live-map" id="liveTrackMap" style="display:none;"></div>
-          <div class="map-style-toggle left" id="liveMapStyleToggle" style="display:none;" onclick="toggleMapStyleMenu('live')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <button type="button" class="map-style-toggle left" id="liveMapStyleToggle" style="display:none;" onclick="toggleMapStyleMenu('live')">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
             <span id="liveMapStyleLabel">Settings</span>
-          </div>
+          </button>
           <div class="map-style-menu left" id="liveMapStyleMenu"></div>
-          <button type="button" class="map-recenter-btn" id="liveMapRecenterBtn" onclick="recenterLiveMap()" aria-label="Re-center on boat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          <button type="button" class="map-recenter-btn" id="liveMapRecenterBtn" onclick="recenterLiveMap()" aria-label="Re-centre on boat" data-i18n-aria="a11y.recentre">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
           </button>
           <div class="map-wind-badge" id="liveWindBadge" style="display:none;"></div>
-          <button type="button" class="map-expand-btn" id="liveMapExpandBtn" style="display:none;top:10px;" onclick="openLiveMapFullscreen()" aria-label="Full screen">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <button type="button" class="map-expand-btn" id="liveMapExpandBtn" style="display:none;top:10px;" onclick="openLiveMapFullscreen()" aria-label="Full screen" data-i18n-aria="map.fullscreen">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
           </button>
-          <button type="button" class="map-fs-close" onclick="closeMapFullscreen()" aria-label="Close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <button type="button" class="map-fs-close" onclick="closeMapFullscreen()" aria-label="Close" data-i18n-aria="map.close">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
         <div class="speed-legend" id="liveSpeedLegend" style="display:none;"></div>
@@ -1629,18 +1639,18 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <div class="form-card-head"><span class="fc-icon teal" aria-hidden="true">🗺️</span><span class="fc-title" data-i18n="active.mapImage">Map Image</span></div>
         <p class="fc-hint" style="margin-top:-4px;margin-bottom:12px;" data-i18n="active.mapImageHint">— optional, no GPS track for a past entry, so add a screenshot or photo of a chart if you have one</p>
         <div id="mapImagePreviewWrap" style="display:none;position:relative;margin-bottom:10px;">
-          <img id="mapImagePreview" src="" style="width:100%;border-radius:var(--radius-md);border:1px solid var(--border);display:block;">
-          <div class="iconbtn" style="position:absolute;top:6px;right:6px;background:rgba(20,43,68,.7);color:#fff;" onclick="removeMapImage()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </div>
+          <img id="mapImagePreview" alt="" src="" style="width:100%;border-radius:var(--radius-md);border:1px solid var(--border);display:block;">
+          <button type="button" class="iconbtn" style="position:absolute;top:6px;right:6px;background:rgba(20,43,68,.7);color:#fff;" onclick="removeMapImage()" aria-label="Remove the map picture" data-i18n-aria="a11y.removeMap">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
         </div>
         <div class="tonal-row">
           <button type="button" class="btn btn-tonal" onclick="document.getElementById('mapImageCameraInput').click()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             <span data-i18n="action.takePhoto">Take Photo</span>
           </button>
           <button type="button" class="btn btn-tonal" onclick="document.getElementById('mapImageUploadInput').click()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
             <span data-i18n="action.upload">Upload</span>
           </button>
         </div>
@@ -1653,7 +1663,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
           <div style="font-weight:600;font-size:14px;" id="logUnitsLabelPast">Nautical (kts / NM)</div>
           <p style="font-size:12px;" data-i18n="active.unitsHint">Units for this log entry — flip anytime, doesn't change your default</p>
         </div>
-        <div class="switch" onclick="toggleLogUnitSystem()"><div class="knob" id="logUnitsKnobPast">⚓</div></div>
+        <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Metric units" data-i18n-aria="a11y.metric" onclick="toggleLogUnitSystem()"><span class="knob" id="logUnitsKnobPast">⚓</span></button>
       </div>
     </div>
 
@@ -1755,40 +1765,40 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
 
     <div class="field" style="margin-bottom:0;">
       <div class="photo-strip" id="activePhotoStrip">
-        <div class="add-photo-tile" onclick="document.getElementById('activePhotoCameraInput').click()" title="Take Photo" data-i18n-title="action.takePhoto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </div>
-        <div class="add-photo-tile" onclick="document.getElementById('activePhotoUploadInput').click()" title="Upload Photos" data-i18n-title="action.uploadPhotos">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-        </div>
+        <button type="button" class="add-photo-tile" onclick="document.getElementById('activePhotoCameraInput').click()" title="Take Photo" data-i18n-title="action.takePhoto">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button type="button" class="add-photo-tile" onclick="document.getElementById('activePhotoUploadInput').click()" title="Upload Photos" data-i18n-title="action.uploadPhotos">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+        </button>
       </div>
       <input type="file" id="activePhotoCameraInput" accept="image/*" capture="environment" multiple style="display:none;" onchange="handleActivePhotos(event)">
       <input type="file" id="activePhotoUploadInput" accept="image/*" multiple style="display:none;" onchange="handleActivePhotos(event)">
-      <div class="link-plain" id="changeCoverLink" style="display:none;margin-top:8px;" onclick="openCoverPickSheet('swap')" data-i18n="active.changeCover">Change Cover Photo…</div>
+      <button type="button" class="link-plain" id="changeCoverLink" style="display:none;margin-top:8px;" onclick="openCoverPickSheet('swap')" data-i18n="active.changeCover">Change Cover Photo…</button>
     </div>
     </div>
 
     <div style="height:6px;"></div>
     <button class="btn btn-danger" onclick="endJourney()" id="endJourneyBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
       <span id="endJourneyBtnLabel">End Journey</span>
     </button>
     <!-- only while editing a saved log entry (journey.js refreshEditModeButtons) -->
     <button class="btn btn-outline" id="discardEditsBtn" style="display:none;margin-top:10px;" onclick="discardJourney()" data-i18n="active.discardEditsBtn">Cancel — discard changes</button>
-    <div class="link-plain" id="deleteFromEditBtn" style="display:none;margin-top:18px;text-align:center;color:#DE4457;" onclick="deleteTripFromEdit()" data-i18n="active.deleteEntry">Delete this log entry</div>
+    <button type="button" class="link-plain" id="deleteFromEditBtn" style="display:none;margin-top:18px;text-align:center;color:#DE4457;" onclick="deleteTripFromEdit()" data-i18n="active.deleteEntry">Delete this log entry</button>
   </section>
 
   <!-- ============ HISTORY ============ -->
   <section class="screen" id="screen-history">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="history.title">Trip History</h2>
     </div>
     <input autocapitalize="none" autocomplete="off" spellcheck="false" type="text" class="search-input" id="historySearch" placeholder="Search logs (e.g., boat, place, notes)…" oninput="renderHistory()" data-i18n-ph="history.searchPh">
     <div class="chiprow" id="historyChips">
-      <div class="chip active" data-f="all" onclick="setHistoryFilter('all')" data-i18n="history.all">All</div>
-      <div class="chip" data-f="recent" onclick="setHistoryFilter('recent')" data-i18n="history.recent">Recent</div>
-      <div class="chip" data-f="photos" onclick="setHistoryFilter('photos')" data-i18n="history.withPhotos">With Photos</div>
+      <button type="button" class="chip active" data-f="all" onclick="setHistoryFilter('all')" data-i18n="history.all">All</button>
+      <button type="button" class="chip" data-f="recent" onclick="setHistoryFilter('recent')" data-i18n="history.recent">Recent</button>
+      <button type="button" class="chip" data-f="photos" onclick="setHistoryFilter('photos')" data-i18n="history.withPhotos">With Photos</button>
     </div>
     <div id="incomingSails"></div>
     <div id="historyList"></div>
@@ -1797,10 +1807,10 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ ENTRY DETAIL ============ -->
   <section class="screen" id="screen-detail">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav(detailReturnTo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav(detailReturnTo)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 id="detailTitle" style="font-size:17px;">Trip</h2>
-      <div class="iconbtn" id="detailEditBtn" onclick="editTrip()" title="Edit" data-i18n-title="action.edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
-      <div class="iconbtn" id="detailDeleteBtn" onclick="deleteTripPrompt()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg></div>
+      <button type="button" class="iconbtn" id="detailEditBtn" onclick="editTrip()" title="Edit" data-i18n-title="action.edit"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+      <button type="button" class="iconbtn" id="detailDeleteBtn" onclick="deleteTripPrompt()" aria-label="Delete this log entry" data-i18n-aria="active.deleteEntry"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg></button>
     </div>
     <div id="detailBody"></div>
   </section>
@@ -1808,7 +1818,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ GALLERY ============ -->
   <section class="screen" id="screen-gallery">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="gallery.title">Photo Gallery</h2>
     </div>
     <div id="galleryContent"></div>
@@ -1817,12 +1827,12 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ BOATS ============ -->
   <section class="screen" id="screen-boats">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="boats.title">Boat Fleet</h2>
-      <div class="iconbtn view-toggle-btn" id="boatsViewToggle" onclick="toggleListView('boats')" title="View as grid" data-i18n-title="action.viewAsGrid">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </div>
-      <div class="iconbtn" onclick="openBoatSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      <button type="button" class="iconbtn view-toggle-btn" id="boatsViewToggle" onclick="toggleListView('boats')" title="View as grid" data-i18n-title="action.viewAsGrid">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button type="button" class="iconbtn" onclick="openBoatSheet()" aria-label="Add a Boat" data-i18n-aria="sheet.addBoat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     <input autocapitalize="none" autocomplete="off" spellcheck="false" type="text" class="search-input" id="boatsSearch" placeholder="Search fleet (name, type, notes)…" oninput="renderBoats()" data-i18n-ph="boats.searchPh">
     <div id="boatsList"></div>
@@ -1831,12 +1841,12 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ CREW ============ -->
   <section class="screen" id="screen-crew">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="nav.crew">Crew</h2>
-      <div class="iconbtn view-toggle-btn" id="crewViewToggle" onclick="toggleListView('crew')" title="View as grid" data-i18n-title="action.viewAsGrid">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </div>
-      <div class="iconbtn" onclick="openCrewSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      <button type="button" class="iconbtn view-toggle-btn" id="crewViewToggle" onclick="toggleListView('crew')" title="View as grid" data-i18n-title="action.viewAsGrid">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button type="button" class="iconbtn" onclick="openCrewSheet()" aria-label="Add Crew" data-i18n-aria="active.addCrewTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     <input autocapitalize="none" autocomplete="off" spellcheck="false" type="text" class="search-input" id="crewSearch" placeholder="Search crew (name, contact, notes)…" oninput="renderCrew()" data-i18n-ph="crew.searchPh">
     <div id="crewList"></div>
@@ -1846,25 +1856,25 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <section class="screen" id="screen-profile">
     <!-- 1. Cover photo + profile photo, Facebook-style. Camera badges change them; the gear opens Settings. -->
     <div class="pf-cover">
-      <img id="profileCoverImg" alt="" style="display:none;cursor:zoom-in;" onclick="viewProfilePhoto('cover')">
+      <img id="profileCoverImg" alt="" style="display:none;cursor:zoom-in;" role="button" tabindex="0" aria-label="View cover photo" data-i18n-aria="a11y.viewCover" onclick="viewProfilePhoto('cover')">
       <div class="pf-cover-empty" id="profileCoverEmpty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         <span data-i18n="profile.addCover">Add a cover photo</span>
       </div>
-      <div class="iconbtn pf-float pf-gear" onclick="nav('settings')" title="Settings" data-i18n-title="nav.settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </div>
-      <div class="iconbtn pf-float pf-cam-cover" onclick="document.getElementById('profileCoverInput').click()" title="Cover photo" data-i18n-title="profile.changeCover">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      </div>
+      <button type="button" class="iconbtn pf-float pf-gear" onclick="nav('settings')" title="Settings" data-i18n-title="nav.settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button type="button" class="iconbtn pf-float pf-cam-cover" onclick="document.getElementById('profileCoverInput').click()" title="Change cover photo" data-i18n-title="a11y.changeCover">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
       <input type="file" id="profileCoverInput" accept="image/*" style="display:none;" onchange="handleCoverUpload(event)">
     </div>
     <div class="pf-idrow">
       <div class="pf-avatar">
-        <img class="pf-avatar-img" id="profileAvatarImg" alt="" src="" onclick="viewProfilePhoto('avatar')">
-        <div class="iconbtn pf-cam-avatar" onclick="document.getElementById('profileAvatarInput').click()" title="Profile photo" data-i18n-title="profile.changePhoto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </div>
+        <img class="pf-avatar-img" id="profileAvatarImg" alt="" src="" role="button" tabindex="0" aria-label="View profile photo" data-i18n-aria="a11y.viewPhoto" onclick="viewProfilePhoto('avatar')">
+        <button type="button" class="iconbtn pf-cam-avatar" onclick="document.getElementById('profileAvatarInput').click()" title="Change profile photo" data-i18n-title="a11y.changePhoto">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
         <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
       </div>
       <button class="btn btn-tonal pf-edit-btn" onclick="openEditProfileSheet()" data-i18n="profile.editProfile">Edit Profile</button>
@@ -1890,14 +1900,14 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <div class="live-map ew-map" id="everywhereMap"></div>
         <div class="ew-clock" id="everywhereClock"></div>
         <button type="button" class="map-replay-btn" id="everywherePlayBtn" style="display:none;" onclick="everywherePlay()">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           <span data-i18n="detail.replay">Replay</span>
         </button>
         <button type="button" class="map-expand-btn" style="top:10px;" onclick="openEverywhereFullscreen()" aria-label="Full screen" data-i18n-title="map.fullscreen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
         </button>
-        <button type="button" class="map-fs-close" onclick="closeMapFullscreen()" aria-label="Close">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <button type="button" class="map-fs-close" onclick="closeMapFullscreen()" aria-label="Close" data-i18n-aria="map.close">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
       <div class="ew-caption" data-i18n="profile.everywhereHint">Every sail sets off at the time of day it really did.</div>
@@ -1918,9 +1928,9 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <!-- 5. Posts: newest first — past sails and planned events (people's comments to come later) -->
     <div class="section-divider pf"><span data-i18n="profile.posts">Posts</span></div>
     <div class="chiprow" id="profileFeedChips" style="margin-top:0;margin-bottom:12px;">
-      <div class="chip active" data-f="all" onclick="setProfileFeedFilter('all')" data-i18n="profile.filterAll">All</div>
-      <div class="chip" data-f="plan" onclick="setProfileFeedFilter('plan')" data-i18n="profile.filterPlans">Plans</div>
-      <div class="chip" data-f="sail" onclick="setProfileFeedFilter('sail')" data-i18n="profile.filterSails">Sails</div>
+      <button type="button" class="chip active" data-f="all" onclick="setProfileFeedFilter('all')" data-i18n="profile.filterAll">All</button>
+      <button type="button" class="chip" data-f="plan" onclick="setProfileFeedFilter('plan')" data-i18n="profile.filterPlans">Plans</button>
+      <button type="button" class="chip" data-f="sail" onclick="setProfileFeedFilter('sail')" data-i18n="profile.filterSails">Sails</button>
     </div>
     <div id="profileFeed"></div>
   </section>
@@ -1928,12 +1938,12 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ FRIENDS (js/friends.js) ============ -->
   <section class="screen" id="screen-friends">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('profile')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="friends.title">Friends</h2>
     </div>
     <div id="friendsSignedOut" style="display:none;">
       <div class="empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.3c2.5.4 4.5 2.5 4.5 5.4"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.3c2.5.4 4.5 2.5 4.5 5.4"/></svg>
         <h3 data-i18n="friends.signedOutTitle">Sign in to add friends</h3>
         <p data-i18n="friends.signedOutHint">Friends can see the sails you choose to share with them.</p>
       </div>
@@ -1953,7 +1963,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ ONE FRIEND'S PAGE (js/friends.js) ============ -->
   <section class="screen" id="screen-friend">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="friendPageBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="friendPageBack()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 id="friendTitle" style="font-size:17px;">Friend</h2>
     </div>
     <div id="friendBody"></div>
@@ -1962,7 +1972,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ BLOCKED SAILORS (js/friends.js, 18.11.2026) ============ -->
   <section class="screen" id="screen-blocked">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="block.screenTitle">Blocked sailors</h2>
     </div>
     <p class="fr-hint" style="text-align:start;padding:0 4px 12px;" data-i18n="block.screenHint">People you've blocked can't find you, send you friend requests or send you sails. Unblocking doesn't make you friends again.</p>
@@ -1972,7 +1982,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ SETTINGS ============ -->
   <section class="screen" id="screen-settings">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('profile')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="settings.title">Settings</h2>
     </div>
 
@@ -1987,8 +1997,8 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <p style="font-weight:600;font-size:14.5px;margin-bottom:14px;" id="accountEmailLine"></p>
         <button class="btn btn-outline" id="syncProfileBtn" style="margin-bottom:10px;" onclick="manualSyncProfile()" data-i18n="acct.syncNow">Sync Now</button>
         <button class="btn btn-outline" onclick="signOutUser()" data-i18n="acct.signOut">Sign Out</button>
-        <div class="link-plain" style="text-align:center;margin-top:14px;" onclick="openBlockedSailors()" data-i18n="block.settingsLink">Blocked sailors</div>
-        <div class="link-plain" style="color:var(--coral);text-align:center;margin-top:14px;" onclick="openDeleteAccountSheet()" data-i18n="acct.deleteLink">Delete account…</div>
+        <button type="button" class="link-plain" style="text-align:center;margin-top:14px;" onclick="openBlockedSailors()" data-i18n="block.settingsLink">Blocked sailors</button>
+        <button type="button" class="link-plain" style="color:var(--coral);text-align:center;margin-top:14px;" onclick="openDeleteAccountSheet()" data-i18n="acct.deleteLink">Delete account…</button>
       </div>
     </div>
 
@@ -2007,9 +2017,9 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="section-title" data-i18n="settings.appearance">Appearance</div>
     <p style="font-size:12px;margin-bottom:10px;" data-i18n="settings.themeHint">Choose Day, Night, or Auto to switch based on your local sunrise and sunset</p>
     <div class="chiprow" id="themeChips">
-      <div class="chip" data-theme-choice="light" onclick="setThemeChoice('light')" data-i18n="settings.dayTheme">Day Theme</div>
-      <div class="chip" data-theme-choice="dark" onclick="setThemeChoice('dark')" data-i18n="settings.nightTheme">Night Theme</div>
-      <div class="chip" data-theme-choice="auto" onclick="setThemeChoice('auto')" data-i18n="settings.autoTheme">Auto Theme</div>
+      <button type="button" class="chip" data-theme-choice="light" onclick="setThemeChoice('light')" data-i18n="settings.dayTheme">Day Theme</button>
+      <button type="button" class="chip" data-theme-choice="dark" onclick="setThemeChoice('dark')" data-i18n="settings.nightTheme">Night Theme</button>
+      <button type="button" class="chip" data-theme-choice="auto" onclick="setThemeChoice('auto')" data-i18n="settings.autoTheme">Auto Theme</button>
     </div>
     <p id="autoThemeStatus" style="font-size:11.5px;margin-top:8px;display:none;"></p>
 
@@ -2019,18 +2029,18 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <div style="font-weight:600;font-size:14px;" id="unitsLabel">Nautical (kts / NM)</div>
         <p style="font-size:12px;" data-i18n="settings.unitsHint">Default used throughout the app — you can still flip units for a single log entry while logging</p>
       </div>
-      <div class="switch" onclick="toggleDefaultUnitSystem()"><div class="knob" id="unitsKnob">⚓</div></div>
+      <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Metric units" data-i18n-aria="a11y.metric" onclick="toggleDefaultUnitSystem()"><span class="knob" id="unitsKnob">⚓</span></button>
     </div>
 
     <!-- Language picker. The languages offered are the ones in ENABLED_LANGS (i18n.js). -->
     <div class="section-title" data-i18n="settings.language">Language</div>
     <div class="chiprow" id="languageChips">
-      <div class="chip" data-lang="en" onclick="setLanguage('en')">English</div>
-      <div class="chip" data-lang="he" onclick="setLanguage('he')">עברית</div>
+      <button type="button" class="chip" data-lang="en" onclick="setLanguage('en')">English</button>
+      <button type="button" class="chip" data-lang="he" onclick="setLanguage('he')">עברית</button>
     </div>
 
     <div class="divider"></div>
-    <div class="link-plain" onclick="clearProfilePrompt()" style="color:var(--coral);" data-i18n="settings.clearProfile">Clear profile…</div>
+    <button type="button" class="link-plain" onclick="clearProfilePrompt()" style="color:var(--coral);" data-i18n="settings.clearProfile">Clear profile…</button>
 
     <div class="section-title" data-i18n="profile.backupRestore">Backup &amp; Restore</div>
     <div class="card" style="padding:16px;">
@@ -2043,20 +2053,20 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="section-title" data-i18n="about.helpAbout">Help &amp; About</div>
     <div class="card about-list">
       <button class="about-row" onclick="openUserManual()">
-        <span class="ab-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span>
+        <span class="ab-icon teal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.manual">User manual</span></span>
         <span class="manual-soon"></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="openContact('feedback')">
-        <span class="ab-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span class="ab-icon coral"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.contact">Contact us</span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="nav('about')">
-        <span class="ab-icon mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></span>
+        <span class="ab-icon mint"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.aboutApp">About NimoSail</span><span class="ab-sub app-version-text"></span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
 
@@ -2064,7 +2074,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="card" style="padding:16px;border:1px solid var(--coral);">
       <p style="font-size:12.5px;margin-bottom:12px;" data-i18n="settings.resetHint">Permanently erases every trip, boat, crew member, noticeboard plan, and profile detail on this device. This can't be undone — back up first if you want to keep anything.</p>
       <button class="btn btn-danger" onclick="openResetSheet()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" style="vertical-align:-3px;margin-right:6px;"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" style="vertical-align:-3px;margin-right:6px;"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>
         <span data-i18n="settings.resetApp">Reset App Data…</span>
       </button>
     </div>
@@ -2086,13 +2096,13 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ ABOUT (js/about.js) ============ -->
   <section class="screen" id="screen-about">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="about.title">About</h2>
     </div>
 
     <div class="card about-hero">
       <img src="images/Logo.png" alt="NimoSail logo">
-      <div class="app-title">NimoSail</div>
+      <div class="app-title" role="heading" aria-level="3" aria-label="Nimo Sail" data-i18n-aria="a11y.appName">NimoSail</div>
       <div class="ab-tagline" data-i18n="about.tagline">Your sailing logbook</div>
       <div class="ab-version app-version-text"></div>
     </div>
@@ -2100,65 +2110,65 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="section-title" data-i18n="about.help">Help</div>
     <div class="card about-list">
       <button class="about-row" onclick="openUserManual()">
-        <span class="ab-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span>
+        <span class="ab-icon teal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.manual">User manual</span><span class="ab-sub" data-i18n="about.manualSub">Tracking, logging, sharing and more</span></span>
         <span class="manual-soon"></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="showInfoPage('whatsnew')">
-        <span class="ab-icon mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg></span>
+        <span class="ab-icon mint"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.whatsNew">What's new</span><span class="ab-sub" data-i18n="about.whatsNewSub">Changes in recent versions</span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
 
     <div class="section-title" data-i18n="about.contact">Contact us</div>
     <div class="card about-list">
       <button class="about-row" onclick="openContact('feedback')">
-        <span class="ab-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span class="ab-icon coral"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.feedback">Send feedback</span><span class="ab-sub" data-i18n="about.feedbackSub">Tell us what you like or what to improve</span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="openContact('problem')">
-        <span class="ab-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg></span>
+        <span class="ab-icon coral"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.problem">Report a problem</span><span class="ab-sub" data-i18n="about.problemSub">Something not working? Let us know</span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="openContact('idea')">
-        <span class="ab-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span>
+        <span class="ab-icon coral"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.idea">Suggest a feature</span><span class="ab-sub" data-i18n="about.ideaSub">Ideas for future versions</span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" id="aboutEmailRow" onclick="emailSupport()" style="display:none;">
-        <span class="ab-icon cream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+        <span class="ab-icon cream"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.emailUs">Email us</span><span class="ab-sub support-email-text"></span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
 
     <div class="section-title" data-i18n="about.legal">Legal</div>
     <div class="card about-list">
       <button class="about-row" onclick="showInfoPage('licence')">
-        <span class="ab-icon plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
+        <span class="ab-icon plain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.licence">Licence &amp; copyright</span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="openLegalLink('privacy')">
-        <span class="ab-icon plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
+        <span class="ab-icon plain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.privacy">Privacy policy</span></span>
         <span class="privacy-soon"></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="openLegalLink('terms')">
-        <span class="ab-icon plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span>
+        <span class="ab-icon plain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.terms">Terms of use</span></span>
         <span class="terms-soon"></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="about-row" onclick="showInfoPage('credits')">
-        <span class="ab-icon plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span>
+        <span class="ab-icon plain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span>
         <span class="ab-text"><span class="ab-title" data-i18n="about.credits">Credits &amp; open-source licences</span><span class="ab-sub" data-i18n="about.creditsSub">Map data © OpenStreetMap contributors</span></span>
-        <svg class="ab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
 
@@ -2168,7 +2178,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ CONTACT US (js/about.js) ============ -->
   <section class="screen" id="screen-contact">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('about')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="about.contact">Contact us</h2>
     </div>
     <p class="contact-intro" data-i18n="contact.intro">We read every message. Replies go to the email on your account.</p>
@@ -2176,10 +2186,10 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="field">
       <label data-i18n="contact.topic">Topic</label>
       <div class="chiprow" id="contactTopicChips">
-        <div class="chip" data-topic="feedback" onclick="setContactTopic('feedback')" data-i18n="contact.tFeedback">Feedback</div>
-        <div class="chip" data-topic="problem" onclick="setContactTopic('problem')" data-i18n="contact.tProblem">Problem</div>
-        <div class="chip" data-topic="idea" onclick="setContactTopic('idea')" data-i18n="contact.tIdea">Idea</div>
-        <div class="chip" data-topic="other" onclick="setContactTopic('other')" data-i18n="contact.tOther">Other</div>
+        <button type="button" class="chip" data-topic="feedback" onclick="setContactTopic('feedback')" data-i18n="contact.tFeedback">Feedback</button>
+        <button type="button" class="chip" data-topic="problem" onclick="setContactTopic('problem')" data-i18n="contact.tProblem">Problem</button>
+        <button type="button" class="chip" data-topic="idea" onclick="setContactTopic('idea')" data-i18n="contact.tIdea">Idea</button>
+        <button type="button" class="chip" data-topic="other" onclick="setContactTopic('other')" data-i18n="contact.tOther">Other</button>
       </div>
     </div>
 
@@ -2189,13 +2199,13 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     </div>
 
     <button class="contact-attach" id="contactAttachBtn" onclick="document.getElementById('contactShotInput').click()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>
       <span data-i18n="contact.attach">Attach a screenshot (optional)</span>
     </button>
     <input type="file" id="contactShotInput" accept="image/*" style="display:none;" onchange="onContactShotPicked(event)">
     <div class="contact-shot" id="contactShot">
       <img id="contactShotImg" alt="Attached screenshot">
-      <div class="link-plain" style="color:var(--coral);" onclick="removeContactShot()" data-i18n="contact.remove">Remove</div>
+      <button type="button" class="link-plain" style="color:var(--coral);" onclick="removeContactShot()" data-i18n="contact.remove">Remove</button>
     </div>
 
     <div class="card contact-device">
@@ -2207,13 +2217,13 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     </div>
 
     <button class="btn btn-primary" id="contactSendBtn" onclick="sendContactMessage()" data-i18n="contact.send">Send message</button>
-    <div class="contact-alt" id="contactEmailAlt" style="display:none;"><span data-i18n="contact.preferEmail">Prefer email?</span> <span class="link-plain support-email-text" onclick="emailSupport()"></span></div>
+    <div class="contact-alt" id="contactEmailAlt" style="display:none;"><span data-i18n="contact.preferEmail">Prefer email?</span> <button type="button" class="as-text link-plain support-email-text" onclick="emailSupport()"></button></div>
   </section>
 
   <!-- ============ INFO PAGE: What's new / Licence / Credits (js/about.js) ============ -->
   <section class="screen" id="screen-info">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('about')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 id="infoTitle"></h2>
     </div>
     <div class="card info-body" id="infoBody"></div>
@@ -2222,14 +2232,14 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ NOTICEBOARD ============ -->
   <section class="screen" id="screen-noticeboard">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="noticeboard.title">Noticeboard</h2>
-      <div class="iconbtn" onclick="openNoticeboardSheet()" title="New plan" data-i18n-title="noticeboard.newTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      <button type="button" class="iconbtn" onclick="openNoticeboardSheet()" title="New plan" data-i18n-title="noticeboard.newTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     <p class="noticeboard-intro" data-i18n="noticeboard.intro">Write down your upcoming sailing plans — dates, places and notes.</p>
     <div class="chiprow" id="noticeboardChips">
-      <div class="chip active" data-f="upcoming" onclick="setNoticeboardFilter('upcoming')" data-i18n="noticeboard.upcoming">Upcoming</div>
-      <div class="chip" data-f="past" onclick="setNoticeboardFilter('past')" data-i18n="noticeboard.past">Past</div>
+      <button type="button" class="chip active" data-f="upcoming" onclick="setNoticeboardFilter('upcoming')" data-i18n="noticeboard.upcoming">Upcoming</button>
+      <button type="button" class="chip" data-f="past" onclick="setNoticeboardFilter('past')" data-i18n="noticeboard.past">Past</button>
     </div>
     <div id="noticeboardList"></div>
   </section>
@@ -2237,14 +2247,14 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   <!-- ============ RESUME / CERTIFICATE ============ -->
   <section class="screen" id="screen-resume">
     <div class="backrow">
-      <div class="iconbtn back-icon" onclick="nav('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <button type="button" class="iconbtn back-icon" aria-label="Back" data-i18n-aria="a11y.back" onclick="nav('home')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 data-i18n="resume.title">Sailing Resume</h2>
     </div>
     <div class="chiprow" id="resumeChips">
-      <div class="chip active" data-r="all" onclick="setResumeRange('all')" data-i18n="resume.allTime">All Time</div>
-      <div class="chip" data-r="year" onclick="setResumeRange('year')" data-i18n="resume.thisYear">This Year</div>
-      <div class="chip" data-r="30" onclick="setResumeRange('30')" data-i18n="resume.last30">Last 30 Days</div>
-      <div class="chip" data-r="custom" onclick="setResumeRange('custom')" data-i18n="resume.custom">Custom</div>
+      <button type="button" class="chip active" data-r="all" onclick="setResumeRange('all')" data-i18n="resume.allTime">All Time</button>
+      <button type="button" class="chip" data-r="year" onclick="setResumeRange('year')" data-i18n="resume.thisYear">This Year</button>
+      <button type="button" class="chip" data-r="30" onclick="setResumeRange('30')" data-i18n="resume.last30">Last 30 Days</button>
+      <button type="button" class="chip" data-r="custom" onclick="setResumeRange('custom')" data-i18n="resume.custom">Custom</button>
     </div>
     <div class="two-col" id="resumeCustomWrap" style="display:none;margin-top:8px;">
       <div class="field"><label for="resumeFrom" data-i18n="resume.from">From</label><input type="date" id="resumeFrom" onchange="renderResume()"></div>
@@ -2259,7 +2269,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     </div>
 
     <button class="btn btn-outline" id="certBtn" style="margin-top:16px;" onclick="openCertificateSheet()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M9 13.5L7 22l5-3 5 3-2-8.5"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M9 13.5L7 22l5-3 5 3-2-8.5"/></svg>
       <span data-i18n="resume.generateCert">Generate Certificate</span><span class="soon-tag" id="certSoonTag" data-i18n="common.comingSoon">Coming soon</span>
     </button>
 
@@ -2271,33 +2281,33 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
 
 <!-- ============ BOTTOM NAV ============ -->
 <div class="bottombar-wrap">
-  <div class="recording-banner" id="recordingBanner" onclick="nav('active')">
+  <div class="recording-banner" id="recordingBanner" role="button" tabindex="0" onclick="nav('active')">
     <div class="dot"></div>
     <div class="rec-text" id="recordingBannerText" data-i18n="banner.recording">Recording journey</div>
     <div class="rec-time" id="recordingBannerTime">00:00:00</div>
   </div>
   <nav class="bottomnav" id="bottomNav">
-    <div class="navitem" data-tab="home" onclick="nav('home')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    <button type="button" class="navitem" data-tab="home" onclick="nav('home')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
       <span data-i18n="nav.home">Home</span>
-    </div>
-    <div class="navitem" data-tab="history" onclick="nav('history')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    </button>
+    <button type="button" class="navitem" data-tab="history" onclick="nav('history')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       <span data-i18n="nav.history">History</span>
-    </div>
-    <div class="navitem" data-tab="boats" onclick="nav('boats')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16l1.5 4h15L21 16"/><path d="M5 16l1-9h12l1 9"/><path d="M12 3v4"/></svg>
+    </button>
+    <button type="button" class="navitem" data-tab="boats" onclick="nav('boats')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16l1.5 4h15L21 16"/><path d="M5 16l1-9h12l1 9"/><path d="M12 3v4"/></svg>
       <span data-i18n="home.fleet">Fleet</span>
-    </div>
-    <div class="navitem" data-tab="crew" onclick="nav('crew')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.4 4.5 2.4 4.5 5.3"/></svg>
+    </button>
+    <button type="button" class="navitem" data-tab="crew" onclick="nav('crew')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.4 4.5 2.4 4.5 5.3"/></svg>
       <span data-i18n="nav.crew">Crew</span>
-    </div>
-    <div class="navitem" data-tab="profile" onclick="nav('profile')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+    </button>
+    <button type="button" class="navitem" data-tab="profile" onclick="nav('profile')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
       <span data-i18n="profile.title">Profile</span>
       <span class="nav-badge" id="navFriendsBadge"></span>
-    </div>
+    </button>
   </nav>
 </div>
 
@@ -2327,9 +2337,9 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     </div>
     <div class="dt-pane" id="dtPaneDate">
       <div class="cal-head">
-        <button type="button" class="cal-nav" onclick="dtNav(-1)" aria-label="Previous"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button type="button" class="cal-nav" onclick="dtNav(-1)" aria-label="Previous month" data-i18n-aria="a11y.prevMonth"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button type="button" class="cal-title" id="calTitle" onclick="dtToggleMonths()"></button>
-        <button type="button" class="cal-nav" onclick="dtNav(1)" aria-label="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="cal-nav" onclick="dtNav(1)" aria-label="Next month" data-i18n-aria="a11y.nextMonth"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
       <div class="cal-dow" id="calDow"></div>
       <div class="cal-grid" id="calGrid"></div>
@@ -2343,7 +2353,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <div class="wheel" id="wheelMin"></div>
       </div>
       <!-- Noticeboard only: a plan can have a date but no particular time -->
-      <div id="dtClearTimeRow" class="dt-clear-row" style="display:none;"><span class="link-plain" onclick="dtClearTime()" data-i18n="noticeboard.clearTime">No specific time</span></div>
+      <div id="dtClearTimeRow" class="dt-clear-row" style="display:none;"><button type="button" class="as-text link-plain" onclick="dtClearTime()" data-i18n="noticeboard.clearTime">No specific time</button></div>
     </div>
     <div class="dt-actions">
       <button type="button" class="btn btn-tonal" onclick="dtNow()" data-i18n="picker.now">Now</button>
@@ -2375,7 +2385,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="field"><label for="noticeboardBoat" data-i18n="noticeboard.boat">Boat</label><select id="noticeboardBoat"></select></div>
     <div class="field"><label for="noticeboardNotes" data-i18n="active.notes">Notes</label><textarea id="noticeboardNotes" placeholder="Who's coming, what to bring, plans for the day…" data-i18n-ph="noticeboard.notesPh"></textarea></div>
     <!-- Who can see this plan (Only me / Friends) — shown when editing a plan while signed in; see refreshNoticeboardVisibility() in noticeboard.js -->
-    <div class="field" id="noticeboardVisRow" style="display:none;"><label data-i18n="plan.whoCanSee">Who can see this?</label><div><div class="vis-chip" style="margin-top:2px;" onclick="toggleNoticeboardVisibility()"></div></div></div>
+    <div class="field" id="noticeboardVisRow" style="display:none;"><label data-i18n="plan.whoCanSee">Who can see this?</label><div><button type="button" class="vis-chip" style="margin-top:2px;" onclick="toggleNoticeboardVisibility()"></button></div></div>
     <button class="btn btn-primary" onclick="saveNoticeboardForm()" data-i18n="noticeboard.save">Save Plan</button>
     <button class="btn btn-ghost" id="deleteNoticeboardBtn" style="display:none;color:var(--coral);" onclick="deleteNoticeboardEntry()" data-i18n="noticeboard.delete">Delete Plan</button>
   </div>
@@ -2425,12 +2435,12 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <h3 id="boatSheetTitle">Add a Boat</h3>
     <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted);" data-i18n="sheet.boatPhotos">Photos <span style="text-transform:none;font-weight:500;" data-i18n="sheet.boatPhotosHint">— tap one to make it the default</span></label>
     <div class="photo-strip" id="boatPhotoStrip">
-      <div class="add-photo-tile" onclick="document.getElementById('boatCameraInput').click()" title="Take Photo" data-i18n-title="action.takePhoto">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      </div>
-      <div class="add-photo-tile" onclick="document.getElementById('boatUploadInput').click()" title="Upload Photos" data-i18n-title="action.uploadPhotos">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-      </div>
+      <button type="button" class="add-photo-tile" onclick="document.getElementById('boatCameraInput').click()" title="Take Photo" data-i18n-title="action.takePhoto">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <button type="button" class="add-photo-tile" onclick="document.getElementById('boatUploadInput').click()" title="Upload Photos" data-i18n-title="action.uploadPhotos">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+      </button>
     </div>
     <input type="file" id="boatCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleBoatPhoto(event)">
     <input type="file" id="boatUploadInput" accept="image/*" multiple style="display:none;" onchange="handleBoatPhoto(event)">
@@ -2445,10 +2455,10 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="sheet-handle"></div>
     <h3 id="crewSheetTitle">Add Crew</h3>
     <div style="text-align:center;margin-bottom:10px;">
-      <img id="crewPhotoPreview" src="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--bg-sunk);display:block;margin:0 auto 8px;">
+      <img id="crewPhotoPreview" alt="" src="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--bg-sunk);display:block;margin:0 auto 8px;">
       <div style="display:flex;gap:16px;justify-content:center;">
-        <div class="link-plain" onclick="document.getElementById('crewSelfieInput').click()" data-i18n="sheet.takeSelfie">Take Selfie</div>
-        <div class="link-plain" onclick="document.getElementById('crewPhotoInput').click()" data-i18n="sheet.addPhoto">Add Photo</div>
+        <button type="button" class="link-plain" style="width:auto;" onclick="document.getElementById('crewSelfieInput').click()" data-i18n="sheet.takeSelfie">Take Selfie</button>
+        <button type="button" class="link-plain" style="width:auto;" onclick="document.getElementById('crewPhotoInput').click()" data-i18n="sheet.addPhoto">Add Photo</button>
       </div>
       <input type="file" id="crewSelfieInput" accept="image/*" capture="user" style="display:none;" onchange="handleCrewPhoto(event)">
       <input type="file" id="crewPhotoInput" accept="image/*" style="display:none;" onchange="handleCrewPhoto(event)">
@@ -2493,7 +2503,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
       <div id="pdfPreviewInner"></div>
     </div>
     <button class="btn btn-primary" style="margin-top:14px;" onclick="generateAndShareTripPdf()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="vertical-align:-3px;margin-right:6px;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.9M8.6 13.4l6.8 3.9"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="vertical-align:-3px;margin-right:6px;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.9M8.6 13.4l6.8 3.9"/></svg>
       <span data-i18n="sheet.sharePdf">Share / Save PDF</span>
     </button>
     <button class="btn btn-ghost" onclick="closeSheets()" data-i18n="action.cancel">Cancel</button>
@@ -2503,7 +2513,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="sheet-handle"></div>
     <h3 data-i18n="active.addCrewTitle">Add Crew</h3>
     <div id="crewPickList"></div>
-    <div class="link-plain" style="margin:12px 0 4px;" onclick="startAddCrewFromPicker()" data-i18n="active.addNewCrew">+ Add New Crew Member</div>
+    <button type="button" class="link-plain" style="margin:12px 0 4px;" onclick="startAddCrewFromPicker()" data-i18n="active.addNewCrew">+ Add New Crew Member</button>
     <button class="btn btn-primary" style="margin-top:10px;" onclick="confirmCrewPick()" data-i18n="action.done">Done</button>
   </div>
 
@@ -2520,9 +2530,9 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <p style="font-size:12.5px;margin-bottom:14px;" data-i18n="sheet.adjustPhotoHint">Drag to reposition, use the slider to zoom.</p>
     <div id="adjustViewport"><img id="adjustPreviewImg" src="" alt=""></div>
     <div class="adjust-zoom-row">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M21 21l-4.3-4.3"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="range" id="adjustZoomSlider" min="1" max="3" step="0.01" value="1" oninput="onAdjustZoomInput()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
     </div>
     <button class="btn btn-primary" style="margin-top:16px;" onclick="confirmPhotoAdjust()" data-i18n="sheet.usePhoto">Use Photo</button>
     <button class="btn btn-ghost" onclick="cancelPhotoAdjust()" data-i18n="action.cancel">Cancel</button>
@@ -2571,7 +2581,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="sheet-handle"></div>
     <div class="auth-hero">
       <div class="auth-hero-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M5 12H2a10 10 0 0 0 10 10 10 10 0 0 0 10-10h-3M8 12H5M19 12h-3"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M5 12H2a10 10 0 0 0 10 10 10 10 0 0 0 10-10h-3M8 12H5M19 12h-3"/></svg>
       </div>
       <h3 id="authSheetTitle">Sign In</h3>
       <p id="authSheetHint">Sign in to sync your journeys across devices.</p>
@@ -2579,17 +2589,17 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="field input-icon-field">
       <label for="authEmail" data-i18n="auth.email">Email</label>
       <div class="input-wrap">
-        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
         <input type="email" id="authEmail" placeholder="you@email.com" autocomplete="email">
       </div>
     </div>
     <div class="field input-icon-field" id="authPasswordField">
       <label for="authPassword" data-i18n="auth.password">Password</label>
       <div class="input-wrap">
-        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
         <input type="password" id="authPassword" placeholder="Your password" data-i18n-ph="auth.yourPassword" autocomplete="current-password">
-        <button type="button" class="password-toggle-btn" id="authPasswordToggle" onclick="togglePasswordVisibility()" aria-label="Show password">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <button type="button" class="password-toggle-btn" id="authPasswordToggle" onclick="togglePasswordVisibility()" aria-label="Show password" data-i18n-aria="auth.showPassword">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
       <!-- Sign-up only (js/auth.js → updateAuthSheetLabels): the placeholder vanishes once you type. -->
@@ -2608,7 +2618,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="sheet-handle"></div>
     <div class="auth-hero">
       <div class="auth-hero-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
       </div>
       <h3 data-i18n="auth.newPwTitle">Choose a new password</h3>
       <p data-i18n="auth.newPwHint">You're signed in from the reset link. Pick a new password for your account.</p>
@@ -2616,7 +2626,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="field input-icon-field">
       <label for="newPassword1" data-i18n="auth.newPw">New password</label>
       <div class="input-wrap">
-        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
         <input type="password" id="newPassword1" placeholder="At least 8 characters" data-i18n-ph="auth.passwordPh" autocomplete="new-password">
       </div>
       <p class="auth-pw-hint" data-i18n="auth.passwordPh">At least 8 characters</p>
@@ -2624,7 +2634,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <div class="field input-icon-field">
       <label for="newPassword2" data-i18n="auth.newPw2">Type it again</label>
       <div class="input-wrap">
-        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
         <input type="password" id="newPassword2" autocomplete="new-password">
       </div>
     </div>
@@ -2661,7 +2671,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
       <label class="del-choice"><input type="radio" name="delLocal" value="keep" checked> <span><b data-i18n="del.keep">Keep a copy on this phone</b><br><span class="del-sub" data-i18n="del.keepSub">Your sails and photos stay here, just not backed up any more.</span></span></label>
       <label class="del-choice"><input type="radio" name="delLocal" value="erase"> <span><b data-i18n="del.erase">Erase this phone too</b><br><span class="del-sub" data-i18n="del.eraseSub">Removes everything from this device as well.</span></span></label>
     </div>
-    <p style="font-size:12.5px;margin-bottom:14px;"><span data-i18n="del.copyFirst">Want a copy first?</span> <span class="link-plain" onclick="backupToFile()" data-i18n="profile.backupToFile">Backup to File</span></p>
+    <p style="font-size:12.5px;margin-bottom:14px;"><span data-i18n="del.copyFirst">Want a copy first?</span> <button type="button" class="as-text link-plain" onclick="backupToFile()" data-i18n="profile.backupToFile">Backup to File</button></p>
     <div class="field">
       <label for="deleteConfirmInput" data-i18n="del.typeDelete">Type DELETE to confirm</label>
       <input type="text" id="deleteConfirmInput" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="onDeleteConfirmInput()">
@@ -2673,7 +2683,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
 
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Welcome gate: shown whenever nobody is signed in (app start and after signing out). Sign in /
      Create account open the normal sign-in sheet on top of it. There is no way past it without an
@@ -2681,7 +2691,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
 <div class="welcome-gate" id="welcomeGate">
   <div class="wg-card">
     <div class="wg-logo"><img src="images/Logo.png" alt=""></div>
-    <h1 class="app-title wg-title">NimoSail</h1>
+    <h1 class="app-title wg-title" aria-label="Nimo Sail" data-i18n-aria="a11y.appName">NimoSail</h1>
     <p class="wg-sub" data-i18n="welcome.subtitle">Sign in or create an account to keep your sailing safe and synced across all your devices.</p>
     <button class="btn btn-primary" onclick="welcomeSignIn()" data-i18n="welcome.signIn">Sign in</button>
     <button class="btn btn-outline" style="margin-top:10px;" onclick="welcomeSignUp()" data-i18n="welcome.signUp">Create account</button>
@@ -2710,9 +2720,9 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
 <div id="printArea" style="display:none;"></div>
 
 <div class="lightbox" id="photoLightbox">
-  <div class="lightbox-close" onclick="closeLightbox()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 6L6 18M6 6l12 12"/></svg>
-  </div>
+  <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Close" data-i18n-aria="map.close">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
   <!-- Swipe left/right for the next/previous photo, pinch or double-tap to zoom, drag to pan
        while zoomed (see setupLightboxGestures() in photo-viewer.js). Three slides sit side by
        side so the neighbouring photos slide in under your finger. -->
@@ -2725,14 +2735,14 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   </div>
   <div class="lightbox-counter" id="lightboxCounter"></div>
   <div class="lightbox-actions">
-    <div class="lightbox-btn" onclick="shareLightboxPhoto()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.9M8.6 13.4l6.8 3.9"/></svg>
+    <button type="button" class="lightbox-btn" onclick="shareLightboxPhoto()">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.9M8.6 13.4l6.8 3.9"/></svg>
       <span data-i18n="action.share">Share</span>
-    </div>
-    <div class="lightbox-btn danger" id="lightboxDeleteBtn" style="display:none;" onclick="deleteLightboxPhoto()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+    </button>
+    <button type="button" class="lightbox-btn danger" id="lightboxDeleteBtn" style="display:none;" onclick="deleteLightboxPhoto()">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
       <span data-i18n="action.delete">Delete</span>
-    </div>
+    </button>
   </div>
 </div>
 
@@ -2746,6 +2756,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
 <script src="js/vendor-supabase.js"></script>
 <script src="js/error-report.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/a11y.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/photo-store.js"></script>

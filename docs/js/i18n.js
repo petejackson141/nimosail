@@ -1736,7 +1736,10 @@ function skyIcon(v){ return v ? (SKY_ICONS[v] || '') : ''; }
 function applyStaticTranslations(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = t(el.getAttribute('data-i18n-ph')); });
-  document.querySelectorAll('[data-i18n-title]').forEach(el=>{ el.title = t(el.getAttribute('data-i18n-title')); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{
+    el.title = t(el.getAttribute('data-i18n-title'));
+    el.setAttribute('aria-label', el.title); // these are icon-only buttons, and TalkBack doesn't read a title
+  });
   document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
   document.documentElement.lang = currentLang;
   document.documentElement.dir = (currentLang==='he') ? 'rtl' : 'ltr';

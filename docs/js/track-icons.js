@@ -106,7 +106,7 @@ function selectTrackIcon(id){
 // The icon choices, for the bottom of the map's Settings menu
 function trackIconMenuHtml(){
   return `<div class="map-style-sep"></div><div class="map-menu-head">${t('map.icon')}</div><div class="track-icon-grid">`
-    + Object.keys(TRACK_ICONS).map(id=>`<div class="track-icon-opt${id===currentTrackIcon?' active':''}" onclick="selectTrackIcon('${id}')" title="${t(TRACK_ICONS[id].label)}">
-        <img src="${TRACK_ICONS[id].src}" alt=""><span>${t(TRACK_ICONS[id].label)}</span></div>`).join('')
+    + Object.keys(TRACK_ICONS).map(id=>`<button type="button" class="track-icon-opt${id===currentTrackIcon?' active':''}" onclick="selectTrackIcon('${id}')" title="${t(TRACK_ICONS[id].label)}">
+        <img src="${TRACK_ICONS[id].src}" alt=""><span>${t(TRACK_ICONS[id].label)}</span></button>`).join('')
     + `</div>`;
 }

@@ -68,8 +68,8 @@ function reelTheme(){ return REEL_THEMES[currentReelTheme] || REEL_THEMES.nautic
 function renderReelThemePicker(){
   const el = document.getElementById('reelThemePicker'); if(!el) return;
   if(!REEL_THEMES[currentReelTheme]) currentReelTheme = 'nautical';
-  el.innerHTML = Object.keys(REEL_THEMES).map(id=>`<div class="pdf-theme-opt${id===currentReelTheme?' active':''}" onclick="selectReelTheme('${id}')">
-      <span class="pdf-theme-swatch" style="background:${REEL_THEMES[id].swatch}"></span>${t(REEL_THEMES[id].label)}</div>`).join('');
+  el.innerHTML = Object.keys(REEL_THEMES).map(id=>`<button type="button" class="pdf-theme-opt${id===currentReelTheme?' active':''}" onclick="selectReelTheme('${id}')">
+      <span class="pdf-theme-swatch" style="background:${REEL_THEMES[id].swatch}"></span>${t(REEL_THEMES[id].label)}</button>`).join('');
 }
 function selectReelTheme(id){
   if(!REEL_THEMES[id] || (_reel && _reel.recording)) return;
@@ -96,17 +96,17 @@ function renderReelPicker(){
   if(!a.pool.length){ el.innerHTML = ''; return; }
   const cover = reelPickMode === 'cover';
   el.innerHTML = `<div class="reel-pick-tabs">
-      <div class="chip${cover ? ' active' : ''}" onclick="reelSetPickMode('cover')">${t('reel.tabCover')}</div>
-      <div class="chip${cover ? '' : ' active'}" onclick="reelSetPickMode('photos')">${t('reel.tabPhotos')}</div>
+      <button type="button" class="chip${cover ? ' active' : ''}" onclick="reelSetPickMode('cover')">${t('reel.tabCover')}</button>
+      <button type="button" class="chip${cover ? '' : ' active'}" onclick="reelSetPickMode('photos')">${t('reel.tabPhotos')}</button>
     </div>
     <div class="reel-pick-head">${cover ? t('reel.coverHint') : t('reel.pickHint', {max: REEL_MAX_PHOTOS})}
-      ${cover ? '' : `<span class="link-plain" onclick="reelPickClear()">${t('reel.pickClear')}</span>`}</div>
+      ${cover ? '' : `<button type="button" class="as-text link-plain" onclick="reelPickClear()">${t('reel.pickClear')}</button>`}</div>
     <div class="reel-pick-grid">${a.pool.map((p, i)=>{
       const n = a.picked.indexOf(i), isCov = a.coverIndex === i;
       const on = cover ? isCov : n >= 0;
       const badge = cover ? (isCov ? '<b>★</b>' : '') : (n >= 0 ? `<b>${n+1}</b>` : '');
-      return `<div class="reel-pick${on ? ' on' : ''}" onclick="reelPickTap(${i})">
-        <img src="${safeSrc(p.src)}" alt="">${badge}</div>`;
+      return `<button type="button" class="reel-pick${on ? ' on' : ''}" onclick="reelPickTap(${i})" aria-label="${t('a11y.photo', {n: i+1})}">
+        <img src="${safeSrc(p.src)}" alt="">${badge}</button>`;
     }).join('')}</div>`;
 }
 function reelSetPickMode(m){

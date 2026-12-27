@@ -99,7 +99,7 @@ function renderProfileFeed(){
   if(!items.length){
     // wording follows the chip that is selected: "No sails yet" under Sails, and so on
     const key = profileFeedFilter === 'sail' ? 'noSails' : profileFeedFilter === 'plan' ? 'noPlans' : 'noPosts';
-    el.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H8l-4 4z"/></svg>
+    el.innerHTML = `<div class="empty"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H8l-4 4z"/></svg>
       <h3>${t('profile.' + key)}</h3><p>${t('profile.' + key + 'Hint')}</p></div>`;
     return;
   }
@@ -119,7 +119,7 @@ function sailPostHtml(tr, avatar, who){
   if(tr.distanceNm) chips.push('📏 ' + bdi(fmtDistance(tr.distanceNm)));
   if(tr.elapsedSeconds) chips.push('⏱ ' + bdi(fmtDuration(tr.elapsedSeconds)));
   if(tr.avgSpeed) chips.push('💨 ' + bdi(fmtSpeed(tr.avgSpeed)));
-  return `<div class="post-card" onclick="openTripDetail('${safeId(tr.id)}','profile')">
+  return `<div class="post-card" role="button" tabindex="0" onclick="openTripDetail('${safeId(tr.id)}','profile')">
     <div class="post-head"><img src="${safeSrc(avatar)}" alt=""><div class="post-who"><div class="post-name">${who}</div><div class="post-when">${dateStr}</div></div><span class="post-badge sail">⛵ ${t('profile.postSail')}</span></div>
     <div class="post-title">${escapeHtml(tr.title || t('detail.tripFallback'))}</div>
     ${meta ? `<div class="post-meta">${meta}</div>` : ''}
@@ -134,7 +134,7 @@ function planPostHtml(e, avatar, who){
   const dateStr = p ? dtFmtDate(p, {weekday:'short', day:'numeric', month:'short', year:'numeric'}) : '';
   const meta = [e.time ? '🕐 ' + e.time : '', e.place ? '📍 ' + bdi(escapeHtml(e.place)) : '', boat ? '⛵ ' + bdi(escapeHtml(boat.name)) : '',
     (state.user && e.visibility === 'friends') ? t('plan.sharedTag') : ''].filter(Boolean).join(' · ');  // 👥 Shared = friends can see it
-  return `<div class="post-card plan" onclick="openNoticeboardSheet('${e.id}')">
+  return `<div class="post-card plan" role="button" tabindex="0" onclick="openNoticeboardSheet('${e.id}')">
     <div class="post-head"><img src="${safeSrc(avatar)}" alt=""><div class="post-who"><div class="post-name">${who}</div><div class="post-when">${bdi(dateStr)} · ${bdi(noticeboardWhenLabel(noticeboardDaysFromToday(e.date)))}</div></div><span class="post-badge plan">📌 ${t('profile.postPlan')}</span></div>
     <div class="post-title">${escapeHtml(e.title)}</div>
     ${meta ? `<div class="post-meta">${meta}</div>` : ''}
@@ -359,7 +359,7 @@ function renderUnitsSettingUI(){
   const sys = appUnitSystem();
   const knob = document.getElementById('unitsKnob');
   const label = document.getElementById('unitsLabel');
-  if(knob) knob.textContent = sys==='metric' ? '🌍' : '⚓';
+  if(knob){ knob.textContent = sys==='metric' ? '🌍' : '⚓'; knob.parentElement.setAttribute('aria-checked', String(sys==='metric')); }
   if(label) label.textContent = sys==='metric' ? t('unit.metric') : t('unit.nautical');
 }
 function openResetSheet(){ openSheet('sheetReset'); }
@@ -423,7 +423,7 @@ function renderResume(){
   document.getElementById('resTime').innerHTML = durationStat(secs);
   document.getElementById('resAvg').innerHTML = fmtSpeed(avg).replace(' ', '<span class="stat-unit"> ')+'</span>';
   const el = document.getElementById('resumeList');
-  el.innerHTML = trips.length ? trips.map(trip=>`<div class="trip-card" style="margin-top:12px;" onclick="openTripDetail('${safeId(trip.id)}')">
+  el.innerHTML = trips.length ? trips.map(trip=>`<div class="trip-card" role="button" tabindex="0" style="margin-top:12px;" onclick="openTripDetail('${safeId(trip.id)}')">
       <div class="trip-body">
         <div class="trip-title">${escapeHtml(trip.title)}</div>
         <div class="trip-meta"><span>📅 ${new Date(trip.date).toLocaleDateString(currentLocale())}</span><span>📏 ${bdi(fmtDistance(trip.distanceNm||0))}</span><span>⏱ ${fmtDuration(trip.elapsedSeconds)}</span></div>

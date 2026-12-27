@@ -23,7 +23,7 @@ function renderHistory(){
   const el = document.getElementById('historyList');
   if(!list.length){
     el.innerHTML = `<div class="empty">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18l9-15 9 15z"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18l9-15 9 15z"/></svg>
       <h3>${t('history.emptyTitle')}</h3><p>${t('history.emptyHint')}</p></div>`;
     return;
   }
@@ -32,15 +32,15 @@ function renderHistory(){
     const dateStr = d.toLocaleDateString(currentLocale(),{month:'short',day:'numeric',year:'numeric'});
     const timeStr = d.toLocaleTimeString(currentLocale(),{hour:'numeric',minute:'2-digit'});
     const dur = fmtDuration(trip.elapsedSeconds);
-    return `<div class="trip-card" onclick="openTripDetail('${safeId(trip.id)}')">
+    return `<div class="trip-card" role="button" tabindex="0" onclick="openTripDetail('${safeId(trip.id)}')">
       ${trip.coverPhoto
-        ? `<div class="trip-cover-wrap"><img class="trip-cover" src="${safeSrc(trip.coverPhoto)}">
+        ? `<div class="trip-cover-wrap"><img class="trip-cover" src="${safeSrc(trip.coverPhoto)}" alt="">
             <div class="trip-cover-overlay">
               <div class="trip-cover-date">${dateStr} · ${timeStr}</div>
               ${trip.place ? `<div class="trip-cover-place">📍 ${escapeHtml(trip.place)}</div>` : ''}
             </div>
           </div>`
-        : `<div class="trip-cover placeholder" data-thumb="${safeId(trip.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18l9-15 9 15z"/></svg></div>`}
+        : `<div class="trip-cover placeholder" data-thumb="${safeId(trip.id)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18l9-15 9 15z"/></svg></div>`}
       <div class="trip-body">
         <div class="trip-title">${escapeHtml(trip.title)}</div>
         <div class="trip-meta">${trip.coverPhoto ? '' : `<span>📅 ${dateStr}</span>`}${trip.place && !trip.coverPhoto ? `<span>📍 ${bdi(escapeHtml(trip.place))}</span>` : ''}<span>⏱ ${dur}</span></div>
@@ -166,7 +166,7 @@ async function renderGallery(){
   const withPhotos = state.tripIndex.filter(t=>t.hasPhotos);
   if(!withPhotos.length){
     el.innerHTML = `<div class="empty">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
       <h3>${t('gallery.emptyTitle')}</h3><p>${t('gallery.emptyHint')}</p></div>`;
     return;
   }
@@ -184,12 +184,12 @@ async function renderGallery(){
     return `<div class="gallery-date-group">
       <div class="gallery-date-heading">${bdi(dateStr)}${trip.title?`<span class="gallery-date-sub"> · ${bdi(escapeHtml(trip.title))}</span>`:''}</div>
       <div class="gallery-photo-grid">${trip.photos.map((p,pi)=>
-        `<div class="gallery-photo-cell" onclick="openGalleryPhotoLightbox('${safeId(trip.id)}',${pi})"><img src="${safeSrc(p)}" loading="lazy"></div>`
+        `<button type="button" class="gallery-photo-cell" onclick="openGalleryPhotoLightbox('${safeId(trip.id)}',${pi})" aria-label="${t('a11y.photo', {n: pi+1})}"><img src="${safeSrc(p)}" alt="" loading="lazy"></button>`
       ).join('')}</div>
     </div>`;
   }).join('');
   el.innerHTML = html || `<div class="empty">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
     <h3>${t('gallery.emptyTitle')}</h3><p>${t('gallery.emptyHint')}</p></div>`;
 }
 function openGalleryPhotoLightbox(tripId, index){
@@ -237,8 +237,8 @@ async function openTripDetail(id, from, friendView){
   document.getElementById('detailBody').innerHTML = `
     ${topLine}
     ${trip.coverPhoto
-      ? `<div class="trip-cover-wrap" style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);cursor:pointer;" onclick="openTripCoverLightbox()">
-          <img class="trip-cover" src="${safeSrc(trip.coverPhoto)}" style="height:200px;">
+      ? `<div class="trip-cover-wrap" style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);cursor:pointer;" onclick="openTripCoverLightbox()" role="button" tabindex="0">
+          <img class="trip-cover" src="${safeSrc(trip.coverPhoto)}" alt="" style="height:200px;">
           <div class="trip-cover-overlay">
             <div class="trip-cover-date">${d.toLocaleDateString(currentLocale(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${d.toLocaleTimeString(currentLocale(),{hour:'numeric',minute:'2-digit'})}</div>
             ${trip.place || boat ? `<div class="trip-cover-place">${trip.place?'📍 '+bdi(escapeHtml(trip.place)):''}${trip.place&&boat?' · ':''}${boat?bdi(escapeHtml(boat.name)):''}</div>` : ''}
@@ -278,18 +278,18 @@ async function openTripDetail(id, from, friendView){
     ${trip.notes ? `<div class="section-title">${t('active.notes')}</div><div class="card" style="padding:16px;"><p class="detail-notes" style="color:var(--ink);">${escapeHtml(trip.notes)}</p></div>` : ''}
 
     ${tripSkipper ? `<div class="section-title">${t('active.skipper')}</div><div class="crew-chip-row">
-      <div class="crew-chip active"><img src="${safeSrc(tripSkipper.photo||placeholderAvatar())}"><span>${escapeHtml(tripSkipper.name)}</span></div></div>` : ''}
+      <div class="crew-chip active"><img src="${safeSrc(tripSkipper.photo||placeholderAvatar())}" alt=""><span>${escapeHtml(tripSkipper.name)}</span></div></div>` : ''}
 
     ${tripCrew.length ? `<div class="section-title">${t('active.crewAboard')}</div><div class="crew-chip-row">${tripCrew.map(c=>`
-      <div class="crew-chip active"><img src="${safeSrc(c.photo||placeholderAvatar())}"><span>${escapeHtml(c.name)}</span></div>`).join('')}</div>` : ''}
+      <div class="crew-chip active"><img src="${safeSrc(c.photo||placeholderAvatar())}" alt=""><span>${escapeHtml(c.name)}</span></div>`).join('')}</div>` : ''}
 
-    ${trip.photos && trip.photos.length ? `<div class="section-title">${t('active.photos')}</div><div class="photo-strip">${trip.photos.map((p,i)=>`<div class="photo-thumb" onclick="openTripPhotoLightbox(${i})"><img src="${safeSrc(p)}"></div>`).join('')}</div>` : ''}
+    ${trip.photos && trip.photos.length ? `<div class="section-title">${t('active.photos')}</div><div class="photo-strip">${trip.photos.map((p,i)=>`<button type="button" class="photo-thumb" onclick="openTripPhotoLightbox(${i})" aria-label="${t('a11y.photo', {n: i+1})}"><img src="${safeSrc(p)}" alt=""></button>`).join('')}</div>` : ''}
 
     ${friendView && friendView.ownerId && typeof openReportSheet === 'function'
-      ? `<div class="fr-safety"><div class="link-plain" onclick="openReportSheet({userId:'${safeId(friendView.ownerId)}', tripId:'${safeId(friendView.tripId||'')}', tripTitle: (window._detailTrip||{}).title || ''})">${t('report.sailLink')}</div></div>` : ''}
+      ? `<div class="fr-safety"><button type="button" class="link-plain" onclick="openReportSheet({userId:'${safeId(friendView.ownerId)}', tripId:'${safeId(friendView.tripId||'')}', tripTitle: (window._detailTrip||{}).title || ''})">${t('report.sailLink')}</button></div>` : ''}
     ${friendView ? '' : `<div style="height:8px;"></div>
     <button class="btn btn-outline" onclick="openShareSheet()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.9M8.6 13.4l6.8 3.9"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-3.9M8.6 13.4l6.8 3.9"/></svg>
       ${t('detail.shareCrewSocial')}
     </button>
     `}
@@ -322,21 +322,21 @@ async function renderTripDetailMap(trip){
           <div><b>${fmtSpeed(trip.avgSpeed||0)}</b><span>${t('stat.avgSpeed')}</span></div>
           <div><b>${fmtDuration(trip.elapsedSeconds)}</b><span>${t('detail.duration')}</span></div>
         </div>
-        <div class="map-style-toggle left" id="detailMapStyleToggle" style="display:none;" onclick="toggleMapStyleMenu('detail')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <button type="button" class="map-style-toggle left" id="detailMapStyleToggle" style="display:none;" onclick="toggleMapStyleMenu('detail')">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
           <span id="detailMapStyleLabel">${t('map.settings')}</span>
-        </div>
+        </button>
         <div class="map-style-menu left" id="detailMapStyleMenu"></div>
         <button type="button" class="map-replay-btn" id="detailMapReplayBtn" style="display:none;" onclick="startTrackReplay()">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           <span>${t('detail.replay')}</span>
         </button>
         <div class="map-wind-badge" id="detailWindBadge" style="display:none;"></div>
         <button type="button" class="map-expand-btn" id="detailMapExpandBtn" style="display:none;" onclick="openDetailMapFullscreen()" title="${t('map.fullscreen')}" aria-label="${t('map.fullscreen')}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
         </button>
         <button type="button" class="map-fs-close" onclick="closeMapFullscreen()" aria-label="${t('map.close')}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
       <div class="speed-legend" id="detailSpeedLegend" style="display:none;"></div>
@@ -402,8 +402,8 @@ async function renderTripDetailMap(trip){
   } else if(trip.mapImage){
     area.innerHTML = `
       <div class="stat-label" style="text-align:center;margin-top:16px;">${t('detail.map')}</div>
-      <div style="position:relative;cursor:pointer;" onclick="openLightbox([window._detailTrip.mapImage],0)">
-        <img src="${safeSrc(trip.mapImage)}" style="width:100%;border-radius:var(--radius-lg);border:1px solid var(--border);display:block;">
+      <div style="position:relative;cursor:pointer;" onclick="openLightbox([window._detailTrip.mapImage],0)" role="button" tabindex="0" aria-label="${t('detail.map')}">
+        <img src="${safeSrc(trip.mapImage)}" alt="" style="width:100%;border-radius:var(--radius-lg);border:1px solid var(--border);display:block;">
       </div>`;
     // No stats bar drawn over an uploaded map picture: it's the sailor's own
     // screenshot or chart photo, which may already have stats of its own on it
@@ -850,13 +850,13 @@ function renderMapStyleMenu(which){
   const menu = document.getElementById(which==='live' ? 'liveMapStyleMenu' : 'detailMapStyleMenu');
   if(!menu) return;
   menu.innerHTML = `<div class="map-menu-head">${t('map.style')}</div>` + Object.keys(MAP_STYLES).map(id=>
-    `<div class="map-style-opt${id===currentMapStyle?' active':''}" onclick="selectMapStyle('${which}','${id}')">${t(MAP_STYLES[id].labelKey)}</div>`
+    `<button type="button" class="map-style-opt${id===currentMapStyle?' active':''}" onclick="selectMapStyle('${which}','${id}')">${t(MAP_STYLES[id].labelKey)}</button>`
   ).join('')
     // on/off switches under the styles (31.10.2026): speed colours on every map,
     // wind on the saved-sail map (it needs the sail's weather report)
     + `<div class="map-style-sep"></div>`
-    + `<div class="map-style-opt map-opt-switch${trackSpeedColors?' on':''}" onclick="toggleTrackSpeedColors()"><span class="map-switch"></span>${t('map.speedColours')}</div>`
-    + ((which==='live' || (detailReplay && detailReplay.wind)) ? `<div class="map-style-opt map-opt-switch${mapWindOn?' on':''}" onclick="toggleMapWind()"><span class="map-switch"></span>${t('map.wind')}</div>${mapWindNeedsCredit(which) ? wxCreditHtml() : ''}` : '')
+    + `<button type="button" role="switch" class="map-style-opt map-opt-switch${trackSpeedColors?' on':''}" onclick="toggleTrackSpeedColors()"><span class="map-switch"></span>${t('map.speedColours')}</button>`
+    + ((which==='live' || (detailReplay && detailReplay.wind)) ? `<button type="button" role="switch" class="map-style-opt map-opt-switch${mapWindOn?' on':''}" onclick="toggleMapWind()"><span class="map-switch"></span>${t('map.wind')}</button>${mapWindNeedsCredit(which) ? wxCreditHtml() : ''}` : '')
     + trackIconMenuHtml();   // track-icons.js
   // the pill always says "Settings" (31.10.2026 — showing the style name, e.g. "Auto", was misleading)
   const label = document.getElementById(which==='live' ? 'liveMapStyleLabel' : 'detailMapStyleLabel');

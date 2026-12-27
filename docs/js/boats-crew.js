@@ -59,12 +59,12 @@ function renderBoatPhotoStrip(){
     // previously these two actions were combined on a single tap, which
     // meant there was no way to just look at a photo without also changing
     // the default.
-    div.innerHTML = `<img src="${safeSrc(p)}" onclick="openBoatPhotoLightbox(${i})">
-      <div class="setdef${isDefault ? ' is-default' : ''}" onclick="event.stopPropagation();setBoatDefaultPhoto(${i})" title="${t('action.setAsDefault')}">
-        <svg viewBox="0 0 24 24" fill="${isDefault ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
-      </div>
+    div.innerHTML = `<img src="${safeSrc(p)}" alt="" role="button" tabindex="0" aria-label="${t('a11y.photo', {n: i+1})}" onclick="openBoatPhotoLightbox(${i})">
+      <button type="button" class="setdef${isDefault ? ' is-default' : ''}" onclick="event.stopPropagation();setBoatDefaultPhoto(${i})" title="${t('action.setAsDefault')}" aria-label="${t('a11y.photo', {n: i+1})}: ${t('action.setAsDefault')}">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="${isDefault ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+      </button>
       ${isDefault ? `<div class="cover-badge">${t('sheet.defaultBadge')}</div>` : ''}
-      <div class="rm" onclick="event.stopPropagation();removeBoatPhoto(${i})">✕</div>`;
+      <button type="button" class="rm" onclick="event.stopPropagation();removeBoatPhoto(${i})" aria-label="${t('a11y.removePhoto', {n: i+1})}">✕</button>`;
     strip.insertBefore(div, strip.firstChild);
   });
 }
@@ -110,7 +110,7 @@ function matchesSearch(query, ...fields){
 }
 function noSearchResultsHtml(){
   return `<div class="empty">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <h3>${t('search.noResults')}</h3><p>${t('search.noResultsHint')}</p></div>`;
 }
 function renderBoats(){
@@ -120,7 +120,7 @@ function renderBoats(){
   if(!state.boats.length){
     el.className = '';
     el.innerHTML = `<div class="empty">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 16l1.5 4h15L21 16"/><path d="M5 16l1-9h12l1 9"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 16l1.5 4h15L21 16"/><path d="M5 16l1-9h12l1 9"/></svg>
       <h3>${t('boats.emptyTitle')}</h3><p>${t('boats.emptyHint')}</p></div>`;
     return;
   }
@@ -134,8 +134,8 @@ function renderBoats(){
   el.innerHTML = [...shown].sort((a,b)=>a.name.localeCompare(b.name)).map(b=>{
     const trips = state.tripIndex.filter(trip=>trip.boatId===b.id).length;
     const sailsLabel = trips===1 ? t('boats.sailsSingular',{count:trips}) : t('boats.sailsPlural',{count:trips});
-    return `<div class="${cardClass}" onclick='openBoatSheet(${JSON.stringify(b).replace(/'/g,"&apos;")})'>
-      <img class="row-photo" src="${safeSrc(b.photo||placeholderAvatar())}">
+    return `<div class="${cardClass}" role="button" tabindex="0" onclick='openBoatSheet(${JSON.stringify(b).replace(/'/g,"&apos;")})'>
+      <img class="row-photo" src="${safeSrc(b.photo||placeholderAvatar())}" alt="">
       <div class="row-info"><div class="name">${escapeHtml(b.name)}</div><div class="sub">${bdi(escapeHtml(b.type||''))}${b.type?' · ':''}${bdi(sailsLabel)}</div></div>
     </div>`;
   }).join('');
@@ -219,7 +219,7 @@ function renderCrew(){
   if(!state.crew.length){
     el.className = '';
     el.innerHTML = `<div class="empty">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
       <h3>${t('crew.emptyTitle')}</h3><p>${t('crew.emptyHint')}</p></div>`;
     return;
   }
@@ -233,8 +233,8 @@ function renderCrew(){
   el.innerHTML = [...shown].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{
     const contactBits = [c.phone, c.email].filter(Boolean).map(x=>bdi(escapeHtml(x))).join(' · ');
     return `
-    <div class="${cardClass}" onclick='openCrewSheet(${JSON.stringify(c).replace(/'/g,"&apos;")})'>
-      <img class="row-photo round" src="${safeSrc(c.photo||placeholderAvatar())}">
+    <div class="${cardClass}" role="button" tabindex="0" onclick='openCrewSheet(${JSON.stringify(c).replace(/'/g,"&apos;")})'>
+      <img class="row-photo round" src="${safeSrc(c.photo||placeholderAvatar())}" alt="">
       <div class="row-info"><div class="name">${escapeHtml(c.name)}${c.friendUserId ? ` <span class="cf-badge">${t('cf.friendBadge')}</span>` : ''}</div><div class="sub">${contactBits || bdi(escapeHtml(c.note || ''))}</div></div>
     </div>`;
   }).join('');

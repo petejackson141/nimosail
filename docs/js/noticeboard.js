@@ -55,7 +55,7 @@ function renderNoticeboard(){
   if(!list.length){
     const key = noticeboardFilter === 'upcoming' ? 'emptyUpcoming' : 'emptyPast';
     el.innerHTML = `<div class="empty">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="15" height="18" rx="2"/><path d="M8 3v18M11 8h5M11 12h5"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="15" height="18" rx="2"/><path d="M8 3v18M11 8h5M11 12h5"/></svg>
       <h3>${t('noticeboard.' + key + 'Title')}</h3><p>${t('noticeboard.' + key + 'Hint')}</p></div>`;
     return;
   }
@@ -65,7 +65,7 @@ function renderNoticeboard(){
     const meta = [e.time ? '🕐 ' + e.time : '', e.place ? '📍 ' + bdi(escapeHtml(e.place)) : '', boat ? '⛵ ' + bdi(escapeHtml(boat.name)) : '',
       (state.user && e.visibility === 'friends') ? t('plan.sharedTag') : ''].filter(Boolean).join(' · ');
     const cls = 'noticeboard-card tint-cream' + (n === 0 ? ' is-today' : '') + (n < 0 ? ' is-past' : '');
-    return `<div class="${cls}" onclick="openNoticeboardSheet('${e.id}')">
+    return `<div class="${cls}" role="button" tabindex="0" onclick="openNoticeboardSheet('${e.id}')">
       <div class="dc-date">
         <div class="dc-mon">${dtFmtDate(p, {month:'short'})}</div>
         <div class="dc-day">${p.d}</div>

@@ -824,8 +824,8 @@ function tpLayoutOnce(themeId, D, host){
 function renderPdfThemePicker(){
   const el = document.getElementById('pdfThemePicker');
   if(!el) return;
-  el.innerHTML = Object.keys(PDF_THEMES).map(id=>`<div class="pdf-theme-opt${id===currentPdfTheme?' active':''}" onclick="selectPdfTheme('${id}')">
-      <span class="pdf-theme-swatch" style="background:${PDF_THEMES[id].swatch}"></span>${t(PDF_THEMES[id].label)}</div>`).join('');
+  el.innerHTML = Object.keys(PDF_THEMES).map(id=>`<button type="button" class="pdf-theme-opt${id===currentPdfTheme?' active':''}" onclick="selectPdfTheme('${id}')">
+      <span class="pdf-theme-swatch" style="background:${PDF_THEMES[id].swatch}"></span>${t(PDF_THEMES[id].label)}</button>`).join('');
 }
 function selectPdfTheme(id){
   if(!PDF_THEMES[id]) return;
