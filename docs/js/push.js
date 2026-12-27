@@ -10,6 +10,7 @@
 //   A. ANDROID APP (05.11.2026): Firebase Cloud Messaging (FCM).
 //      After sign-in, Android is asked for permission and the phone registers
 //      with FCM, which gives back a "token": this phone's push address.
+//      Settings > Notifications turns them off and on again (27.12.2026).
 //      Needs @capacitor/push-notifications and android/app/google-services.json.
 //
 //   B. IPHONE / BROWSER VERSION (07.11.2026): web push.
@@ -52,7 +53,18 @@ let _pushToken = null;          // this phone's push address (FCM token, or web 
 let _pushPlatform = null;       // 'android' or 'web': which kind _pushToken is
 let _pushRegisteredFor = null;  // the user id the address was last saved for
 let _pushLanguage = null;       // the language last saved with it: 'en' or 'he'
+let _androidPushPerm = null;    // Android's answer: 'granted', 'denied' (only the phone's settings can undo it) or 'prompt...'
+let _onPushSaveDone = null;     // set while "Turn on notifications" waits to hear whether the address was saved
 window.pushRegistered = false;  // share.js checks this to avoid a second, local notification
+
+// Remembered on this phone when the person taps "Turn off", so the app doesn't
+// quietly switch notifications back on at the next sign-in. Used by Android too
+// since 27.12.2026; the stored name stays 'webPushTurnedOff' so that iPhone users
+// who already turned them off stay off.
+const PUSH_OFF_KEY = 'webPushTurnedOff';
+function isPushTurnedOff(){
+  try{ return localStorage.getItem(PUSH_OFF_KEY) === '1'; }catch(e){ return false; }
+}
 
 // Called by auth.js whenever the signed-in person changes (applySession).
 function onPushSessionChanged(){
@@ -70,11 +82,14 @@ async function initPush(){
   if(!P || !state.user) return;
   if(!_pushListenersAdded){
     _pushListenersAdded = true;
-    await P.addListener('registration', t => savePushToken(t.value, 'android'));
-    await P.addListener('registrationError', e => console.warn('push registration failed', e));
+    // Firebase can also hand out a new address by itself, so check the choice here too
+    await P.addListener('registration', t => { if(!isPushTurnedOff()) savePushToken(t.value, 'android'); });
+    await P.addListener('registrationError', e => { console.warn('push registration failed', e); pushSaveDone(false); });
     await P.addListener('pushNotificationReceived', onPushWhileOpen);
     await P.addListener('pushNotificationActionPerformed', onPushTapped);
   }
+  await refreshAndroidPushPerm();
+  if(isPushTurnedOff()) return; // their choice in Settings: don't ask, don't register
   // Already registered for this person: nothing to do.
   if(_pushToken && _pushRegisteredFor === state.user.id) return;
   try{
@@ -82,8 +97,83 @@ async function initPush(){
   }catch(e){ /* already exists: fine */ }
   let perm = await P.checkPermissions();
   if(perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await P.requestPermissions();
+  await refreshAndroidPushPerm();
   if(perm.receive !== 'granted') return; // they said no: the app still works, just without pushes
   await P.register(); // the token arrives in the 'registration' listener above
+}
+
+// Asks Android whether it lets NimoSail show notifications, and updates the Settings card.
+// The local-notifications plugin is asked as well: before Android 13 the push plugin always
+// says 'granted', even when notifications are switched off in the phone's settings.
+async function refreshAndroidPushPerm(){
+  const P = getPush();
+  if(!P) return;
+  try{
+    let perm = (await P.checkPermissions()).receive;
+    const LN = typeof getLocalNotifications === 'function' ? getLocalNotifications() : null;
+    if(perm === 'granted' && LN && (await LN.checkPermissions()).display === 'denied') perm = 'denied';
+    _androidPushPerm = perm;
+  }catch(e){ console.warn('notification permission check failed', e); }
+  renderWebPushUI();
+}
+
+// Back from the phone's settings, perhaps: show the new answer, and register if
+// notifications have just been allowed there. Never asks for permission itself.
+document.addEventListener('visibilitychange', async () => {
+  if(document.visibilityState !== 'visible' || !getPush() || !state.user) return;
+  await refreshAndroidPushPerm();
+  if(_androidPushPerm === 'granted' && !window.pushRegistered && !isPushTurnedOff()) initPush().catch(e => console.warn('push setup failed', e));
+});
+
+// Tells enableAndroidPush() (if it's waiting) how saving the push address went.
+function pushSaveDone(ok){
+  const done = _onPushSaveDone;
+  _onPushSaveDone = null;
+  if(done) done(ok);
+}
+
+// Settings > Notifications > "Turn on notifications", Android app.
+async function enableAndroidPush(){
+  if(!state.user) return;
+  const btn = document.getElementById('webPushOnBtn');
+  if(btn) btn.disabled = true;
+  let ok = false, giveUp = null;
+  try{
+    localStorage.removeItem(PUSH_OFF_KEY);
+    const saved = new Promise(resolve => { _onPushSaveDone = resolve; });
+    await initPush(); // asks Android for permission if it still can
+    if(_androidPushPerm === 'granted'){
+      // The address arrives in the 'registration' listener; give up after 15 seconds
+      giveUp = setTimeout(() => pushSaveDone(false), 15000);
+      ok = window.pushRegistered || await saved;
+    }
+  }catch(e){ console.warn('push turn on failed', e); }
+  clearTimeout(giveUp);
+  _onPushSaveDone = null;
+  if(btn) btn.disabled = false;
+  // Said no to Android's question: the card explains what to do, so no error message
+  if(ok || _androidPushPerm === 'granted') showToast(t(ok ? 'push.web.onToast' : 'push.web.failed'));
+  renderWebPushUI();
+}
+
+// Settings > Notifications > "Turn off notifications", Android app. The server sends to
+// every saved address, so this only counts as off once the address is really deleted there.
+async function disableAndroidPush(){
+  const btn = document.getElementById('webPushOffBtn');
+  if(btn) btn.disabled = true;
+  let ok = false;
+  try{
+    const { error } = await getSupabaseClient().rpc('unregister_push_token', { p_token: _pushToken });
+    if(error) throw error;
+    localStorage.setItem(PUSH_OFF_KEY, '1');
+    window.pushRegistered = false;
+    _pushRegisteredFor = null;
+    _pushToken = null; _pushPlatform = null;
+    ok = true;
+  }catch(e){ console.warn('push turn off failed', e.message || e); }
+  if(btn) btn.disabled = false;
+  showToast(t(ok ? 'push.web.offToast' : 'push.offFailed'));
+  renderWebPushUI();
 }
 
 // Saves this phone's push address for whoever is signed in.
@@ -103,6 +193,8 @@ async function savePushToken(token, platform){
   }catch(e){
     console.warn('push address not saved', e.message || e);
   }
+  pushSaveDone(window.pushRegistered);
+  renderWebPushUI();
 }
 
 // applyStaticTranslations (i18n.js) calls this every time the app's texts are set:
@@ -148,10 +240,6 @@ function onPushWhileOpen(n){
 
 /* ================= B. IPHONE / BROWSER VERSION (web push) ================= */
 
-// Remembered on this phone when the person taps "Turn off", so the app doesn't
-// quietly switch notifications back on at the next sign-in.
-const WEB_PUSH_OFF_KEY = 'webPushTurnedOff';
-
 // The service worker (sw.js) does the offline app caching AND shows web
 // pushes, so the web version registers it as soon as this file loads. The
 // Android app doesn't use it (its files are inside the APK, and it gets its
@@ -179,15 +267,20 @@ function isHomeScreenApp(){
   return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 }
 
-// Where web push stands on this phone, for the Settings card:
-//   'native'        Android app: the Settings card isn't shown at all
+// Where notifications stand on this phone, for the Settings card (Android app and web version):
+//   'native'        an installed app without the push plugin: the card isn't shown at all
 //   'needs-install' iPhone in a Safari tab: must add to Home Screen first
 //   'unsupported'   this browser has no web push (e.g. iOS older than 16.4)
 //   'signed-out'    needs an account first
 //   'blocked'       the person said no; only the phone's settings can undo it
 //   'on' / 'off'
 function webPushStatus(){
-  if(typeof isNativeApp === 'function' && isNativeApp()) return 'native';
+  if(typeof isNativeApp === 'function' && isNativeApp()){
+    if(!getPush()) return 'native';
+    if(!state.user) return 'signed-out';
+    if(_androidPushPerm === 'denied') return 'blocked';
+    return (window.pushRegistered && _pushPlatform === 'android') ? 'on' : 'off';
+  }
   if(isIOSWeb() && !isHomeScreenApp()) return 'needs-install';
   if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
   if(!state.user) return 'signed-out';
@@ -199,9 +292,10 @@ function webPushStatus(){
 // person didn't turn them off), save its subscription for whoever is signed in.
 // Never asks for permission itself: on iPhone that must come from a tap.
 async function initWebPush(){
+  if(getPush()) return; // the Android app registers in initPush() instead
   if(webPushStatus() !== 'off') return;
   if(Notification.permission !== 'granted') return;
-  if(localStorage.getItem(WEB_PUSH_OFF_KEY) === '1') return;
+  if(isPushTurnedOff()) return;
   await subscribeWebPush();
   renderWebPushUI();
 }
@@ -245,13 +339,14 @@ async function subscribeWebPush(){
 // Settings > Notifications > "Turn on notifications". Must run straight from
 // the tap: iPhone only shows the "Allow notifications?" question then.
 async function enableWebPush(){
+  if(getPush()) return enableAndroidPush();
   if(!state.user) return;
   // Fetch the key in the background now, so it's ready after the question.
   getWebPushPublicKey().catch(()=>{});
   let perm = Notification.permission;
   if(perm === 'default') perm = await Notification.requestPermission();
   if(perm !== 'granted'){ renderWebPushUI(); return; }
-  localStorage.removeItem(WEB_PUSH_OFF_KEY);
+  localStorage.removeItem(PUSH_OFF_KEY);
   const btn = document.getElementById('webPushOnBtn');
   if(btn) btn.disabled = true;
   let ok = false;
@@ -263,7 +358,8 @@ async function enableWebPush(){
 
 // Settings > Notifications > "Turn off notifications".
 async function disableWebPush(){
-  localStorage.setItem(WEB_PUSH_OFF_KEY, '1');
+  if(getPush()) return disableAndroidPush();
+  localStorage.setItem(PUSH_OFF_KEY, '1');
   await removePushToken();
   try{
     const reg = await registerAppServiceWorker();
@@ -275,14 +371,14 @@ async function disableWebPush(){
   renderWebPushUI();
 }
 
-// Fills in the Settings > Notifications card (web version only).
+// Fills in the Settings > Notifications card (Android app and web version).
 function renderWebPushUI(){
   const box = document.getElementById('webPushSection');
   if(!box) return;
   const s = webPushStatus();
   box.style.display = s === 'native' ? 'none' : '';
   if(s === 'native') return;
-  document.getElementById('webPushStatus').textContent = t('push.web.status.' + s);
+  document.getElementById('webPushStatus').textContent = t(s === 'blocked' && getPush() ? 'push.android.blocked' : 'push.web.status.' + s);
   document.getElementById('webPushOnBtn').style.display = s === 'off' ? '' : 'none';
   document.getElementById('webPushOffBtn').style.display = s === 'on' ? '' : 'none';
 }
@@ -311,5 +407,7 @@ Object.assign(TRANSLATIONS.en, {
   'push.web.status.blocked': "Notifications are blocked for this app. To allow them, go to your phone's Settings > Notifications (or the browser's site settings), then come back here.",
   'push.web.onToast': 'Notifications are on',
   'push.web.offToast': 'Notifications are off',
+  'push.offFailed': "Couldn't turn off notifications. Check your connection and try again.",
+  'push.android.blocked': "Notifications are blocked for NimoSail. To allow them, open your phone's Settings > Apps > NimoSail > Notifications, then come back here.",
   'push.web.failed': "Couldn't turn on notifications. Check your connection and try again.",
 });

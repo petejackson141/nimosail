@@ -200,11 +200,13 @@ async function announceNewIncomingSails(){
   const show = await showConfirm(body, { title: t('share.popupTitle'), okLabel: t('share.popupShow'), cancelLabel: t('share.popupLater'), icon:'check' });
   announceNewIncomingSails._open = false;
   if(show) nav('history');
+  if(isPushTurnedOff()) return; // push.js: they turned notifications off in Settings, so don't ask
   if(typeof ensureNotificationPermission === 'function') ensureNotificationPermission(true).catch(()=>{}); // so next time it can notify
 }
 async function notifyIncomingSails(list){
   const LN = typeof getLocalNotifications === 'function' ? getLocalNotifications() : null;
   if(!LN || !list.length) return;
+  if(isPushTurnedOff()) return; // push.js: turned off in Settings, so stay quiet here too
   if(window.pushRegistered) return; // a real push (push.js / send-push) already notifies, so no second one
   if(!(await ensureNotificationPermission(false))) return;
   try{ await LN.createChannel({ id:'sail-shares', name: t('share.channelName'), importance: 4, visibility: 1 }); }catch(e){}

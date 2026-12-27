@@ -482,6 +482,35 @@ function openForgotPassword(){
   document.getElementById('authEmail').focus();
 }
 
+/* ---------- rules for a NEW password (27.12.2026) ----------
+   Used when creating an account and when choosing a new password, never when signing
+   in: accounts made under the old 6-character rule must still be able to get in.
+   At least 8 characters, and not one of the first things anyone would guess. No rule
+   about capitals or symbols: that mostly leads to "Password1!".
+   Keep MIN_PASSWORD_LENGTH the same as Supabase > Authentication > minimum password
+   length, and the number in auth.passwordPh and auth.pwShort (i18n.js). */
+const MIN_PASSWORD_LENGTH = 8;
+const OBVIOUS_PASSWORDS = new Set(['password','passw0rd','qwerty','qwertyui','qwertyuiop','asdfghjk','asdfghjkl',
+  '1q2w3e4r','1qaz2wsx','q1w2e3r4','abc','iloveyou','letmein','welcome','football','baseball','sunshine','princess',
+  'superman','admin','nimosail','11223344','12341234','12344321','87654321']);
+function isObviousPassword(password, email){
+  const pw = password.toLowerCase();
+  const mail = (email || '').toLowerCase();
+  if(mail && (pw === mail || pw === mail.split('@')[0])) return true;
+  if(/^(.)\1*$/.test(pw)) return true;                                        // aaaaaaaa
+  if('01234567890123456789'.includes(pw) || '98765432109876543210'.includes(pw)
+     || 'abcdefghijklmnopqrstuvwxyz'.includes(pw)) return true;               // 12345678, abcdefgh
+  return OBVIOUS_PASSWORDS.has(pw) || OBVIOUS_PASSWORDS.has(pw.replace(/[\d!.]+$/, '')); // password, password123!
+}
+// The message to show, or '' if the password is fine.
+function newPasswordProblem(password, email){
+  if(password.length < MIN_PASSWORD_LENGTH) return t('auth.pwShort');
+  if(isObviousPassword(password, email)) return t('auth.pwObvious');
+  return '';
+}
+// Supabase checks the length too and answers in English: show our own message instead.
+function isWeakPasswordError(e){ return !!e && (e.code === 'weak_password' || e.name === 'AuthWeakPasswordError'); }
+
 function updateAuthSheetLabels(){
   const isSignUp = authMode === 'signup';
   const isReset = authMode === 'reset';
@@ -492,8 +521,12 @@ function updateAuthSheetLabels(){
   // Password box hidden while resetting; "Forgot password?" only when signing in.
   document.getElementById('authPasswordField').style.display = isReset ? 'none' : '';
   document.getElementById('authForgotBtn').style.display = authMode === 'signin' ? '' : 'none';
-  // Sign-up: show the 6-character rule (the placeholder disappears once you type) and tell
+  // Sign-up: show the length rule (the placeholder disappears once you type) and tell
   // password managers this is a NEW password, so they offer a strong one and save it.
+  // Signing in: no rule, just "Your password". data-i18n-ph keeps it right if the language changes.
+  const pwPh = isSignUp ? 'auth.passwordPh' : 'auth.yourPassword';
+  document.getElementById('authPassword').setAttribute('data-i18n-ph', pwPh);
+  document.getElementById('authPassword').placeholder = t(pwPh);
   document.getElementById('authPwHint').style.display = isSignUp ? '' : 'none';
   document.getElementById('authPassword').setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
   hideAuthInfo();
@@ -528,8 +561,9 @@ async function submitAuthForm(){
     showAuthError(t('auth.needBoth'));
     return;
   }
-  if(password.length < 6){
-    showAuthError(t('auth.pwShort'));
+  const pwProblem = authMode === 'signup' ? newPasswordProblem(password, email) : '';
+  if(pwProblem){
+    showAuthError(pwProblem);
     return;
   }
 
@@ -575,7 +609,7 @@ async function submitAuthForm(){
       showToast(t('auth.signedIn'));
     }
   } catch(e){
-    showAuthError(e.message || t('auth.genericError'));
+    showAuthError(isWeakPasswordError(e) ? t('auth.pwShort') : (e.message || t('auth.genericError')));
   } finally {
     btn.disabled = false;
     btn.textContent = originalLabel;
@@ -636,7 +670,8 @@ async function submitNewPassword(){
   const errEl = document.getElementById('newPwErrorMsg');
   const fail = (msg) => { errEl.textContent = msg; errEl.style.display = 'block'; };
   errEl.style.display = 'none';
-  if(p1.length < 6) return fail(t('auth.pwShort'));
+  const pwProblem = newPasswordProblem(p1, state.user && state.user.email);
+  if(pwProblem) return fail(pwProblem);
   if(p1 !== p2) return fail(t('auth.newPwMismatch'));
 
   const btn = document.getElementById('newPwSaveBtn');
@@ -652,6 +687,7 @@ async function submitNewPassword(){
     closeSheets();
     showToast(t('auth.newPwSaved'));
   } catch(e){
+    if(isWeakPasswordError(e)) return fail(t('auth.pwShort'));
     const msg = (e && e.message) || '';
     fail(/different from the old/i.test(msg) ? t('auth.newPwSame') : (msg || t('auth.genericError')));
   } finally {
