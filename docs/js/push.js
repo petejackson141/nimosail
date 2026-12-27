@@ -35,6 +35,8 @@
 //      Firebase and web ones through web push.
 //      (supabase/push-notifications.sql and supabase/functions/send-push/index.ts)
 //   3. Tapping the notification opens the app on the right screen (onPushTapped).
+//      The phone's language is saved with it (27.12.2026), so send-push can write
+//      the notification in English or Hebrew. onPushLanguageChanged() keeps it right.
 //   4. On sign-out the address is removed, so the next person on this phone
 //      doesn't get the previous person's notifications.
 
@@ -49,6 +51,7 @@ let _pushListenersAdded = false;
 let _pushToken = null;          // this phone's push address (FCM token, or web subscription JSON), once known
 let _pushPlatform = null;       // 'android' or 'web': which kind _pushToken is
 let _pushRegisteredFor = null;  // the user id the address was last saved for
+let _pushLanguage = null;       // the language last saved with it: 'en' or 'he'
 window.pushRegistered = false;  // share.js checks this to avoid a second, local notification
 
 // Called by auth.js whenever the signed-in person changes (applySession).
@@ -89,14 +92,26 @@ async function savePushToken(token, platform){
   _pushToken = token;
   _pushPlatform = platform;
   if(!state.user) return;
+  const language = currentLang; // it could change while we wait for the server
   try{
-    const { error } = await getSupabaseClient().rpc('register_push_token', { p_token: token, p_platform: platform });
+    const { error } = await getSupabaseClient().rpc('register_push_token', { p_token: token, p_platform: platform, p_language: language });
     if(error) throw error;
+    _pushLanguage = language;
     _pushRegisteredFor = state.user.id;
     window.pushRegistered = true;
+    onPushLanguageChanged(); // in case the language changed while this was saving
   }catch(e){
     console.warn('push address not saved', e.message || e);
   }
+}
+
+// applyStaticTranslations (i18n.js) calls this every time the app's texts are set:
+// at start-up, when the language is changed in Settings, and when an account profile
+// or a backup brings another language. If this phone is registered for notifications
+// and its saved language is now wrong, save it again with the right one.
+function onPushLanguageChanged(){
+  if(!window.pushRegistered || !_pushToken || currentLang === _pushLanguage) return;
+  savePushToken(_pushToken, _pushPlatform);
 }
 
 // auth.js calls this BEFORE signing out (it needs the session to delete the row).

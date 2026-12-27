@@ -741,6 +741,9 @@ create table if not exists public.push_tokens (
               constraint push_tokens_platform_check check (platform in ('android', 'ios', 'web')),
   updated_at  timestamptz not null default now()
 );
+-- the phone's language, so send-push writes in English or Hebrew (27.12.2026)
+alter table public.push_tokens add column if not exists language text not null default 'en'
+  constraint push_tokens_language_check check (language in ('en', 'he'));
 create index if not exists push_tokens_user_id_idx on public.push_tokens (user_id);
 
 -- access (since Supabase's 30 October 2026 change every table needs a grant):
@@ -752,16 +755,18 @@ alter table public.push_tokens enable row level security;
 -- table directly; only the two functions (and the service role) can.
 
 -- 2. the two calls the app makes
-create or replace function public.register_push_token(p_token text, p_platform text default 'android')
+drop function if exists public.register_push_token(text, text);  -- the version before 27.12.2026, without a language
+create or replace function public.register_push_token(p_token text, p_platform text default 'android', p_language text default 'en')
 returns void language plpgsql security definer set search_path = ''
 as $$
 begin
   if auth.uid() is null then raise exception 'Not signed in'; end if;
   if p_token is null or char_length(p_token) not between 10 and 4096 then raise exception 'Bad token'; end if;
-  insert into public.push_tokens (token, user_id, platform, updated_at)
-  values (p_token, auth.uid(), coalesce(p_platform, 'android'), now())
+  insert into public.push_tokens (token, user_id, platform, language, updated_at)
+  values (p_token, auth.uid(), coalesce(p_platform, 'android'),
+          case when p_language = 'he' then 'he' else 'en' end, now())
   on conflict (token) do update
-    set user_id = excluded.user_id, platform = excluded.platform, updated_at = now();
+    set user_id = excluded.user_id, platform = excluded.platform, language = excluded.language, updated_at = now();
 end;
 $$;
 
@@ -771,9 +776,9 @@ as $$
   delete from public.push_tokens where token = p_token and user_id = auth.uid();
 $$;
 
-revoke all on function public.register_push_token(text, text) from public, anon;
+revoke all on function public.register_push_token(text, text, text) from public, anon;
 revoke all on function public.unregister_push_token(text)     from public, anon;
-grant execute on function public.register_push_token(text, text) to authenticated;
+grant execute on function public.register_push_token(text, text, text) to authenticated;
 grant execute on function public.unregister_push_token(text)     to authenticated;
 
 -- 3. where send-push lives (made only if it doesn't exist yet)

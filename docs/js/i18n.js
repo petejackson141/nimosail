@@ -1735,6 +1735,7 @@ function applyStaticTranslations(){
   document.documentElement.dir = (currentLang==='he') ? 'rtl' : 'ltr';
   document.querySelectorAll('#languageChips .chip').forEach(el=>{ el.classList.toggle('active', el.getAttribute('data-lang')===currentLang); });
   renderThemeSettingUI(document.documentElement.getAttribute('data-theme')||'light');
+  if(typeof onPushLanguageChanged === 'function') onPushLanguageChanged(); // push.js: notifications in the same language
 }
 // Re-renders whichever dynamic screens/elements are currently live so a
 // language switch takes effect immediately without navigating away and back.

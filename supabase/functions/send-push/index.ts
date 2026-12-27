@@ -22,7 +22,7 @@
 // It's public by design: it can't send anything without the private key.
 //
 // ADDING AN EVENT LATER: add a trigger in the SQL with a new "type", then
-// add a case for it in buildMessage() below.
+// add a case for it in buildMessage() below, with its text in English and Hebrew.
 //
 // Settings (Supabase -> Edge Functions -> Secrets):
 //   FIREBASE_SERVICE_ACCOUNT  the whole contents of firebase-service-account.json
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
   try {
     const msg = await buildMessage(await req.json());
     if (!msg) return new Response("Nothing to send");
-    const sent = await sendToUser(msg.to, msg.title, msg.body, msg.data);
+    const sent = await sendToUser(msg.to, msg.text, msg.data);
     return new Response(`Sent to ${sent} device(s)`);
   } catch (e) {
     console.error(e);
@@ -70,7 +70,11 @@ Deno.serve(async (req) => {
 });
 
 // ---------- what to say, and to whom ----------
-type Msg = { to: string; title: string; body: string; data: Record<string, string> };
+// Each phone gets the message in its own language (push_tokens.language,
+// 27.12.2026), so every message is written in both. The Hebrew was checked by Macy.
+type Lang = "en" | "he";
+type Text = { title: string; body: string };
+type Msg = { to: string; text: Record<Lang, Text>; data: Record<string, string> };
 
 async function buildMessage(p: any): Promise<Msg | null> {
   if (p.type === "sail_share") {
@@ -78,45 +82,73 @@ async function buildMessage(p: any): Promise<Msg | null> {
       .select("recipient_id, sender_id, sender_name, data").eq("id", p.id).maybeSingle();
     if (!s) return null;
     const name = s.sender_name || await sailorName(s.sender_id);
-    const title = s.data?.title ? `"${s.data.title}"` : "a sail";
-    return { to: s.recipient_id, title: "A friend sent you a sail",
-             body: `${name} sent you ${title}. Open NimoSail to add it to your log.`,
+    return { to: s.recipient_id, text: sailShareText(name, s.data?.title),
              data: { type: "sail_share", id: String(p.id) } };
   }
   if (p.type === "friend_request") {
-    const name = await sailorName(p.from);
-    return { to: p.to, title: "New friend request",
-             body: `${name} wants to be friends on NimoSail.`,
-             data: { type: "friend_request" } };
+    return { to: p.to, text: friendRequestText(await sailorName(p.from)), data: { type: "friend_request" } };
   }
   if (p.type === "friend_accepted") {
-    const name = await sailorName(p.from);
-    return { to: p.to, title: "Friend request accepted",
-             body: `${name} accepted your friend request.`,
-             data: { type: "friend_accepted" } };
+    return { to: p.to, text: friendAcceptedText(await sailorName(p.from)), data: { type: "friend_accepted" } };
   }
   return null;
 }
 
-async function sailorName(userId: string): Promise<string> {
+// null = no name saved; the texts below then say "A sailor" in the right language.
+async function sailorName(userId: string): Promise<string | null> {
   const { data } = await db.from("public_profiles")
     .select("display_name, username").eq("user_id", userId).maybeSingle();
-  return data?.display_name || data?.username || "A sailor";
+  return data?.display_name || data?.username || null;
 }
 
-// ---------- sending: split by platform ----------
+// Hebrew runs right to left, but a phone decides a line's direction from its
+// first letter, so a Hebrew line starting with "Pete" would come out jumbled.
+// Two invisible marks fix that: rtl() marks the whole line as right to left,
+// and keep() lets a name or sail title keep its own direction inside it.
+const rtl = (line: string) => "\u200F" + line;
+const keep = (part: string) => "\u2068" + part + "\u2069";
+
+function sailShareText(name: string | null, title?: string): Record<Lang, Text> {
+  const he = keep(name || "שייט/ת");
+  return {
+    en: { title: "A friend sent you a sail",
+          body: `${name || "A sailor"} sent you ${title ? `"${title}"` : "a sail"}. Open NimoSail to add it to your log.` },
+    he: { title: rtl(`קיבלתם הפלגה מ-${he}`),
+          body: rtl(`${he} שלח/ה לכם ${title ? `את ההפלגה "${keep(title)}"` : "הפלגה"}. פתחו את NimoSail כדי להוסיף אותה ליומן שלכם.`) },
+  };
+}
+
+function friendRequestText(name: string | null): Record<Lang, Text> {
+  return {
+    en: { title: "New friend request", body: `${name || "A sailor"} wants to be friends on NimoSail.` },
+    he: { title: rtl("בקשת חברות חדשה"), body: rtl(`${keep(name || "שייט/ת")} רוצה להיות חבר/ה שלכם ב-NimoSail.\u200F`) },
+  };
+}
+
+function friendAcceptedText(name: string | null): Record<Lang, Text> {
+  return {
+    en: { title: "Friend request accepted", body: `${name || "A sailor"} accepted your friend request.` },
+    he: { title: rtl("בקשת החברות אושרה"), body: rtl(`${keep(name || "שייט/ת")} אישר/ה את בקשת החברות שלכם.`) },
+  };
+}
+
+// ---------- sending: split by language, then by platform ----------
 type Payload = { title: string; body: string; data: Record<string, string> };
 
-async function sendToUser(userId: string, title: string, body: string, data: Record<string, string>) {
-  const { data: rows } = await db.from("push_tokens").select("token, platform").eq("user_id", userId);
+async function sendToUser(userId: string, text: Record<Lang, Text>, data: Record<string, string>) {
+  const { data: rows, error } = await db.from("push_tokens").select("token, platform, language").eq("user_id", userId);
+  if (error) throw new Error("push_tokens: " + error.message);
   if (!rows?.length) return 0;
-  const msg: Payload = { title, body, data };
-  const android = rows.filter((r) => r.platform !== "web").map((r) => r.token);
-  const web = rows.filter((r) => r.platform === "web").map((r) => r.token);
   let sent = 0;
-  // One route failing (a missing secret, Firebase down) must not stop the other.
-  if (android.length) { try { sent += await sendFirebase(android, msg); } catch (e) { console.error("Firebase:", e); } }
-  if (web.length)     { try { sent += await sendWebPush(web, msg); }      catch (e) { console.error("web push:", e); } }
+  for (const lang of ["en", "he"] as Lang[]) {
+    const phones = rows.filter((r) => (r.language === "he" ? "he" : "en") === lang);
+    const msg: Payload = { ...text[lang], data };
+    const android = phones.filter((r) => r.platform !== "web").map((r) => r.token);
+    const web = phones.filter((r) => r.platform === "web").map((r) => r.token);
+    // One route failing (a missing secret, Firebase down) must not stop the other.
+    if (android.length) { try { sent += await sendFirebase(android, msg); } catch (e) { console.error("Firebase:", e); } }
+    if (web.length)     { try { sent += await sendWebPush(web, msg); }      catch (e) { console.error("web push:", e); } }
+  }
   return sent;
 }
 
