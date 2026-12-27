@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '27.12.2026.2005';
+const APP_VERSION = '27.12.2026.2016';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)

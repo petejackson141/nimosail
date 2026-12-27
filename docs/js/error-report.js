@@ -46,7 +46,9 @@
   // as isNetworkError() in helpers.js: Chrome/Android "Failed to fetch",
   // Firefox "NetworkError", Safari/iOS "Load failed", "Network request failed".
   const IGNORE = [/ResizeObserver loop/i, /^Script error\.?$/i, /chrome-extension:|moz-extension:/i, /Non-Error promise rejection captured/i,
-                  /Failed to fetch|NetworkError|Load failed|Network request failed/i];
+                  /Failed to fetch|NetworkError|Load failed|Network request failed/i,
+                  // Closing Google's sign-in box (27.12.2026): Capacitor logs it itself in test builds.
+                  /USER_CANCELLED/];
 
   const cut = (s, n)=> s==null ? null : String(s).slice(0, n);
   function platform(){
