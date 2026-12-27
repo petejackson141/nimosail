@@ -1020,6 +1020,18 @@ begin
   end if;
 end $$;
 
+-- 8. for the weekly backup: the saved nightly totals as one JSON list.
+--    The backup program can't reach the private schema, so this hands them
+--    over. Only the secret key may call it, never the app.
+create or replace function public.usage_history_for_backup()
+returns jsonb language sql stable security definer set search_path = ''
+as $$
+  select coalesce(jsonb_agg(to_jsonb(h) order by h.day), '[]'::jsonb)
+    from private.usage_snapshots h;
+$$;
+revoke all on function public.usage_history_for_backup() from public, anon, authenticated;
+grant execute on function public.usage_history_for_backup() to service_role;
+
 
 -- ---------------------------------------------------------------------
 -- 6. CHECK

@@ -24,6 +24,12 @@
 -- Useful checks:
 --   everything the stats page shows:   select private.usage_report();
 --   send a test warning email now:     select private.check_usage_limits(true);
+--
+-- To put the nightly totals back from a backup, paste what's inside
+-- tables/usage_snapshots.json between the two $data$ marks:
+--   insert into private.usage_snapshots
+--   select * from jsonb_populate_recordset(null::private.usage_snapshots, $data$[...]$data$::jsonb)
+--   on conflict (day) do nothing;
 -- =====================================================================
 
 -- 1. the two tables
@@ -186,3 +192,15 @@ begin
       active := false);
   end if;
 end $$;
+
+-- 8. for the weekly backup: the saved nightly totals as one JSON list.
+--    The backup program can't reach the private schema, so this hands them
+--    over. Only the secret key may call it, never the app.
+create or replace function public.usage_history_for_backup()
+returns jsonb language sql stable security definer set search_path = ''
+as $$
+  select coalesce(jsonb_agg(to_jsonb(h) order by h.day), '[]'::jsonb)
+    from private.usage_snapshots h;
+$$;
+revoke all on function public.usage_history_for_backup() from public, anon, authenticated;
+grant execute on function public.usage_history_for_backup() to service_role;

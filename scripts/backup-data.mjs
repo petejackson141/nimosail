@@ -6,7 +6,8 @@
 //   tables\<table>.json   every row of every table (all users' profiles, sails,
 //                         boats, crew, noticeboard, friends, sails waiting
 //                         to be accepted by a friend (sail_shares), feedback,
-//                         who blocked whom (blocks, added 23.11.2026))
+//                         who blocked whom (blocks, added 23.11.2026)), and the
+//                         nightly usage totals (usage_snapshots, added 27.12.2026)
 //   auth-users.json       the list of accounts (email, id, sign-up date).
 //                         Passwords are NOT included - Supabase never gives them out.
 //   photos\...            every file in photo storage, same folders as in Supabase
@@ -67,6 +68,25 @@ for(const table of TABLES){
   fs.writeFileSync(path.join(outDir, 'tables', table + '.json'), JSON.stringify(rows, null, 1));
   summary.push(`table ${table}: ${rows.length} rows`);
   console.log(`  ${table}: ${rows.length} rows`);
+}
+
+// 1b. The nightly usage totals. They sit in the database's private schema, which
+//     can't be read like the tables above, so a function hands them over
+//     (usage_history_for_backup in supabase/usage-stats.sql).
+//     To put them back: the lines at the top of usage-stats.sql.
+{
+  let rows = null;
+  try{ rows = await getJson(`${SUPABASE_URL}/rest/v1/rpc/usage_history_for_backup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); }
+  catch(e){
+    if(!/404|PGRST202/.test(e.message)) fail(`Reading the usage totals failed: ${e.message}`);
+    summary.push('usage_snapshots: not found (skipped)');
+    console.log('  usage_snapshots: not found (skipped)');
+  }
+  if(rows){
+    fs.writeFileSync(path.join(outDir, 'tables', 'usage_snapshots.json'), JSON.stringify(rows, null, 1));
+    summary.push(`usage_snapshots: ${rows.length} rows`);
+    console.log(`  usage_snapshots: ${rows.length} rows`);
+  }
 }
 
 // 2. Accounts (no passwords)
