@@ -521,6 +521,7 @@ function updateAuthSheetLabels(){
   // Password box hidden while resetting; "Forgot password?" only when signing in.
   document.getElementById('authPasswordField').style.display = isReset ? 'none' : '';
   document.getElementById('authForgotBtn').style.display = authMode === 'signin' ? '' : 'none';
+  document.getElementById('authGoogleBox').style.display = (!isReset && googlePlugin()) ? '' : 'none';
   // Sign-up: show the length rule (the placeholder disappears once you type) and tell
   // password managers this is a NEW password, so they offer a strong one and save it.
   // Signing in: no rule, just "Your password". data-i18n-ph keeps it right if the language changes.
@@ -616,6 +617,90 @@ async function submitAuthForm(){
   }
 }
 
+/* ---------- Continue with Google (27.12.2026) ----------
+   Android app only for now. The plugin (@capgo/capacitor-social-login) opens Google's own
+   account chooser and hands back an ID token: Google's signed note saying who this is.
+   Supabase checks the note and signs the person in. If that email already has a NimoSail
+   account, Supabase links the two, so they get their existing logbook.
+   The nonce is a one-time code: Google gets a scrambled copy (SHA-256) and puts it in the
+   note, Supabase gets the original and checks they match, so an old note can't be reused.
+   Set up in: Google Cloud (project nimosail) > Google Auth Platform > Clients, with one
+   Android client per signing key, and Supabase > Authentication > Google. This is the WEB
+   client's ID, not an Android one. It isn't secret. */
+const GOOGLE_WEB_CLIENT_ID = '264287332854-ikt99luipbo508b9f4lk3jla9ahq06fg.apps.googleusercontent.com';
+let _googleReady = false, _googleBusy = false;
+
+// The plugin, or null where Google sign-in isn't offered (web, iPhone, an older Android build).
+function googlePlugin(){
+  const C = window.Capacitor;
+  if(!C || !C.getPlatform || C.getPlatform() !== 'android') return null;
+  if(!C.isPluginAvailable || !C.isPluginAvailable('SocialLogin')) return null;
+  return (C.Plugins && C.Plugins.SocialLogin) || null;
+}
+async function readyGooglePlugin(){
+  const plugin = googlePlugin();
+  if(plugin && !_googleReady){
+    await plugin.initialize({ google: { webClientId: GOOGLE_WEB_CLIENT_ID, mode: 'online' } });
+    _googleReady = true;
+  }
+  return plugin;
+}
+async function makeGoogleNonce(){
+  const hex = (bytes) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  const raw = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const hashed = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))));
+  return { raw, hashed };
+}
+
+async function signInWithGoogle(){
+  if(_googleBusy) return; // a second tap while Google's box is opening
+  hideAuthError();
+  hideAuthInfo();
+  if(navigator.onLine === false){ showAuthError(t('auth.googleOffline')); return; }
+  _googleBusy = true;
+  const btn = document.getElementById('authGoogleBtn');
+  const label = document.getElementById('authGoogleBtnText');
+  btn.disabled = true;
+  label.textContent = t('auth.wait');
+  try{
+    const plugin = await readyGooglePlugin();
+    if(!plugin) throw new Error('Google sign-in plugin missing');
+    const nonce = await makeGoogleNonce();
+    // 'standard' = Google's full account chooser. No scopes: name and email are all we need,
+    // and asking for scopes would also need changes in MainActivity.java.
+    const res = await plugin.login({ provider: 'google', options: { style: 'standard', nonce: nonce.hashed } });
+    const token = res && res.result && res.result.idToken;
+    if(!token) throw new Error('Google sent no ID token');
+    const { error } = await getSupabaseClient().auth.signInWithIdToken({ provider: 'google', token, nonce: nonce.raw });
+    if(error) throw error;
+    closeSheets();
+    // Same first sync as signing in with a password.
+    await resolveProfileSyncOnSignIn();
+    await resolveBoatsSyncOnSignIn();
+    await resolveCrewSyncOnSignIn();
+    await resolveTripsSyncOnSignIn();
+    await resolveNoticeboardSyncOnSignIn();
+    showToast(t('auth.signedIn'));
+  } catch(e){
+    if(e && e.code === 'USER_CANCELLED') return; // closed Google's box: back to the sheet, nothing to say
+    console.error('google sign-in failed', e);   // error-report.js picks this up
+    showAuthError(isNetworkError(e) ? t('auth.googleOffline') : t('auth.googleFail'));
+  } finally {
+    _googleBusy = false;
+    btn.disabled = false;
+    label.textContent = t('auth.google');
+  }
+}
+
+// On signing out: forget the chosen account on this phone, so Google asks again next time.
+// Never holds up signing out.
+async function forgetGoogleAccount(){
+  try{
+    const plugin = await readyGooglePlugin();
+    if(plugin) await plugin.logout({ provider: 'google' });
+  }catch(e){ console.warn('google sign-out skipped', e); }
+}
+
 /* ---------- forgotten password ----------
    1. "Forgot password?" → sendPasswordReset() asks Supabase to email a reset
       link. The message is the same whether or not that email has an account,
@@ -707,6 +792,7 @@ async function signOutUser(){
   if(waiting && !(await confirmDialog('signOutPending', {danger:true, icon:'logout', vars:{n: waiting}}))) return;
   if(typeof removePushToken === 'function') await removePushToken(); // push.js: stop pushes to this phone (needs the session, so before signOut)
   await getSupabaseClient().auth.signOut();
+  forgetGoogleAccount();
   await clearLocalAccountData();
   showToast(t('acct.signedOut'));
 }
@@ -1830,6 +1916,7 @@ async function deleteMyAccount(){
 
   // The account is gone. Sign out on this device (the session no longer exists online).
   try{ await sb.auth.signOut({ scope: 'local' }); }catch(e){}
+  forgetGoogleAccount();
   applySession(null);
   _setDeleteBusy(false);
 

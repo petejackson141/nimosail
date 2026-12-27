@@ -11,6 +11,14 @@
       "backgroundColor": "#16324F",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": false,
+        "twitter": false
+      }
     }
   }
 }
