@@ -172,7 +172,7 @@ function showInfoPage(kind){
         <li>Sea marks © OpenSeaMap</li>
       </ul>
       <h3>Weather</h3>
-      <ul><li>Weather, marine and place data by Open-Meteo.com (CC BY 4.0)</li></ul>
+      <ul><li>Weather, marine and place data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Some values are rounded or shown as words.</li></ul>
       <h3>Software</h3>
       <ul>
         <li>Mapbox GL JS (Mapbox Terms of Service)</li>

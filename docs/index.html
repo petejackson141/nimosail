@@ -847,6 +847,10 @@
   .wx-hourly td, .wx-hourly th{ padding:6px 4px; text-align:start; border-bottom:1px solid var(--border); }
   .wx-hourly th{ font-size:10.5px; color:var(--ink-muted); text-transform:uppercase; font-weight:600; }
   .wx-source{ font-size:11px; color:var(--ink-muted); margin-top:10px; line-height:1.4; }
+  /* "Weather data by Open-Meteo.com" link (licence): small text, full-size tap area */
+  .wx-credit{ display:flex; align-items:center; width:fit-content; min-height:44px; margin-bottom:-12px; font-size:11.5px; font-weight:600; color:var(--teal); text-decoration:underline; text-underline-offset:2px; }
+  .map-style-menu .wx-credit{ margin:0; padding:0 10px; }
+  #logWeatherCredit .wx-credit{ margin:-8px 0 0; }
   .wx-empty p{ font-size:13.5px; color:var(--ink-muted); margin:0 0 10px; }
   .wx-pending{ display:flex; gap:12px; align-items:center; font-size:13.5px; line-height:1.4; color:var(--ink); }
   .wx-spin{ width:28px; height:28px; flex:none; border-radius:50%; border:3px solid var(--bg-sunk); border-top-color:var(--teal,var(--navy-soft)); animation:wxspin 1s linear infinite; }
@@ -1116,6 +1120,11 @@
 .tp-page .tp-cond-l{ display:flex; align-items:center; gap:7px; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:#5C7A8F; }
 .tp-page .tp-cond-l i{ color:#17758F; display:flex; }
 .tp-page .tp-cond-v{ font-weight:600; color:#16324F; }
+.tp-page .tp-cond-credit{ padding-top:4px; font-size:8.5px; line-height:9px; color:#17758F; }
+.tp-page .tp-cond-row:has(+ .tp-cond-credit){ border-bottom:0; }
+/* sits in the card's bottom padding, so the credit never pushes a PDF onto an extra page */
+.tp-page :is(.n-card, .m-card) .tp-cond-credit{ margin-bottom:-13px; }
+.tp-page .tp-cond-credit span{ text-decoration:underline; }
 .tp-page .tp-notes p{ font-family:'Libre Baskerville',Georgia,serif; font-size:11.5px; line-height:1.72; color:#2A4560; }
 .tp-page .tp-notes p + p{ margin-top:8px; }
 .tp-page p.tp-quote{ font-style:italic; border-inline-start:2px solid #C9A24B; padding-inline-start:10px; } /* the skipper's own notes inside the story */
@@ -1612,6 +1621,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <button type="button" class="btn btn-outline btn-sm temp-sign-btn" onclick="toggleTempSign()" aria-label="Make it below zero / above zero" data-i18n-aria="active.tempSign">±</button>
       </div>
     </div>
+    <div id="logWeatherCredit"></div> <!-- Open-Meteo link, filled by refreshWeatherCredit() -->
     </div>
 
     <div class="form-card">

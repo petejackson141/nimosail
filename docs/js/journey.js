@@ -1098,6 +1098,7 @@ function confirmLeaveActive(){
 // button under Save changes, and the bin icon at the top is hidden (it looked
 // like "delete this log", but in edit mode it only ever discarded the changes).
 function refreshEditModeButtons(){
+  refreshWeatherCredit();   // sail-weather.js
   const editing = !!(currentTrip && currentTrip.isEditing);
   const cancel = document.getElementById('discardEditsBtn'); if(cancel) cancel.style.display = editing ? '' : 'none';
   const del = document.getElementById('deleteFromEditBtn'); if(del) del.style.display = editing ? '' : 'none';

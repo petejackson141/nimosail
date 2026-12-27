@@ -111,6 +111,7 @@ function tripPdfData(trip){
   const hasTrack = !!(trip.path && trip.path.length>1);
   return {
     trip, boat, crew, photos, cond, stats, hasTrack,
+    wxCredit: cond.length>0 && wxDepartureFromService(trip), // sail-weather.js
     title: trip.title || t('pdf.sailLogFallback'),
     place: trip.place || '',
     notes: tpNoteChunks(trip.notes),
@@ -542,7 +543,8 @@ function tpCrewItems(D, cls){
 }
 
 function tpCondRows(D){
-  return D.cond.map(r=>`<div class="tp-cond-row"><span class="tp-cond-l"><i>${PDF_ICON_SVG[r.icon]}</i>${escapeHtml(r.label)}</span><span class="tp-cond-v">${r.value}</span></div>`).join('');
+  return D.cond.map(r=>`<div class="tp-cond-row"><span class="tp-cond-l"><i>${PDF_ICON_SVG[r.icon]}</i>${escapeHtml(r.label)}</span><span class="tp-cond-v">${r.value}</span></div>`).join('')
+    + (D.wxCredit ? `<div class="tp-cond-credit"><span lang="en" dir="ltr">${WX_CREDIT_TEXT}</span></div>` : '');
 }
 
 // Footer + running header shared by all templates (styled per template in CSS).
@@ -890,6 +892,12 @@ async function generateAndShareTripPdf(){
         width:TP_W, height:TP_H, windowWidth:TP_W, scrollX:0, scrollY:0 });
       if(i>0) doc.addPage('a4','portrait');
       doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, ph, undefined, 'FAST');
+      // The page is a picture, so the weather credit's link is laid over it.
+      const credit = pages[i].querySelector('.tp-cond-credit span');
+      if(credit){
+        const c = credit.getBoundingClientRect(), p = pages[i].getBoundingClientRect(), k = pw/TP_W;
+        doc.link((c.left-p.left)*k, (c.top-p.top)*k, c.width*k, c.height*k, { url: WX_CREDIT_URL });
+      }
     }
     doc.setProperties({ title: trip.title || 'Sail Log', subject: tpLogNumber(trip), creator: 'NimoSail' });
     const fileName = (trip.title||'sail-log').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase() + '.pdf';

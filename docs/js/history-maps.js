@@ -270,6 +270,7 @@ async function openTripDetail(id, from, friendView){
         <span>🌊 ${escapeHtml(seaStateLabel(trip.weather?.seaState))||'—'}${trip.weather?.waveHeight?` (${bdi((Number(trip.weather.waveHeight)||0)+'m')})`:''}${trip.weather?.waveDir?` ${t('detail.fromDir')}${currentLang==='he'?'':' '}${escapeHtml(compassLabel(trip.weather.waveDir))}`:''}</span>
         <span>🌡 ${trip.weather?.temp?bdi((Number(trip.weather.temp)||0)+'°C'):'—'}</span>
       </div>
+      ${wxDepartureFromService(trip) ? wxCreditHtml() : ''}
     </div>
 
     ${sailWeatherSectionHtml(trip, !!friendView)}
@@ -838,6 +839,13 @@ function renderSpeedLegend(elId, sp, sys){
     + `<span class="speed-legend-bar" style="background:linear-gradient(${currentLang==='he'?-90:90}deg,${SPEED_COLORS.join(',')})"></span>`
     + `<span>${currentLang==='he' ? t('map.fast')+' '+bdi(fmtSpeed(sp.range.hi, sys)) : fmtSpeed(sp.range.hi, sys)+' '+t('map.fast')}</span>`;
 }
+// The saved-sail wind comes from the weather report, or from the departure weather
+// when there's no report; only hand-typed wind needs no Open-Meteo credit.
+function mapWindNeedsCredit(which){
+  if(which==='live') return true;
+  const trip = window._detailTrip;
+  return !!trip && ((trip.weatherReport && trip.weatherReport.status==='ready') || wxDepartureFromService(trip));
+}
 function renderMapStyleMenu(which){
   const menu = document.getElementById(which==='live' ? 'liveMapStyleMenu' : 'detailMapStyleMenu');
   if(!menu) return;
@@ -848,7 +856,7 @@ function renderMapStyleMenu(which){
     // wind on the saved-sail map (it needs the sail's weather report)
     + `<div class="map-style-sep"></div>`
     + `<div class="map-style-opt map-opt-switch${trackSpeedColors?' on':''}" onclick="toggleTrackSpeedColors()"><span class="map-switch"></span>${t('map.speedColours')}</div>`
-    + ((which==='live' || (detailReplay && detailReplay.wind)) ? `<div class="map-style-opt map-opt-switch${mapWindOn?' on':''}" onclick="toggleMapWind()"><span class="map-switch"></span>${t('map.wind')}</div>` : '')
+    + ((which==='live' || (detailReplay && detailReplay.wind)) ? `<div class="map-style-opt map-opt-switch${mapWindOn?' on':''}" onclick="toggleMapWind()"><span class="map-switch"></span>${t('map.wind')}</div>${mapWindNeedsCredit(which) ? wxCreditHtml() : ''}` : '')
     + trackIconMenuHtml();   // track-icons.js
   // the pill always says "Settings" (31.10.2026 — showing the style name, e.g. "Auto", was misleading)
   const label = document.getElementById(which==='live' ? 'liveMapStyleLabel' : 'detailMapStyleLabel');

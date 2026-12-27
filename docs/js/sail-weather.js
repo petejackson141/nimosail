@@ -42,6 +42,26 @@ async function processWeatherPending(){
 window.addEventListener('online', ()=> processWeatherPending());
 window.addEventListener('load', ()=> setTimeout(processWeatherPending, 5000)); // after boot() has settled
 
+/* ---------- the weather credit (27.12.2026) ----------
+   Open-Meteo's licence (CC BY 4.0) asks for a link to them beside every place
+   their data is shown. Free and paid plans both need it, so don't remove these.
+   Always in English, like the Credits page, so it needs no translation. */
+const WX_CREDIT_URL = 'https://open-meteo.com/';
+const WX_CREDIT_TEXT = 'Weather data by Open-Meteo.com';
+function wxCreditHtml(){
+  return `<a class="wx-credit" lang="en" dir="ltr" href="${WX_CREDIT_URL}" target="_blank" rel="noopener">${WX_CREDIT_TEXT}</a>`;
+}
+// Did this sail's departure weather come from Open-Meteo? It fills the fields at
+// Cast Off, so yes for recorded sails; hand-logged and imported ones are typed in.
+// (With no signal at Cast Off a recorded sail keeps typed values too. The app doesn't
+// note which, so those show the credit as well: better one too many than one missing.)
+function wxDepartureFromService(trip){ return tripIsGpsRecorded(trip); }
+// The log form uses one screen for live, edited and hand-logged sails.
+function refreshWeatherCredit(){
+  const el = document.getElementById('logWeatherCredit');
+  if(el) el.innerHTML = currentTrip && (!currentTrip.isManual || wxDepartureFromService(currentTrip)) ? wxCreditHtml() : '';
+}
+
 // Called from finalizeSaveTrip() for a newly recorded (GPS) sail.
 function wxHasTrack(trip){ return !!(trip && trip.path && trip.path.length>1 && trip.path[0].t); }
 
@@ -480,6 +500,7 @@ function sailWeatherInnerHtml(trip, readOnly){
         <table><tr><th>${t('wx.colTime')}</th><th>${t('wx.wind')}</th><th>${t('wx.gustsShort')}</th><th>${t('wx.colDir')}</th><th>${t('wx.colWaves')}</th></tr>${rows}</table>
       </details>
       <div class="wx-source">${rep.from==='place' ? t('wx.sourcePlace', {place: escapeHtml((rep.location && rep.location.place) || trip.place || '')}) : t('wx.source')}</div>
+      ${wxCreditHtml()}
     </div>`;
 }
 function rerenderSailWeatherCard(){
