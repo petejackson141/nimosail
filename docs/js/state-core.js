@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '27.12.2026.1540';
+const APP_VERSION = '27.12.2026.1728';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -246,7 +246,7 @@ function greet(){
   document.getElementById('homeGreeting').textContent = h<12 ? t('greet.morning') : h<18 ? t('greet.afternoon') : t('greet.evening');
 }
 function refreshAvatars(){
-  const a = state.profile.avatar || placeholderAvatar();
+  const a = photoImgSrc(state.profile.avatar || placeholderAvatar());
   document.getElementById('homeAvatar').src = a;
   document.getElementById('profileAvatarImg').src = a;
 }
@@ -266,7 +266,7 @@ function safeSrc(s){
   const ok = /^data:image\/[a-z0-9.+-]+[;,]/i.test(s)
     || s.startsWith('sbimg:') || s.startsWith('blob:')
     || /^https:\/\//i.test(s) || /^(\.\/)?images\//.test(s);
-  return ok ? escapeHtml(s) : '';
+  return ok ? escapeHtml(photoImgSrc(s)) : '';
 }
 function safeId(s){ return String(s == null ? '' : s).replace(/[^A-Za-z0-9_.:-]/g, ''); }
 

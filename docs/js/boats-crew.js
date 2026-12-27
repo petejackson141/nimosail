@@ -156,7 +156,7 @@ function openCrewSheet(member){
   document.getElementById('crewEmail').value = member ? (member.email||'') : '';
   document.getElementById('crewSocial').value = member ? (member.social||'') : '';
   document.getElementById('crewNote').value = member ? member.note : '';
-  document.getElementById('crewPhotoPreview').src = pendingCrewPhoto || placeholderAvatar();
+  document.getElementById('crewPhotoPreview').src = photoImgSrc(pendingCrewPhoto || placeholderAvatar());
   document.getElementById('deleteCrewBtn').style.display = member ? 'flex' : 'none';
   if(typeof renderCrewFriendLink === 'function') renderCrewFriendLink(editingCrewId); // linked friend (crew-friends.js)
   openSheet('sheetCrew');

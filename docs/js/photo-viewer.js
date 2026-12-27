@@ -40,7 +40,7 @@ function openLightbox(photos, index, tripId){
 function renderLightboxImage(){
   const setImg = (id, src)=>{
     const img = document.getElementById(id);
-    if(src){ img.src = src; img.style.visibility = 'visible'; }
+    if(src){ img.src = photoImgSrc(src); img.style.visibility = 'visible'; }
     else { img.removeAttribute('src'); img.style.visibility = 'hidden'; }
   };
   setImg('lightboxImgPrev', lightboxPhotos[lightboxIndex-1]);

@@ -299,12 +299,12 @@ const _realtimeResyncTimers = {};
 // sync is confirmed working, to hide this from real users.
 // Flipped off 18 Sep 2026 — realtime sync is confirmed working, so the
 // on-screen 🐛 toggle and log panel no longer appear. debugLog() calls
-// throughout this file are left in place (harmless no-ops via the early
+// throughout this file are left in place (they do nothing, thanks to the early
 // return below) in case sync needs troubleshooting again later.
 const SHOW_SYNC_DEBUG = false;
 function debugLog(msg){
-  console.log(msg); // kept in case a device *does* forward it
-  if(!SHOW_SYNC_DEBUG) return;
+  if(!SHOW_SYNC_DEBUG) return; // off: nothing on screen and nothing in the console either
+  console.log(msg);
 
   // Small tap-to-open toggle, pinned to the middle of the right edge — out
   // of the way of every header button and bottom-nav item we've hit so far.

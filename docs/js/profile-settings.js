@@ -48,7 +48,7 @@ function refreshProfileIfVisible(){
 function renderProfileHeader(){
   const p = state.profile;
   const img = document.getElementById('profileCoverImg'), empty = document.getElementById('profileCoverEmpty');
-  if(p.cover){ img.src = p.cover; img.style.display = 'block'; empty.style.display = 'none'; }
+  if(p.cover){ img.src = photoImgSrc(p.cover); img.style.display = 'block'; empty.style.display = 'none'; }
   else { img.removeAttribute('src'); img.style.display = 'none'; empty.style.display = 'flex'; }
   refreshAvatars();
   document.getElementById('profileNameText').textContent = p.name || t('default.sailorName');

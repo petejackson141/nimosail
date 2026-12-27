@@ -11,8 +11,8 @@
 //     "sbimg:<your-user-id>/<sail-id>/<photo-id>.jpg". The database row stays tiny.
 //   • A copy of every uploaded/viewed photo is kept on the device
 //     (IndexedDB "nimosail-photos"), so your photos still show offline.
-//   • Any <img> in the app whose src is one of those references is filled in
-//     automatically (see the MutationObserver at the bottom) — the rest of the
+//   • Any <img> in the app pointed at one of those references (through safeSrc()
+//     or photoImgSrc()) is filled in automatically (see the MutationObserver at the bottom) — the rest of the
 //     app keeps treating photos as plain strings, as it always has.
 //   • Existing sails with photos stored the old way are moved across
 //     automatically on the next sync (see resolveTripsSyncOnSignInImpl in auth.js).
@@ -43,6 +43,16 @@ Object.assign(TRANSLATIONS.he, {
 
 function isPhotoRef(s){ return typeof s === 'string' && s.startsWith(PHOTO_REF_PREFIX); }
 function isInlineImage(s){ return typeof s === 'string' && s.startsWith('data:image/'); }
+/* What to put in an <img> for a photo: a stored photo's reference isn't a real web
+   address, so handing it to the browser as it is logs a red "failed to load" error for
+   every photo. Instead the img gets the blank placeholder with the reference tucked in
+   after a #, and hydratePhotoImg() (bottom of this file) swaps in the real photo. */
+function photoImgSrc(s){ return isPhotoRef(s) ? PHOTO_PLACEHOLDER + '#' + s : s; }
+function photoRefFromSrc(src){
+  if(isPhotoRef(src)) return src;
+  const head = PHOTO_PLACEHOLDER + '#';
+  return typeof src === 'string' && src.startsWith(head) && isPhotoRef(src.slice(head.length)) ? src.slice(head.length) : null;
+}
 function photoRefPath(ref){ return ref.slice(PHOTO_REF_PREFIX.length); }
 
 /* ---------- adding photos: compress, but leave already-small ones alone ---------- */
@@ -415,13 +425,14 @@ function fillPhotoImg(img){
 }
 function hydratePhotoImg(img){
   const src = img.getAttribute('src');
-  if(!isPhotoRef(src)){
+  const ref = photoRefFromSrc(src);
+  if(!ref){
     // Pointed at something else now (or cleared) — forget the old photo so a
     // slow download can't land on this img later.
     if(src !== PHOTO_PLACEHOLDER && !(src || '').startsWith('blob:')){ delete img.dataset.photoRef; delete img.dataset.photoPending; }
     return;
   }
-  img.dataset.photoRef = src;
+  img.dataset.photoRef = ref;
   img.setAttribute('src', PHOTO_PLACEHOLDER);
   // Gallery thumbnails are marked loading="lazy" — only fetch those once they're near the screen.
   if(img.getAttribute('loading') === 'lazy' && 'IntersectionObserver' in window){
@@ -442,7 +453,7 @@ function retryPendingPhotos(){
   const scan = (node)=>{
     if(node.nodeType !== 1) return;
     if(node.tagName === 'IMG') hydratePhotoImg(node);
-    else if(node.querySelectorAll) node.querySelectorAll('img[src^="'+PHOTO_REF_PREFIX+'"]').forEach(hydratePhotoImg);
+    else if(node.querySelectorAll) node.querySelectorAll('img[src^="'+PHOTO_REF_PREFIX+'"], img[src*="#'+PHOTO_REF_PREFIX+'"]').forEach(hydratePhotoImg);
   };
   const obs = new MutationObserver((muts)=>{
     for(const m of muts){

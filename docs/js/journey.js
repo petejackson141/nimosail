@@ -602,7 +602,7 @@ function editTrip(){
   document.getElementById('pastAvgSpeed').value = fmtSpeed(trip.avgSpeed||0, activeUnitSystem).split(' ')[0];
   document.getElementById('pastMaxSpeed').value = tripMaxSpeed(trip)!=null ? fmtSpeed(tripMaxSpeed(trip), activeUnitSystem).split(' ')[0] : '';
   if(trip.mapImage){
-    document.getElementById('mapImagePreview').src = trip.mapImage;
+    document.getElementById('mapImagePreview').src = photoImgSrc(trip.mapImage);
     document.getElementById('mapImagePreviewWrap').style.display = 'block';
   }
   setGpsFieldsLocked(!!currentTrip._gpsLocked);
@@ -647,7 +647,7 @@ async function resumeActiveTripIfAny(){
   refreshLogUnitsUI();
   updateWindSpeedLabel(); updateGustsLabel(); updateWaveHeightLabel(); updateTempLabel();
   if(currentTrip.mapImage){
-    document.getElementById('mapImagePreview').src = currentTrip.mapImage;
+    document.getElementById('mapImagePreview').src = photoImgSrc(currentTrip.mapImage);
     document.getElementById('mapImagePreviewWrap').style.display = 'block';
   }
   setGpsFieldsLocked(!!currentTrip._gpsLocked);
@@ -1016,7 +1016,7 @@ function commitFix(point, countStats){
   if(recentSpeed != null && recentSpeed > currentTrip.maxSpeed) currentTrip.maxSpeed = recentSpeed;
   if(currentTrip.path.length===1) autoFillPlaceFrom(point.lat, point.lng); // first fix of the sail: name where it started
   bestRejectedFix = null;
-  gpsEl.textContent = t('gps.live'); gpsEl.style.color='var(--navy)';
+  gpsEl.textContent = t('gps.live'); gpsEl.style.color='var(--navy-text)';
   const elapsedH = currentTrip.elapsedSeconds/3600;
   currentTrip.avgSpeed = elapsedH>0 ? currentTrip.distanceNm/elapsedH : 0;
   if(batchingFixes) return; // drainSailTrackerFixes() redraws + saves once at the end of the batch
@@ -1138,7 +1138,7 @@ async function handleMapImage(ev){
   const f = ev.target.files[0]; if(!f) return;
   ev.target.value = '';
   currentTrip.mapImage = await resizeImage(f, 1000, 0.8);
-  document.getElementById('mapImagePreview').src = currentTrip.mapImage;
+  document.getElementById('mapImagePreview').src = photoImgSrc(currentTrip.mapImage);
   document.getElementById('mapImagePreviewWrap').style.display = 'block';
 }
 function removeMapImage(){
