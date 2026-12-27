@@ -59,7 +59,7 @@ function renderBoatPhotoStrip(){
     // previously these two actions were combined on a single tap, which
     // meant there was no way to just look at a photo without also changing
     // the default.
-    div.innerHTML = `<img src="${safeSrc(p)}" alt="" role="button" tabindex="0" aria-label="${t('a11y.photo', {n: i+1})}" onclick="openBoatPhotoLightbox(${i})">
+    div.innerHTML = `<img src="${safeSrc(p)}" role="button" tabindex="0" aria-label="${t('a11y.photo', {n: i+1})}" onclick="openBoatPhotoLightbox(${i})">
       <button type="button" class="setdef${isDefault ? ' is-default' : ''}" onclick="event.stopPropagation();setBoatDefaultPhoto(${i})" title="${t('action.setAsDefault')}" aria-label="${t('a11y.photo', {n: i+1})}: ${t('action.setAsDefault')}">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="${isDefault ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
       </button>

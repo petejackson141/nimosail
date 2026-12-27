@@ -1009,10 +1009,10 @@ function renderFriendPage(){
        <div class="profile-stats">${friendStatsHtml(_friendSails.list)}</div>` : '';
   body.innerHTML = `
     <div class="pf-cover">
-      ${fp && fp.cover ? `<img src="${safeSrc(fp.cover)}" alt="" style="cursor:zoom-in;" role="button" tabindex="0" aria-label="${t('a11y.viewCover')}" onclick="viewFriendPhoto('cover')">` : ''}
+      ${fp && fp.cover ? `<img src="${safeSrc(fp.cover)}" style="cursor:zoom-in;" role="button" tabindex="0" aria-label="${t('a11y.viewCover')}" onclick="viewFriendPhoto('cover')">` : ''}
     </div>
     <div class="pf-idrow">
-      <div class="pf-avatar"><img class="pf-avatar-img" src="${safeSrc(avatar)}" alt="" role="button" tabindex="0" aria-label="${t('a11y.viewPhoto')}" onclick="viewFriendPhoto('avatar')"></div>
+      <div class="pf-avatar"><img class="pf-avatar-img" src="${safeSrc(avatar)}" role="button" tabindex="0" aria-label="${t('a11y.viewPhoto')}" onclick="viewFriendPhoto('avatar')"></div>
     </div>
     <div class="form-card pf-bio-card" style="margin-top:12px;">
       <div class="pf-name">${escapeHtml(fullName)}</div>

@@ -1171,7 +1171,7 @@ function renderActivePhotoStrip(){
   strip.querySelectorAll('.photo-thumb').forEach(n=>n.remove());
   currentTrip.photos.forEach((p,i)=>{
     const div = document.createElement('div'); div.className='photo-thumb';
-    div.innerHTML = `<img src="${safeSrc(p)}" alt="" role="button" tabindex="0" aria-label="${t('a11y.makeCover', {n: i+1})}" onclick="setActiveCover(${i})">
+    div.innerHTML = `<img src="${safeSrc(p)}" role="button" tabindex="0" aria-label="${t('a11y.makeCover', {n: i+1})}" onclick="setActiveCover(${i})">
       ${currentTrip.coverPhoto===p?`<div class="cover-badge">${t('active.coverBadge')}</div>`:''}
       <button type="button" class="rm" onclick="removeActivePhoto(${i})" aria-label="${t('a11y.removePhoto', {n: i+1})}">✕</button>`;
     strip.insertBefore(div, strip.firstChild);
