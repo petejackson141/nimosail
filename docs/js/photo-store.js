@@ -207,9 +207,44 @@ function dataUrlToBlob(dataUrl){
   for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Blob([bytes], { type });
 }
+// Looks in one of your own cloud folders for a picture identical to this one.
+// Why: a backup file holds the real pictures, so after a restore every photo
+// looks new. Without this check they were all uploaded again as second copies.
+// Same size first (quick), then byte by byte, so only a true match counts.
+// Returns its path, or null if there's no match or the check couldn't be done
+// (the photo is then uploaded as normal, so nothing is ever lost).
+const _folderListings = new Map(); // folder -> { at, files }, so 20 photos don't mean 20 lookups
+async function findSamePhotoInCloud(blob, folder){
+  try{
+    let listing = _folderListings.get(folder);
+    if(!listing || Date.now() - listing.at > 60000){
+      const { data, error } = await getSupabaseClient().storage.from(PHOTO_BUCKET).list(folder, { limit: 1000 });
+      if(error || !data) return null;
+      listing = { at: Date.now(), files: data };
+      _folderListings.set(folder, listing);
+    }
+    const sameSize = listing.files.filter(f => f.id && f.metadata && f.metadata.size === blob.size);
+    if(!sameSize.length) return null;
+    const mine = new Uint8Array(await blob.arrayBuffer());
+    for(const f of sameSize){
+      const path = folder + '/' + f.name;
+      const other = await getPhotoBlob(PHOTO_REF_PREFIX + path); // this device's copy first, then the cloud
+      if(!other || other.size !== blob.size) continue;
+      const theirs = new Uint8Array(await other.arrayBuffer());
+      if(mine.every((byte, i) => byte === theirs[i])) return path;
+    }
+  }catch(e){ console.warn('same-photo check failed, uploading as normal', e); }
+  return null;
+}
 async function uploadInlineImage(dataUrl, tripId){
   if(_uploadedInline.has(dataUrl)) return _uploadedInline.get(dataUrl);
   const blob = dataUrlToBlob(dataUrl);
+  const existing = await findSamePhotoInCloud(blob, `${state.user.id}/${tripId}`);
+  if(existing){
+    const ref = PHOTO_REF_PREFIX + existing;
+    _uploadedInline.set(dataUrl, ref);
+    return ref;
+  }
   const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
   const path = `${state.user.id}/${tripId}/${uid()}.${ext}`;
   const { error } = await getSupabaseClient().storage.from(PHOTO_BUCKET)
