@@ -567,8 +567,11 @@
   /* Continue with Google: white, grey outline and the coloured G in both themes, as Google's branding rules ask. */
   .auth-or{ display:flex; align-items:center; gap:12px; margin:14px 0 12px; font-size:13px; color:var(--ink-muted); }
   .auth-or::before, .auth-or::after{ content:''; flex:1; height:1px; background:currentColor; opacity:.3; }
-  .btn.auth-google-btn{ background:#fff; color:#1F1F1F; border:1px solid #747775; display:flex; align-items:center; justify-content:center; gap:10px; }
-  .auth-google-btn svg{ width:20px; height:20px; flex:none; }
+  /* Google Sans Medium 14/20 on this button only, as Google's branding rules ask. Kept in docs/fonts so it works offline (OFL licence: fonts/GoogleSans-OFL.txt). */
+  @font-face{ font-family:'Google Sans'; font-style:normal; font-weight:500; font-display:swap; src:url(fonts/google-sans-latin-500-normal.woff2) format('woff2'); unicode-range:U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026; }
+  @font-face{ font-family:'Google Sans'; font-style:normal; font-weight:500; font-display:swap; src:url(fonts/google-sans-hebrew-500-normal.woff2) format('woff2'); unicode-range:U+591-5C7, U+5D0-5EA, U+5F0-5F4, U+FB1E-FB4F; }
+  .btn.auth-google-btn{ background:#fff; color:#1F1F1F; border:1px solid #747775; display:flex; align-items:center; justify-content:center; gap:10px; font-family:'Google Sans', 'Inter', sans-serif; font-weight:500; font-size:14px; line-height:20px; }
+  .auth-google-g{ width:20px; height:20px; flex:none; }
   .auth-google-hint{ font-size:12px; color:var(--ink-muted); text-align:center; margin:8px 2px 10px; }
   .auth-info-msg{ font-size:13px; line-height:1.45; color:var(--ink); background:rgba(46,160,110,.12); border-radius:10px; padding:10px 12px; margin:0 0 10px; }
   html[data-theme="dark"] .password-toggle-btn.is-active{ color:var(--gold); }
@@ -2628,11 +2631,11 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     <p id="authErrorMsg" style="font-size:12.5px;color:var(--coral);display:none;"></p>
     <p id="authInfoMsg" class="auth-info-msg" style="display:none;"></p>
     <button class="btn btn-primary" id="authSubmitBtn" style="margin-top:4px;" onclick="submitAuthForm()">Sign In</button>
-    <!-- Android app only for now: js/auth.js -> updateAuthSheetLabels shows it. The G is Google's own logo, unchanged. -->
+    <!-- Android app only for now: js/auth.js -> updateAuthSheetLabels shows it. The G is Google's own logo, cut unchanged from their official signin-assets.zip (Android + Web, Light, 28 Dec 2026). -->
     <div id="authGoogleBox" style="display:none;">
       <div class="auth-or" data-i18n="auth.or">or</div>
       <button type="button" class="btn auth-google-btn" id="authGoogleBtn" onclick="signInWithGoogle()">
-        <svg aria-hidden="true" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <img class="auth-google-g" src="images/google-g.png" alt="" width="20" height="20">
         <span id="authGoogleBtnText" data-i18n="auth.google">Continue with Google</span>
       </button>
       <p class="auth-google-hint" data-i18n="auth.googleHint">Already have an account? Choose the same email.</p>

@@ -39,7 +39,7 @@
   sees it. Supabase (and any other live API traffic) is now explicitly
   excluded from caching entirely, further down.
 */
-const CACHE_NAME = 'nimosail-shell-v114';
+const CACHE_NAME = 'nimosail-shell-v115';
 
 const APP_SHELL = [
   './',
@@ -49,6 +49,9 @@ const APP_SHELL = [
   './images/icon-512.png',
   './images/icon-512-maskable.png',
   './images/Logo.png',
+  './images/google-g.png',
+  './fonts/google-sans-latin-500-normal.woff2',
+  './fonts/google-sans-hebrew-500-normal.woff2',
   './js/vendor-supabase.js',
   './js/error-report.js',
   './js/i18n.js',
