@@ -2142,6 +2142,12 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <span class="ab-text"><span class="ab-title" data-i18n="about.whatsNew">What's new</span><span class="ab-sub" data-i18n="about.whatsNewSub">Changes in recent versions</span></span>
         <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
+      <!-- Web version only, and hidden until launch: PLAY_STORE_LIVE in js/about.js -->
+      <button class="about-row" id="aboutPlayRow" onclick="openExternalUrl(PLAY_STORE_URL)" style="display:none;">
+        <span class="ab-icon cream"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg></span>
+        <span class="ab-text"><span class="ab-title" data-i18n="about.play">Get it on Google Play</span><span class="ab-sub" data-i18n="about.playSub">NimoSail for Android</span></span>
+        <svg class="ab-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
 
     <div class="section-title" data-i18n="about.contact">Contact us</div>

@@ -11,11 +11,13 @@
 
    17.11.2026: the "Download for Android" row (GitHub APK) and the in-app
    "Update available" check were removed. Android now comes from Google Play,
-   which handles installs and updates. When NimoSail is public on Play, a
-   simple Google Play link can be added to the About page.
+   which handles installs and updates.
+
+   28.12.2026: a "Get it on Google Play" row was added to the web version's About
+   page. It stays hidden until launch: see PLAY_STORE_LIVE below.
    ============================================================ */
 const COPYRIGHT_HOLDER = 'Pete Jackson';
-const COPYRIGHT_YEAR   = 2026;
+const COPYRIGHT_YEAR   = '2026–2027'; // first year to this year: update every January
 const SUPPORT_EMAIL    = 'support@nimosail.app'; // 17.11.2026: was sailapp141@gmail.com; support@ forwards there (Cloudflare Email Routing)
 // Always the live copy on GitHub Pages. To update the guide, replace
 // docs/NimoSail-User-Guide.pdf with the new file (same name) and push.
@@ -25,6 +27,10 @@ const SUPPORT_EMAIL    = 'support@nimosail.app'; // 17.11.2026: was sailapp141@g
 const USER_MANUAL_URL  = 'https://petejackson141.github.io/nimosail/NimoSail-User-Guide.pdf';
 const PRIVACY_URL      = 'https://petejackson141.github.io/nimosail/privacy.html';
 const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
+// The Google Play row. On launch day (planned 20 January 2027) change false to true and
+// publish the web version. No new Android release is needed: the app itself never shows it.
+const PLAY_STORE_LIVE  = false;
+const PLAY_STORE_URL   = 'https://play.google.com/store/apps/details?id=com.nimosail.app';
 /* ---------- What's new: the list, and the pop-up after an update ----------
    Newest first. For a release worth telling people about, copy this template to
    the TOP of the list and fill it in:
@@ -45,10 +51,13 @@ const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
      buttons are translated, once, in i18n.js.
    The entries from before the launch are kept in the App Bible. */
 const WHATS_NEW = [
-  { version: '27.12.2026',
+  { version: '28.12.2026',
     items: [
       'NimoSail now comes in Hebrew as well as English. Choose yours in Settings.',
+      'On Android, you can now sign in with your Google account.',
+      'Easier to read and use: clearer text, bigger buttons, and better support for large text and screen readers.',
       'Top speed is more accurate: a GPS wobble no longer makes it too high.',
+      'Once you\'re signed in, the app opens with no signal, however long you\'ve been at sea.',
       'When you share a sail\'s PDF, your crew message is copied too, ready to paste into WhatsApp.'
     ] }
 ];
@@ -102,6 +111,16 @@ function openExternalUrl(url){
   try{ window.open(url, '_blank', 'noopener'); }catch(e){ location.href = url; }
 }
 
+// Only where NimoSail can be installed from Google Play, or someone may be reading about it
+// on a computer. Not inside the Android app (they already have it), and not on iPhone or iPad,
+// which can't install it. An iPad calls itself a Mac, but a real Mac has no touch screen.
+function showPlayStoreRow(){
+  if(!PLAY_STORE_LIVE || isNativeApp()) return false;
+  const ua = navigator.userAgent || '';
+  const isIphoneOrIpad = /iPhone|iPad|iPod/.test(ua) || (/Mac OS X/.test(ua) && navigator.maxTouchPoints > 0);
+  return !isIphoneOrIpad;
+}
+
 /* ---------- static bits filled in once at startup ---------- */
 function initAboutPage(){
   document.querySelectorAll('.app-version-text').forEach(el => { el.textContent = t('about.version', {version: APP_VERSION}); });
@@ -109,12 +128,13 @@ function initAboutPage(){
   document.querySelectorAll('.manual-soon').forEach(el => { el.innerHTML = USER_MANUAL_URL ? '' : _soonTag(); });
   document.querySelectorAll('.privacy-soon').forEach(el => { el.innerHTML = PRIVACY_URL ? '' : _soonTag(); });
   document.querySelectorAll('.terms-soon').forEach(el => { el.innerHTML = TERMS_URL ? '' : _soonTag(); });
+  document.getElementById('aboutPlayRow').style.display = showPlayStoreRow() ? '' : 'none';
   const emailRow = document.getElementById('aboutEmailRow');
   if(emailRow) emailRow.style.display = SUPPORT_EMAIL ? '' : 'none';
   const emailAlt = document.getElementById('contactEmailAlt');
   if(emailAlt) emailAlt.style.display = SUPPORT_EMAIL ? '' : 'none';
   const copy = document.getElementById('aboutCopyright');
-  if(copy) copy.innerHTML = _esc(t('about.copyright', {year: COPYRIGHT_YEAR, holder: COPYRIGHT_HOLDER})) + '<br>' + _esc(t('about.copyrightOwns', {holder: COPYRIGHT_HOLDER}));
+  if(copy) copy.innerHTML = _esc(t('about.copyright', {year: isolateLtr(COPYRIGHT_YEAR), holder: COPYRIGHT_HOLDER})) + '<br>' + _esc(t('about.copyrightOwns', {holder: COPYRIGHT_HOLDER}));
 }
 
 /* ---------- Help links ---------- */
@@ -177,13 +197,15 @@ function showInfoPage(kind){
       <ul>
         <li>Mapbox GL JS (Mapbox Terms of Service)</li>
         <li>Capacitor (MIT)</li>
+        <li>Capgo Social Login (<a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener">MPL 2.0</a>), <a href="https://github.com/Cap-go/capacitor-social-login" target="_blank" rel="noopener">source code</a></li>
         <li>mp4-muxer (MIT)</li>
         <li>Supabase JavaScript client (MIT)</li>
         <li>jsPDF (MIT)</li>
         <li>html2canvas (MIT)</li>
       </ul>
       <h3>Fonts</h3>
-      <ul><li>Inter, Space Grotesk, Playfair Display, Libre Baskerville and Alex Brush, via Google Fonts (SIL Open Font Licence)</li></ul>`;
+      <ul><li>Inter, Space Grotesk, Playfair Display, Libre Baskerville and Alex Brush, via Google Fonts (SIL Open Font Licence)</li>
+        <li>Google Sans © 2025 The Google Sans Project Authors (SIL Open Font Licence)</li></ul>`;
   }
   titleEl.textContent = title;
   bodyEl.innerHTML = html;
