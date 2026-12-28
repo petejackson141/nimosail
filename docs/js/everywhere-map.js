@@ -30,7 +30,7 @@ async function renderEverywhereMap(){
   if(!outer) return;
   const idx = (state.tripIndex || []).slice().sort((a,b)=>(Date.parse(b.date)||0) - (Date.parse(a.date)||0)).slice(0, EW_MAX_SAILS);
   const sig = idx.map(t=>t.id + ':' + (t.updatedAt || t.date || '')).join('|');
-  if(ewMap && sig === ewSig){ ewPlayed = false; setTimeout(()=>{ ewMap.resize(); ewWatch(); }, 60); return; } // same sails: just play the day again
+  if(ewMap && sig === ewSig){ outer.style.display = ''; ewPlayed = false; setTimeout(()=>{ ewMap.resize(); ewWatch(); }, 60); return; } // same sails: just play the day again
   if(ewBuilding) return ewBuilding;
   ewBuilding = (async()=>{
     try{
