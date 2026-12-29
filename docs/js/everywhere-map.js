@@ -32,21 +32,23 @@ async function renderEverywhereMap(){
   const sig = idx.map(t=>t.id + ':' + (t.updatedAt || t.date || '')).join('|');
   if(ewMap && sig === ewSig){ outer.style.display = ''; ewPlayed = false; setTimeout(()=>{ ewMap.resize(); ewWatch(); }, 60); return; } // same sails: just play the day again
   if(ewBuilding) return ewBuilding;
-  ewBuilding = (async()=>{
-    try{
-      if(!mapboxReady() || !navigator.onLine || !idx.length){ outer.style.display = 'none'; return; }
-      const sails = [];
-      for(const tr of idx){
-        const trip = await storeGet('trip:' + tr.id);
-        const s = trip && ewPrepareSail(trip);
-        if(s) sails.push(s);
-      }
-      if(!sails.length){ outer.style.display = 'none'; return; }
-      ewSig = sig; ewSails = sails;
-      outer.style.display = '';
-      ewBuildMap();
-    } finally { ewBuilding = null; }
+  const run = (async()=>{
+    if(!mapboxReady() || !navigator.onLine || !idx.length){ outer.style.display = 'none'; return; }
+    const sails = [];
+    for(const tr of idx){
+      const trip = await storeGet('trip:' + tr.id);
+      const s = trip && ewPrepareSail(trip);
+      if(s) sails.push(s);
+    }
+    if(!sails.length){ outer.style.display = 'none'; return; }
+    ewSig = sig; ewSails = sails;
+    outer.style.display = '';
+    ewBuildMap();
   })();
+  ewBuilding = run;
+  // Cleared here, not inside the function above: when it has nothing to show it finishes
+  // at once, before ewBuilding is even set, and the map was then never built again.
+  run.finally(()=>{ if(ewBuilding === run) ewBuilding = null; });
   return ewBuilding;
 }
 
