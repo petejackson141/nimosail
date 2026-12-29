@@ -96,7 +96,10 @@ public class SailTrackerService extends Service {
         String text = intent != null ? intent.getStringExtra("text") : null;
         if (intent != null) intervalMs = Math.max(1000, intent.getLongExtra("intervalMs", 1000));
 
-        Notification notification = buildNotification(
+        // Android settings show the channel in the app's language, which the app passes in.
+        String channelName = intent != null ? intent.getStringExtra("channelName") : null;
+        String channelDesc = intent != null ? intent.getStringExtra("channelDesc") : null;
+        Notification notification = buildNotification(channelName, channelDesc,
                 title != null ? title : "NimoSail",
                 text != null ? text : "Recording your journey");
         try {
@@ -136,13 +139,17 @@ public class SailTrackerService extends Service {
         }
     }
 
-    private Notification buildNotification(String title, String text) {
+    private Notification buildNotification(String channelName, String channelDesc, String title, String text) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "Journey recording", NotificationManager.IMPORTANCE_LOW); // LOW = silent, no buzzing
-            channel.setDescription("Shown while NimoSail is recording a journey");
             NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(channel);
+            // After a restart by Android there is no wording passed in: keep the channel as it is.
+            if (nm != null && (channelName != null || nm.getNotificationChannel(CHANNEL_ID) == null)) {
+                NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
+                        channelName != null ? channelName : "Journey recording",
+                        NotificationManager.IMPORTANCE_LOW); // LOW = silent, no buzzing
+                channel.setDescription(channelDesc != null ? channelDesc : "Shown while NimoSail is recording a journey");
+                nm.createNotificationChannel(channel);
+            }
         }
         // Tapping the notification opens the app.
         PendingIntent openApp = null;

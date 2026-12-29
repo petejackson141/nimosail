@@ -282,6 +282,7 @@ function applySession(session, signedOutForSure){
   if(!session && !signedOutForSure) session = savedSession();
   const hadUser = !!state.user;
   state.user = session ? { id: session.user.id, email: session.user.email } : null;
+  if(session) setTimeout(() => syncAccountLanguage(session.user), 0); // setTimeout: see onAuthStateChange
   // Signed out: go back to Home (under the welcome gate), so whoever signs in
   // next starts there and not on the last person's screens (18.11.2026)
   if(hadUser && !session && typeof nav === 'function') nav('home');
@@ -549,6 +550,28 @@ function newPasswordProblem(password, email){
 // Supabase checks the length too and answers in English: show our own message instead.
 function isWeakPasswordError(e){ return !!e && (e.code === 'weak_password' || e.name === 'AuthWeakPasswordError'); }
 
+// Supabase answers in English. In English the app shows its own wording; in Hebrew it is
+// translated here, with a general message for anything not listed.
+function authErrorText(e, waitKey){
+  const msg = (e && e.message) || '';
+  const code = (e && e.code) || '';
+  if(isWeakPasswordError(e)) return t('auth.pwShort');
+  if(/different from the old/i.test(msg) || code === 'same_password') return t('auth.newPwSame');
+  if(/rate|seconds|too many/i.test(msg + ' ' + code)) return t(waitKey || 'auth.err.wait');
+  if(currentLang === 'en') return msg || t('auth.genericError');
+  if(isNetworkError(e)) return t('auth.googleOffline');
+  const known = [
+    [/invalid login credentials|invalid_credentials/i, 'auth.err.credentials'],
+    [/already (been )?registered|user_already_exists|email_exists/i, 'auth.err.exists'],
+    [/email not confirmed|email_not_confirmed/i, 'auth.err.unconfirmed'],
+    [/invalid.*email|email.*invalid|email_address_invalid/i, 'auth.err.email'],
+    [/signups? (not allowed|disabled)|signup_disabled/i, 'auth.err.signupOff'],
+    [/could not start the sign-in service/i, 'auth.err.noService']
+  ];
+  const hit = known.find(([re]) => re.test(msg + ' ' + code));
+  return t(hit ? hit[1] : 'auth.genericError');
+}
+
 function updateAuthSheetLabels(){
   const isSignUp = authMode === 'signup';
   const isReset = authMode === 'reset';
@@ -618,7 +641,7 @@ async function submitAuthForm(){
         // Where the confirmation email's link sends people once Supabase has
         // verified them — the installed Android app via its deep link, or the
         // live web app. See authRedirectUrl() below.
-        options: { emailRedirectTo: authRedirectUrl() }
+        options: { emailRedirectTo: authRedirectUrl(), data: { lang: currentLang } } // picks the email's language
       });
       if(error) throw error;
       closeSheets();
@@ -648,7 +671,7 @@ async function submitAuthForm(){
       showToast(t('auth.signedIn'));
     }
   } catch(e){
-    showAuthError(isWeakPasswordError(e) ? t('auth.pwShort') : (e.message || t('auth.genericError')));
+    showAuthError(authErrorText(e));
   } finally {
     btn.disabled = false;
     btn.textContent = originalLabel;
@@ -767,10 +790,7 @@ async function sendPasswordReset(email){
     if(error) throw error;
     showAuthInfo(t('auth.resetSent', {email}));
   } catch(e){
-    // Too many requests is the one error worth explaining; anything else
-    // shows Supabase's own message.
-    const msg = (e && e.message) || '';
-    showAuthError(/rate|seconds|too many/i.test(msg) ? t('auth.resetWait') : (msg || t('auth.genericError')));
+    showAuthError(authErrorText(e, 'auth.resetWait'));
   } finally {
     btn.disabled = false;
     btn.textContent = originalLabel;
@@ -810,9 +830,7 @@ async function submitNewPassword(){
     closeSheets();
     showToast(t('auth.newPwSaved'));
   } catch(e){
-    if(isWeakPasswordError(e)) return fail(t('auth.pwShort'));
-    const msg = (e && e.message) || '';
-    fail(/different from the old/i.test(msg) ? t('auth.newPwSame') : (msg || t('auth.genericError')));
+    fail(authErrorText(e));
   } finally {
     btn.disabled = false;
     btn.textContent = originalLabel;
@@ -1666,8 +1684,28 @@ async function syncLocalProfileToCloudImpl(){
 // edit made afterward silently stayed on that device only. No-ops (and no
 // toast) when signed out; failures are logged, not surfaced, since these
 // run silently after routine local saves.
+// The account emails (confirm, reset password) are written in the language saved on the account.
+let _langSaving = false;
+async function syncAccountLanguage(user){
+  if(_langSaving || navigator.onLine === false) return;
+  if(user && user.user_metadata && user.user_metadata.lang === currentLang) return;
+  _langSaving = true;
+  try{
+    const client = getSupabaseClient();
+    if(!user){
+      const { data } = await client.auth.getSession();
+      user = data && data.session && data.session.user;
+      if(!user || (user.user_metadata && user.user_metadata.lang === currentLang)) return;
+    }
+    const { error } = await client.auth.updateUser({ data: { lang: currentLang } });
+    if(error) console.warn('saving the language on the account failed', error.message);
+  }catch(e){ console.warn('saving the language on the account failed', e); }
+  finally{ _langSaving = false; }
+}
+
 async function syncProfileIfSignedIn(){
   if(!state.user) return;
+  syncAccountLanguage();
   const result = await syncLocalProfileToCloud();
   if(!result.ok) console.error('background profile sync failed', result.message);
   // Keep the public friends card (name + small photo) in step — see friends.js.
@@ -1687,24 +1725,24 @@ async function manualSyncProfile(){
     await resolveProfileSyncOnSignIn();
     const boatsResult = await resolveBoatsSyncOnSignIn();
     if(!boatsResult.ok){
-      showToast(t('acct.syncFailed', {msg: boatsResult.message}));
+      showToast(t('acct.syncFailed', {msg: currentLang === 'en' ? boatsResult.message : t('auth.genericError')}));
       return;
     }
     const crewResult = await resolveCrewSyncOnSignIn();
     if(!crewResult.ok){
-      showToast(t('acct.syncFailed', {msg: crewResult.message}));
+      showToast(t('acct.syncFailed', {msg: currentLang === 'en' ? crewResult.message : t('auth.genericError')}));
       return;
     }
     const tripsResult = await resolveTripsSyncOnSignIn();
     if(!tripsResult.ok){
-      showToast(t('acct.syncFailed', {msg: tripsResult.message}));
+      showToast(t('acct.syncFailed', {msg: currentLang === 'en' ? tripsResult.message : t('auth.genericError')}));
       return;
     }
     const noticeboardResult = await resolveNoticeboardSyncOnSignIn();
     if(noticeboardResult.ok){
       showToast(t('acct.synced'));
     } else {
-      showToast(t('acct.syncFailed', {msg: noticeboardResult.message}));
+      showToast(t('acct.syncFailed', {msg: currentLang === 'en' ? noticeboardResult.message : t('auth.genericError')}));
     }
   }catch(e){
     console.error('manual sync failed', e);

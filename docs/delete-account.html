@@ -27,12 +27,16 @@
   h2 span{font-size:13px;color:#17758F;}
   p,li{font-size:14.5px;line-height:1.6;color:#142B44;}
   p{margin:0 0 12px;}
-  ol,ul{margin:0 0 12px;padding-left:20px;}
+  ol,ul{margin:0 0 12px;padding-inline-start:20px;}
   li{margin-bottom:6px;}
   .card{padding:12px 14px;background:#fff;border:1px solid #DAE4EA;border-radius:12px;margin-bottom:10px;}
   .card b{display:block;font-size:14px;margin-bottom:3px;}
   .card div{font-size:13.5px;line-height:1.55;color:#4F6B80;}
   .btn{display:inline-block;padding:12px 18px;border-radius:999px;background:#E8735A;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;}
+  .lang{display:flex;flex-direction:column;flex-grow:1;}
+  .lang[hidden]{display:none;}
+  .langbar{background:#16324F;text-align:end;padding:12px 16px 0;}
+  .langbar button{font:inherit;font-size:13px;font-weight:600;color:#fff;background:transparent;border:1px solid #BFD3E2;border-radius:999px;padding:6px 14px;cursor:pointer;}
   .foot{padding:20px;border-top:1px solid #DAE4EA;font-size:12.5px;line-height:1.6;color:#4F6B80;text-align:center;}
   @media (min-width:760px){ body{padding:24px 0;} .page{border-radius:22px;overflow:hidden;box-shadow:0 10px 30px -12px rgba(20,43,68,.25);} }
 </style>
@@ -42,10 +46,12 @@
      Hosted on GitHub Pages: https://petejackson141.github.io/nimosail/delete-account.html
      Must stay reachable without the app. To update: edit, change the date, push. -->
 <div class="page">
+<div class="langbar"><button type="button" id="langBtn" hidden></button></div>
+<div class="lang lang-en" lang="en" dir="ltr">
   <div class="head">
     <div class="brand"><img src="images/icon-192.png" alt="NimoSail logo"><div>NimoSail</div></div>
     <h1>Delete your account</h1>
-    <div class="sub">NimoSail, by Pete Jackson · Last updated 18 November 2026</div>
+    <div class="sub">NimoSail, by Pete Jackson · Last updated 29 December 2026</div>
   </div>
 
   <div class="body">
@@ -109,5 +115,93 @@
   <div style="flex-grow:1"></div>
   <div class="foot">© 2026 Pete Jackson · NimoSail · <a href="privacy.html">Privacy Policy</a><br>Questions? <a href="mailto:support@nimosail.app">support@nimosail.app</a></div>
 </div>
+<div class="lang lang-he" lang="he" dir="rtl" hidden>
+  <div class="head">
+    <div class="brand"><img src="images/icon-192.png" alt="הלוגו של NimoSail"><div>NimoSail</div></div>
+    <h1>מחיקת החשבון</h1>
+    <div class="sub">NimoSail, מאת Pete Jackson · עודכן לאחרונה: 29 בדצמבר 2026</div>
+  </div>
+
+  <div class="body">
+    <div class="short">
+      <b>בקצרה:</b> אפשר למחוק את חשבון NimoSail ואת כל הנתונים שבו בכל עת: מתוך האפליקציה, מגרסת האינטרנט או בפנייה אלינו באימייל. המחיקה היא לצמיתות ולא ניתן לבטל אותה. אפשר גם למחוק הפלגות, תמונות ונתונים אחרים ולהשאיר את החשבון (סעיף 05).
+    </div>
+
+    <section>
+      <h2><span>01</span>באפליקציה (הדרך המהירה)</h2>
+      <ol>
+        <li>פתחו את NimoSail והיכנסו לחשבון.</li>
+        <li>היכנסו אל <b>הגדרות ← חשבון ← מחיקת חשבון</b>.</li>
+        <li>בחרו אם לשמור עותק של ההפלגות בטלפון, הקלידו <b dir="ltr">DELETE</b> והקישו על <b>מחיקת החשבון שלי</b>.</li>
+      </ol>
+      <p>החשבון והנתונים שבו נמחקים מהשרתים שלנו מיד.</p>
+    </section>
+
+    <section>
+      <h2><span>02</span>בלי האפליקציה</h2>
+      <p><b>באינטרנט:</b> פתחו את גרסת האינטרנט של NimoSail, היכנסו עם אותם אימייל וסיסמה ופעלו לפי אותם שלבים (הגדרות ← חשבון ← מחיקת חשבון).</p>
+      <p><a class="btn" href="./">פתיחת NimoSail באינטרנט</a></p>
+      <p><b>באימייל:</b> אם אינכם מצליחים להיכנס, שלחו הודעה אל <a href="mailto:support@nimosail.app?subject=Delete%20my%20NimoSail%20account"><span dir="ltr">support@nimosail.app</span></a> מהכתובת שאיתה נרשמתם, עם הנושא <b dir="ltr">"Delete my account"</b>. נוודא שהבקשה נשלחה מאותה כתובת, נמחק את החשבון בתוך 30 יום ונשיב לאישור.</p>
+    </section>
+
+    <section>
+      <h2><span>03</span>מה נמחק</h2>
+      <div class="card"><b>החשבון</b><div>כתובת האימייל, הסיסמה ופרטי הכניסה.</div></div>
+      <div class="card"><b>הפרופיל</b><div>שם, שם משתמש, תמונות, פרטי קשר ותיאור אישי.</div></div>
+      <div class="card"><b>ההפלגות</b><div>מסלולי GPS, הערות, מזג אוויר, תמונות וכל שאר הפרטים, וגם הפלגות ששלחתם לחברים והם עדיין לא הוסיפו.</div></div>
+      <div class="card"><b>כלי שיט, צוות ותוכניות</b><div>הצי שלכם, רשומות אנשי הצוות והתוכניות בלוח המודעות.</div></div>
+      <div class="card"><b>חברים</b><div>קשרי החברות, בקשות החברות והשייטים שחסמתם.</div></div>
+      <div class="card"><b>הודעות אלינו</b><div>כל מה ששלחתם דרך "צרו קשר", כולל דיווחים.</div></div>
+      <div class="card"><b>דוחות שגיאה</b><div>דוחות טכניים שהאפליקציה שלחה כשמשהו השתבש.</div></div>
+    </section>
+
+    <section>
+      <h2><span>04</span>מה נשמר</h2>
+      <ul>
+        <li><b>שום דבר משלכם בשרתים שלנו.</b> אחרי מחיקת החשבון לא נשמרים אצלנו נתונים שלכם, מלבד דיווחים ששייטים אחרים שלחו לנו עליכם (ראו בהמשך).</li>
+        <li><b>הפלגות שחבר כבר הוסיף ליומן שלו</b> שייכות לאותו חבר, ולכן הן נשארות בחשבון שלו.</li>
+        <li><b>עותקים בטלפון</b> נשארים בו אם בחרתם לשמור אותם, עד שתמחקו אותם או תשתמשו בהגדרות ← איפוס נתוני האפליקציה.</li>
+        <li><b>דיווחים ששייטים אחרים שלחו לנו עליכם</b> הם הודעות שלהם אלינו, ולכן הם נשמרים עד 12 חודשים, כמו הודעות אחרות, ואז נמחקים.</li>
+      </ul>
+    </section>
+    <section>
+      <h2><span>05</span>מחיקת חלק מהנתונים בלי למחוק את החשבון</h2>
+      <p>לא חייבים למחוק את החשבון כדי למחוק חלק מהנתונים. באפליקציה:</p>
+      <ul>
+        <li><b>הפלגה:</b> פתחו אותה, הקישו על <b>עריכה</b>, אחר כך על <b>מחיקת הרישום</b> ואשרו. המסלול, ההערות, מזג האוויר והתמונות שלה נמחקים איתה.</li>
+        <li><b>תמונה:</b> פתחו את התמונה והקישו על <b>מחיקה</b>.</li>
+        <li><b>כלי שיט או איש צוות:</b> במסך <b>צי</b> או <b>צוות</b>, הקישו על הרשומה ואז על <b>הסרת כלי שיט</b> או <b>הסרה</b>.</li>
+        <li><b>תוכנית:</b> ב<b>לוח מודעות</b>, פתחו את התוכנית והקישו על <b>מחיקה</b>.</li>
+        <li><b>פרטי פרופיל:</b> ב<b>פרופיל</b>, הקישו על <b>עריכה</b>, מחקו את הפרטים או הסירו את התמונה ושמרו.</li>
+        <li><b>חבר:</b> פתחו את הדף שלו והקישו על <b>הסר חבר</b>.</li>
+      </ul>
+      <p>כל פריט נמחק מהטלפון ומהשרתים שלנו מיד. נשאר רק סימון קטן עם מזהה הפריט ותאריך המחיקה, כדי שגם שאר המכשירים שלכם ידעו להסיר אותו. אין בו שום תוכן שלכם. תמונות נמחקות מאחסון התמונות שלנו.</p>
+      <p><b>כל דבר אחר</b>, כמו הודעות ששלחתם דרך "צרו קשר" או דוחות השגיאה של האפליקציה: שלחו הודעה אל <a href="mailto:support@nimosail.app?subject=Delete%20some%20of%20my%20NimoSail%20data"><span dir="ltr">support@nimosail.app</span></a> מהכתובת שאיתה נרשמתם, עם הנושא <b dir="ltr">"Delete some of my data"</b>, וכתבו מה תרצו למחוק. נמחק בתוך 30 יום ונשיב לאישור.</p>
+    </section>
+  </div>
+
+  <div style="flex-grow:1"></div>
+  <div class="foot">© 2026 Pete Jackson · NimoSail · <a href="privacy.html">מדיניות פרטיות (באנגלית)</a><br>שאלות? <a href="mailto:support@nimosail.app" dir="ltr">support@nimosail.app</a></div>
+</div>
+</div>
+<script>
+  // English or Hebrew: ?lang=he|en wins, otherwise the phone or browser language.
+  (function(){
+    var btn = document.getElementById('langBtn');
+    var meta = { en: 'Delete your account · NimoSail', he: 'מחיקת החשבון · NimoSail' };
+    function show(l){
+      document.querySelectorAll('.lang').forEach(function(el){ el.hidden = el.lang !== l; });
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
+      document.title = meta[l];
+      btn.textContent = l === 'he' ? 'English' : 'עברית';
+      btn.onclick = function(){ show(l === 'he' ? 'en' : 'he'); };
+    }
+    var q = new URLSearchParams(location.search).get('lang');
+    var nav = (navigator.language || '').toLowerCase();
+    btn.hidden = false;
+    show(q === 'he' || q === 'en' ? q : /^(he|iw)/.test(nav) ? 'he' : 'en');
+  })();
+</script>
 </body>
 </html>

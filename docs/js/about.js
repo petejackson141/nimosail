@@ -47,9 +47,8 @@ const PLAY_STORE_URL   = 'https://play.google.com/store/apps/details?id=com.nimo
    - version is also how a phone remembers what it has shown, so each release needs
      its own. Changing it later makes the pop-up appear again.
    - No entry for a release (small fixes only) = no pop-up.
-   - The items are always in English, whatever language the app is in (decided 26.12.2026:
-     translating them for every release isn't realistic). Only the pop-up's title and
-     buttons are translated, once, in i18n.js.
+   - Every item is written twice: items (English) and itemsHe (Hebrew), in the same
+     order. Decided 29.12.2026. An entry without itemsHe shows in English.
    The entries from before the launch are kept in the App Bible. */
 const WHATS_NEW = [
   { version: '28.12.2026',
@@ -60,16 +59,26 @@ const WHATS_NEW = [
       'Top speed is more accurate: a GPS wobble no longer makes it too high.',
       'Once you\'re signed in, the app opens with no signal, however long you\'ve been at sea.',
       'When you share a sail\'s PDF, your crew message is copied too, ready to paste into WhatsApp.'
+    ],
+    itemsHe: [
+      'NimoSail זמינה עכשיו גם בעברית. אפשר לבחור שפה בהגדרות.',
+      'ב־Android אפשר עכשיו להיכנס עם חשבון Google.',
+      'קל יותר לקרוא ולהשתמש: טקסט ברור יותר, כפתורים גדולים יותר ותמיכה טובה יותר בטקסט מוגדל ובקוראי מסך.',
+      'מהירות השיא מדויקת יותר: קפיצות בקליטת ה־GPS כבר לא מנפחות אותה.',
+      'אחרי שנכנסתם לחשבון, האפליקציה נפתחת גם בלי קליטה, לא משנה כמה זמן אתם בים.',
+      'כשמשתפים PDF של הפלגה, גם ההודעה לצוות מועתקת, מוכנה להדבקה ב־WhatsApp.'
     ] }
 ];
 const WHATS_NEW_POPUP_MAX = 4;
 const WHATS_NEW_SEEN_KEY = 'whats-new-seen'; // the version of the last entry this phone has shown
 
-// One entry as a bullet list. Marked as English, so it reads left to right on a Hebrew
-// screen and a screen reader uses an English voice for it.
+// One entry as a bullet list, in the app's language. lang and dir are set on the list so
+// that an English list reads left to right and a screen reader uses the right voice.
 function whatsNewListHtml(entry, max){
-  const items = max ? entry.items.slice(0, max) : entry.items;
-  return `<ul lang="en" dir="ltr">${items.map(i => `<li>${_esc(i)}</li>`).join('')}</ul>`;
+  const he = currentLang === 'he' && !!entry.itemsHe;
+  const all = he ? entry.itemsHe : entry.items;
+  const items = max ? all.slice(0, max) : all;
+  return `<ul lang="${he ? 'he' : 'en'}" dir="${he ? 'rtl' : 'ltr'}">${items.map(i => `<li>${_esc(i)}</li>`).join('')}</ul>`;
 }
 
 // boot() calls this before the pop-up can appear. Someone who has only just installed

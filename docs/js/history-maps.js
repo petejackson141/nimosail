@@ -10,7 +10,7 @@ function renderHistory(){
   const q = (document.getElementById('historySearch').value||'').toLowerCase();
   let list = state.tripIndex.filter(trip=>{
     const boat = state.boats.find(b=>b.id===trip.boatId);
-    const hay = (trip.title+' '+(trip.notes||'')+' '+(trip.place||'')+' '+(boat?boat.name:'')).toLowerCase();
+    const hay = (tripName(trip.title)+' '+trip.title+' '+(trip.notes||'')+' '+(trip.place||'')+' '+(boat?boat.name:'')).toLowerCase();
     if(q && !hay.includes(q)) return false;
     if(historyFilter==='recent'){ const days=(Date.now()-new Date(trip.date))/86400000; if(days>30) return false; }
     if(historyFilter==='photos' && !trip.hasPhotos) return false;
@@ -42,7 +42,7 @@ function renderHistory(){
           </div>`
         : `<div class="trip-cover placeholder" data-thumb="${safeId(trip.id)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18l9-15 9 15z"/></svg></div>`}
       <div class="trip-body">
-        <div class="trip-title">${escapeHtml(trip.title)}</div>
+        <div class="trip-title">${escapeHtml(tripName(trip.title))}</div>
         <div class="trip-meta">${trip.coverPhoto ? '' : `<span>📅 ${dateStr}</span>`}${trip.place && !trip.coverPhoto ? `<span>📍 ${bdi(escapeHtml(trip.place))}</span>` : ''}<span>⏱ ${dur}</span></div>
         <div class="trip-meta"><span>📏 <b>${bdi(fmtDistance(trip.distanceNm||0))}</b></span><span>⚓ ${t('common.avgShort')} <b>${bdi(fmtSpeed(trip.avgSpeed||0))}</b></span></div>
       </div>
@@ -182,7 +182,7 @@ async function renderGallery(){
     const d = new Date(trip.date);
     const dateStr = d.toLocaleDateString(currentLocale(),{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     return `<div class="gallery-date-group">
-      <div class="gallery-date-heading">${bdi(dateStr)}${trip.title?`<span class="gallery-date-sub"> · ${bdi(escapeHtml(trip.title))}</span>`:''}</div>
+      <div class="gallery-date-heading">${bdi(dateStr)}${trip.title?`<span class="gallery-date-sub"> · ${bdi(escapeHtml(tripName(trip.title)))}</span>`:''}</div>
       <div class="gallery-photo-grid">${trip.photos.map((p,pi)=>
         `<button type="button" class="gallery-photo-cell" onclick="openGalleryPhotoLightbox('${safeId(trip.id)}',${pi})" aria-label="${t('a11y.photo', {n: pi+1})}"><img src="${safeSrc(p)}" alt="" loading="lazy"></button>`
       ).join('')}</div>
@@ -223,7 +223,7 @@ async function openTripDetail(id, from, friendView){
   document.getElementById('detailEditBtn').style.display = friendView ? 'none' : '';
   document.getElementById('detailDeleteBtn').style.display = friendView ? 'none' : '';
   const boat = friendView ? (trip.boatName ? {name: trip.boatName} : null) : (state.boats.find(b=>b.id===trip.boatId) || (trip.boatName ? {name: trip.boatName} : null));
-  document.getElementById('detailTitle').textContent = trip.title||t('detail.tripFallback');
+  document.getElementById('detailTitle').textContent = tripName(trip.title)||t('detail.tripFallback');
   // A sail a friend sent (share.js) carries skipper and crew as plain names
   const tripCrew = friendView ? [] : trip.receivedFrom ? (trip.sharedCrew||[]).map(n=>({name:n, photo:''})) : (trip.crewIds||[]).map(cid=>crewMemberById(cid)).filter(Boolean);
   const crewNames = tripCrew.map(c=>c.name); // still used by shareTrip()'s plain-text summary
@@ -1152,7 +1152,7 @@ function buildPortholeSvg(path, live, sys, boxW, boxH){
   const maxBarNm = (w*0.346) * nmPerPx; // keep the bar comfortably inside the box (scales with box width)
   const barValue = isMetric ? niceScaleValue(maxBarNm*NM_TO_KM)/NM_TO_KM : niceScaleValue(maxBarNm);
   const barPx = barValue / nmPerPx;
-  const barLabel = isMetric ? (barValue*NM_TO_KM).toFixed(barValue*NM_TO_KM<1?2:0)+' km' : barValue.toFixed(barValue<1?2:0)+' NM';
+  const barLabel = isMetric ? (barValue*NM_TO_KM).toFixed(barValue*NM_TO_KM<1?2:0)+' '+t('unit.km') : barValue.toFixed(barValue<1?2:0)+' '+t('unit.nm');
   const barX0 = w/2 - barPx/2, barY = h - 38;
 
   return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
@@ -1224,11 +1224,11 @@ async function deleteTripById(deletedId){
 function shareTrip(id){
   const trip = window._detailTrip;
   const text = t('share.tripSummary', {
-    title: trip.title, date: new Date(trip.date).toLocaleDateString(currentLocale()),
+    title: tripName(trip.title), date: new Date(trip.date).toLocaleDateString(currentLocale()),
     distance: fmtDistance(trip.distanceNm||0), duration: fmtDuration(trip.elapsedSeconds), avgSpeed: fmtSpeed(trip.avgSpeed||0)
   });
   if(navigator.share){
-    navigator.share({ title: trip.title, text }).catch(()=>{});
+    navigator.share({ title: tripName(trip.title), text }).catch(()=>{});
   } else {
     navigator.clipboard?.writeText(text);
     showToast(t('toast.copiedSummary'));

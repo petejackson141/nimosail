@@ -112,7 +112,7 @@ function tripPdfData(trip){
   return {
     trip, boat, crew, photos, cond, stats, hasTrack,
     wxCredit: cond.length>0 && wxDepartureFromService(trip), // sail-weather.js
-    title: trip.title || t('pdf.sailLogFallback'),
+    title: tripName(trip.title) || t('pdf.sailLogFallback'),
     place: trip.place || '',
     notes: tpNoteChunks(trip.notes),
     notesLen: (trip.notes||'').length,
@@ -426,7 +426,7 @@ function tpMapSvg(path, w, h, pal){
   const barPx = (metric ? nice/NM_TO_KM : nice)/nmPerPx, bx = 16, by = h-20;
   const seg = barPx/4; let bar = '';
   for(let i=0;i<4;i++) bar += `<rect x="${(bx+i*seg).toFixed(1)}" y="${by}" width="${seg.toFixed(1)}" height="5" fill="${i%2?'#fff':pal.frame}" stroke="${pal.frame}" stroke-width=".8"/>`;
-  const barLabel = `${nice} ${metric?'km':'NM'}`;
+  const barLabel = `${nice} ${t(metric?'unit.km':'unit.nm')}`;
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" direction="ltr" style="display:block;direction:ltr">
     <rect width="${w}" height="${h}" fill="${pal.water}"/>
     ${grid}
@@ -899,9 +899,9 @@ async function generateAndShareTripPdf(){
         doc.link((c.left-p.left)*k, (c.top-p.top)*k, c.width*k, c.height*k, { url: WX_CREDIT_URL });
       }
     }
-    doc.setProperties({ title: trip.title || 'Sail Log', subject: tpLogNumber(trip), creator: 'NimoSail' });
+    doc.setProperties({ title: tripName(trip.title) || t('pdf.sailLogFallback'), subject: tpLogNumber(trip), creator: 'NimoSail' });
     const fileName = (trip.title||'sail-log').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase() + '.pdf';
-    await shareOrDownloadFile(doc.output('blob'), fileName || 'sail-log.pdf', 'application/pdf', trip.title||'Sail Log', null, window._pdfShareText || null);
+    await shareOrDownloadFile(doc.output('blob'), fileName || 'sail-log.pdf', 'application/pdf', tripName(trip.title)||t('pdf.sailLogFallback'), null, window._pdfShareText || null);
     closeSheets();
   }catch(e){
     if(e && e.name==='AbortError'){ /* user cancelled the native share sheet */ }

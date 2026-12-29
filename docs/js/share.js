@@ -49,8 +49,8 @@ function crewShareMessage(trip){
   (trip.crewIds||[]).filter(id=>id !== SKIPPER_SELF_ID).forEach(id=>{ const c = crewMemberById(id); if(c) names.push(c.name); });
   const date = new Date(trip.date).toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'});
   return names.length
-    ? t('share.crewMessage', {title: trip.title, date, names: names.join(', ')})
-    : t('share.crewMessageNoNames', {title: trip.title, date});
+    ? t('share.crewMessage', {title: tripName(trip.title), date, names: names.join(', ')})
+    : t('share.crewMessageNoNames', {title: tripName(trip.title), date});
 }
 // Opens the normal PDF preview; generateAndShareTripPdf (trip-pdf.js) picks up
 // the message and hands it to the share sheet with the file.
@@ -74,11 +74,11 @@ function tripToGpx(trip){
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="NimoSail" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
-    <name>${gpxEscape(trip.title)}</name>
+    <name>${gpxEscape(tripName(trip.title))}</name>
     <time>${new Date(trip.date).toISOString()}</time>
   </metadata>
   <trk>
-    <name>${gpxEscape(trip.title)}</name>
+    <name>${gpxEscape(tripName(trip.title))}</name>
     <desc>${gpxEscape([trip.place, fmtDistance(trip.distanceNm||0), fmtDuration(trip.elapsedSeconds)].filter(Boolean).join(' · '))}</desc>
     <trkseg>
 ${pts}
@@ -94,7 +94,7 @@ async function shareTripGpx(){
   const name = (trip.title||'sail').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase() || 'sail';
   try{
     await shareOrDownloadFile(new Blob([tripToGpx(trip)], {type:'application/gpx+xml'}), name + '.gpx',
-      'application/gpx+xml', trip.title || 'Sail', 'share.gpxDownloaded');
+      'application/gpx+xml', tripName(trip.title) || t('share.sailTitle'), 'share.gpxDownloaded');
   }catch(e){
     if(!(e && e.name==='AbortError')){ console.error('GPX share failed', e); showToast(t('share.failed')); }
   }
@@ -129,7 +129,7 @@ async function sendSailToFriend(userId){
   const trip = window._detailTrip;
   if(!trip || !state.user) return;
   const p = personById(userId);
-  if(!(await showConfirm(t('share.sendConfirm', {name: personName(p), title: trip.title}), {title: t('share.friendTitle'), okLabel: t('share.send'), icon:'check'}))) return;
+  if(!(await showConfirm(t('share.sendConfirm', {name: personName(p), title: tripName(trip.title)}), {title: t('share.friendTitle'), okLabel: t('share.send'), icon:'check'}))) return;
   try{
     // The friend can only open the photos if they're in the cloud, so make sure they are first
     try{ await offloadTripPhotos(trip); }catch(e){}
@@ -195,7 +195,7 @@ async function announceNewIncomingSails(){
   rememberSharesSeen(fresh.map(s=>s.id));
   const first = fresh[0], name = first.sender_name || t('default.sailorName');
   const body = fresh.length === 1
-    ? t('share.popupOne', {name, title: (first.data && first.data.title) || ''})
+    ? t('share.popupOne', {name, title: tripName(first.data && first.data.title)})
     : t('share.popupMany', {n: fresh.length});
   const show = await showConfirm(body, { title: t('share.popupTitle'), okLabel: t('share.popupShow'), cancelLabel: t('share.popupLater'), icon:'check' });
   announceNewIncomingSails._open = false;
@@ -215,7 +215,7 @@ async function notifyIncomingSails(list){
   await LN.schedule({ notifications: [{
     id: (Date.now() % 2000000000) | 0,
     title: t('share.popupTitle'),
-    body: list.length === 1 ? t('share.popupOne', {name: first.sender_name || t('default.sailorName'), title: (first.data && first.data.title) || ''}) : t('share.popupMany', {n: list.length}),
+    body: list.length === 1 ? t('share.popupOne', {name: first.sender_name || t('default.sailorName'), title: tripName(first.data && first.data.title)}) : t('share.popupMany', {n: list.length}),
     channelId: 'sail-shares', schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true },
     extra: { sailShare: true }
   }] });
@@ -244,7 +244,7 @@ function renderIncomingSails(){
     const date = d.date ? new Date(d.date).toLocaleDateString(currentLocale(), {day:'numeric', month:'short', year:'numeric'}) : '';
     return `<div class="incoming-sail">
       <div class="incoming-sail-txt"><b>${t('share.incomingTitle', {name: escapeHtml(s.sender_name || t('default.sailorName'))})}</b>
-        <span>${[bdi(escapeHtml(d.title || '')), bdi(date), d.distanceNm ? bdi(fmtDistance(d.distanceNm)) : ''].filter(Boolean).join(' · ')}</span>
+        <span>${[bdi(escapeHtml(tripName(d.title))), bdi(date), d.distanceNm ? bdi(fmtDistance(d.distanceNm)) : ''].filter(Boolean).join(' · ')}</span>
         ${typeof openReportSheet === 'function' ? `<button type="button" class="as-text incoming-sail-report" onclick="reportIncomingSail('${safeId(s.id)}')">${t('report.sailLink')}</button>` : ''}</div>
       <div class="incoming-sail-btns">
         <button class="btn btn-primary btn-sm" onclick="acceptIncomingSail('${safeId(s.id)}')">${t('share.add')}</button>

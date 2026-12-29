@@ -171,8 +171,8 @@ function certSealSvg(size, yearLabel, bottomText){
     <circle cx="${r}" cy="${r}" r="${r-33}" fill="${C.navy}"/>
     <circle cx="${r}" cy="${r}" r="${r-33}" fill="none" stroke="${C.goldLight}" stroke-width="1"/>
     ${ticks}
-    <text font-family="Georgia,'Times New Roman',serif" font-size="10.5" font-weight="700" letter-spacing="2.4" fill="${C.navyDeep}" text-anchor="middle"><textPath href="#certSealTop" startOffset="50%">NIMOSAIL LOGBOOK</textPath></text>
-    <text font-family="Georgia,'Times New Roman',serif" font-size="10.5" font-weight="700" letter-spacing="2.4" fill="${C.navyDeep}" text-anchor="middle" dy="8"><textPath href="#certSealBot" startOffset="50%">${bottomText||'SEA TIME RECORD'}</textPath></text>
+    <text font-family="Georgia,'Times New Roman',serif" font-size="10.5" font-weight="700" letter-spacing="2.4" fill="${C.navyDeep}" text-anchor="middle"><textPath href="#certSealTop" startOffset="50%">${t('cert.sealTop')}</textPath></text>
+    <text font-family="Georgia,'Times New Roman',serif" font-size="10.5" font-weight="700" letter-spacing="2.4" fill="${C.navyDeep}" text-anchor="middle" dy="8"><textPath href="#certSealBot" startOffset="50%">${bottomText||t('cert.sealRecord')}</textPath></text>
     <text x="${r-tr-2}" y="${r+3.5}" font-family="Georgia,serif" font-size="9" fill="${C.navyDeep}" text-anchor="middle">★</text>
     <text x="${r+tr+2}" y="${r+3.5}" font-family="Georgia,serif" font-size="9" fill="${C.navyDeep}" text-anchor="middle">★</text>
     <g transform="translate(${r-15} ${r-24}) scale(1.5)" fill="none" stroke="${C.gold}" stroke-width="1.5" stroke-linecap="round">
@@ -312,7 +312,7 @@ function buildCertificateHtml(d){
       </div>
 
       <div class="cert-seal-row">
-        <div class="cert-seal">${certSealSvg(150, yearLabel, gps ? 'GPS SEA TIME' : 'SAILING RECORD')}</div>
+        <div class="cert-seal">${certSealSvg(150, yearLabel, t(gps ? 'cert.sealGps' : 'cert.sealRecord'))}</div>
       </div>
     </div>
 

@@ -74,7 +74,7 @@ function renderProfileStats(){
   const secs = state.tripIndex.reduce((s,t)=>s+(t.elapsedSeconds||0),0);
   document.getElementById('profileStats').innerHTML = `<div class="stat-card stat-grid">
     <div class="cell"><div class="stat-label">${t('resume.totalSails')}</div><div class="stat-value">${state.tripIndex.length}</div></div>
-    <div class="cell"><div class="stat-label">${t('resume.totalDistance')}</div><div class="stat-value">${nm.toFixed(1)}<span class="stat-unit"> NM</span></div></div>
+    <div class="cell"><div class="stat-label">${t('resume.totalDistance')}</div><div class="stat-value">${nm.toFixed(1)}<span class="stat-unit"> ${t('unit.nm')}</span></div></div>
     <div class="cell"><div class="stat-label">${t('resume.timeAtSea')}</div><div class="stat-value">${durationStat(secs)}</div></div>
     <div class="cell"><div class="stat-label">${t('profile.boatsSailed')}</div><div class="stat-value">${state.boats.length}</div></div>
   </div>`;
@@ -121,7 +121,7 @@ function sailPostHtml(tr, avatar, who){
   if(tr.avgSpeed) chips.push('💨 ' + bdi(fmtSpeed(tr.avgSpeed)));
   return `<div class="post-card" role="button" tabindex="0" onclick="openTripDetail('${safeId(tr.id)}','profile')">
     <div class="post-head"><img src="${safeSrc(avatar)}" alt=""><div class="post-who"><div class="post-name">${who}</div><div class="post-when">${dateStr}</div></div><span class="post-badge sail">⛵ ${t('profile.postSail')}</span></div>
-    <div class="post-title">${escapeHtml(tr.title || t('detail.tripFallback'))}</div>
+    <div class="post-title">${escapeHtml(tripName(tr.title) || t('detail.tripFallback'))}</div>
     ${meta ? `<div class="post-meta">${meta}</div>` : ''}
     ${tr.notes ? `<div class="post-text">${escapeHtml(tr.notes)}</div>` : ''}
     ${tr.coverPhoto ? `<img class="post-photo" src="${safeSrc(tr.coverPhoto)}" alt="">` : ''}
@@ -425,7 +425,7 @@ function renderResume(){
   const el = document.getElementById('resumeList');
   el.innerHTML = trips.length ? trips.map(trip=>`<div class="trip-card" role="button" tabindex="0" style="margin-top:12px;" onclick="openTripDetail('${safeId(trip.id)}')">
       <div class="trip-body">
-        <div class="trip-title">${escapeHtml(trip.title)}</div>
+        <div class="trip-title">${escapeHtml(tripName(trip.title))}</div>
         <div class="trip-meta"><span>📅 ${new Date(trip.date).toLocaleDateString(currentLocale())}</span><span>📏 ${bdi(fmtDistance(trip.distanceNm||0))}</span><span>⏱ ${fmtDuration(trip.elapsedSeconds)}</span></div>
       </div></div>`).join('')
     : `<p style="margin-top:10px;">${t('resume.emptyRange')}</p>`;

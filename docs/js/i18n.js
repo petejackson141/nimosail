@@ -666,6 +666,29 @@ const TRANSLATIONS = {
   'unit.minAbbr': 'm',
   'unit.metric': 'Metric (km/h / km)',
   'unit.nautical': 'Nautical (kts / NM)',
+  'unit.kts': 'kts',
+  'unit.nm': 'NM',
+  'unit.kmh': 'km/h',
+  'unit.km': 'km',
+  'trip.untitled': 'Untitled Sail',
+  'trip.aboard': 'Sail aboard {boat}',
+  'auth.err.wait': 'Please wait a minute and try again.',
+  'auth.err.credentials': 'Invalid login credentials',
+  'auth.err.exists': 'User already registered',
+  'auth.err.unconfirmed': 'Email not confirmed',
+  'auth.err.email': 'That email address is not valid.',
+  'auth.err.signupOff': 'New accounts are turned off at the moment.',
+  'auth.err.noService': 'Could not start the sign-in service. Please close the app completely and reopen it.',
+  'backup.failed': 'Backup failed: {msg}',
+  'backup.title': 'NimoSail backup',
+  'storage.banner': 'Storage isn\'t persisting on this device — entries will be lost on reload. Try opening this file from Chrome\'s Downloads page instead of a file manager app.',
+  'share.photoTitle': 'NimoSail Photo',
+  'share.sailTitle': 'Sail',
+  'notification.channelName': 'Journey recording',
+  'notification.channelDesc': 'Shown while NimoSail is recording a journey',
+  'cert.sealTop': 'NIMOSAIL LOGBOOK',
+  'cert.sealGps': 'GPS SEA TIME',
+  'cert.sealRecord': 'SAILING RECORD',
   'active.manualDistanceLabel': 'Distance covered — {unit} (manual entry, GPS unavailable)',
   'active.distanceUnitLabel': 'Distance ({unit})',
   'active.avgSpeedUnitLabel': 'Avg Speed ({unit})',
@@ -1144,12 +1167,35 @@ const TRANSLATIONS = {
   'mapStyle.custom': 'מותאם אישית',
   'toast.tripDeleted': 'ההפלגה נמחקה',
   'toast.tripLoadFail': 'לא ניתן היה לטעון את ההפלגה הזו',
-  'toast.unitsMetric': 'יחידות ברירת מחדל: מטרי (קמ"ש, ק"מ)',
+  'toast.unitsMetric': 'יחידות ברירת מחדל: מטרי (קמ״ש, ק״מ)',
   'toast.unitsNautical': 'יחידות ברירת מחדל: ימי (קשר, מייל ימי)',
   'unit.hourAbbr': 'שע׳',
-  'unit.metric': 'מטרי (קמ"ש / ק"מ)',
+  'unit.metric': 'מטרי (קמ״ש / ק״מ)',
   'unit.minAbbr': 'דק׳',
   'unit.nautical': 'ימי (קשר / מייל ימי)',
+  'unit.kts': 'קשר',
+  'unit.nm': 'מייל\u00A0ימי',
+  'unit.kmh': 'קמ״ש',
+  'unit.km': 'ק״מ',
+  'trip.untitled': 'הפלגה ללא שם',
+  'trip.aboard': 'הפלגה על {boat}',
+  'auth.err.wait': 'נא להמתין דקה ולנסות שוב.',
+  'auth.err.credentials': 'האימייל או הסיסמה שגויים.',
+  'auth.err.exists': 'כבר קיים חשבון עם כתובת האימייל הזו.',
+  'auth.err.unconfirmed': 'האימייל עדיין לא אושר. פתחו את הקישור ששלחנו אליכם.',
+  'auth.err.email': 'כתובת האימייל אינה תקינה.',
+  'auth.err.signupOff': 'לא ניתן לפתוח חשבונות חדשים כרגע.',
+  'auth.err.noService': 'לא ניתן להפעיל את שירות הכניסה. סגרו את האפליקציה לגמרי ופתחו אותה שוב.',
+  'backup.failed': 'הגיבוי נכשל. נסו שוב.',
+  'backup.title': 'גיבוי NimoSail',
+  'storage.banner': 'המכשיר לא שומר את הנתונים, והרישומים יאבדו בטעינה מחדש. נסו לפתוח את הקובץ מדף ההורדות של Chrome ולא ממנהל הקבצים.',
+  'share.photoTitle': 'תמונה מ־NimoSail',
+  'share.sailTitle': 'הפלגה',
+  'notification.channelName': 'תיעוד הפלגה',
+  'notification.channelDesc': 'מוצגת בזמן ש־NimoSail מתעדת הפלגה',
+  'cert.sealTop': 'יומן NIMOSAIL',
+  'cert.sealGps': 'זמן בים GPS',
+  'cert.sealRecord': 'תיעוד הפלגות',
   // ---- Added 24.10.2026: newer phrases that had no Hebrew yet ----
   'action.delete': 'מחיקה',
   'action.setAsDefault': 'הגדרה כברירת מחדל',
@@ -1747,6 +1793,12 @@ function seaStateLabel(v){ return v ? (SEA_STATE_KEYS[v] ? t(SEA_STATE_KEYS[v]) 
 function compassLabel(v){ return v ? t('compass.'+v) : ''; }
 const SKY_KEYS = {'Clear / Sunny':'sky.clear','Partly Cloudy':'sky.partlyCloudy','Cloudy':'sky.cloudy','Fog':'sky.fog','Rain':'sky.rain','Thunderstorm':'sky.thunderstorm','Snow':'sky.snow'};
 const SKY_ICONS = {'Clear / Sunny':'☀️','Partly Cloudy':'⛅','Cloudy':'☁️','Fog':'🌫️','Rain':'🌧️','Thunderstorm':'⛈️','Snow':'❄️'};
+// Sails saved without a typed title carry an English automatic one; show it in the app's language.
+function tripName(title){
+  if(title === 'Untitled Sail') return t('trip.untitled');
+  const m = /^Sail aboard (.+)$/.exec(title || '');
+  return m ? t('trip.aboard', {boat: m[1]}) : (title || '');
+}
 function skyLabel(v){ return v ? (SKY_KEYS[v] ? t(SKY_KEYS[v]) : v) : ''; }
 function skyIcon(v){ return v ? (SKY_ICONS[v] || '') : ''; }
 // Walks every element tagged with data-i18n / data-i18n-ph / data-i18n-title

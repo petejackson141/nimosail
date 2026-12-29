@@ -381,7 +381,7 @@ function reelSceneOpen(ctx, r, t, d){
   reelLogo(ctx, a.logo, REEL_W/2, 210, 78);
   reelText(ctx, 'NIMOSAIL', REEL_W/2, 360, "700 34px 'Space Grotesk', sans-serif", RC.white, 'center', 12);
   const off = (1-k)*40;
-  const w = reelWrap(ctx, (trip.title||'').toUpperCase(), REEL_W - 140, 104, "900 {s}px 'Playfair Display', Georgia, serif");
+  const w = reelWrap(ctx, tripName(trip.title).toUpperCase(), REEL_W - 140, 104, "900 {s}px 'Playfair Display', Georgia, serif");
   const lh = w.size*1.08, top = REEL_H - 700 - (w.lines.length-1)*lh + off;
   w.lines.forEach((ln, i)=> reelText(ctx, ln, REEL_W/2, top + i*lh, `900 ${w.size}px 'Playfair Display', Georgia, serif`, RC.white));
   ctx.fillStyle = RC.gold; ctx.fillRect(REEL_W/2 - 70, top + (w.lines.length-1)*lh + 46, 140, 4);
@@ -525,7 +525,7 @@ function reelSceneMain(ctx, r, tt, d){  // (tt, not t: t() is the translation fu
   reelStats(ctx, trip, k, 1340);
 }
 function reelShortTitle(trip){
-  const s = trip.title || '';
+  const s = tripName(trip.title);
   return s.length > 30 ? s.slice(0, 29)+'…' : s;
 }
 
@@ -626,7 +626,7 @@ function reelYachtOpen(ctx, r, tt, d){
   // titles slide up and fade in under the photo
   ctx.save(); ctx.globalAlpha *= k;
   const off = (1-k)*30;
-  const { line1, line2 } = yachtSplitTitle(trip.title || '');
+  const { line1, line2 } = yachtSplitTitle(tripName(trip.title));
   const lines = [line1, line2].filter(Boolean);
   // one font size for both lines, shrunk until the longer line fits
   let size = 80;
@@ -762,7 +762,7 @@ function reelMemoryOpen(ctx, r, tt, d){
   reelText(ctx, wd, bx + bw/2, by + 46, "700 21px 'Space Grotesk', sans-serif", RM.coral, 'center', 5);
   reelText(ctx, dm, bx + bw/2, by + 90, "400 30px 'Libre Baskerville', Georgia, serif", RM.navy);
   // titles: handwritten lead + bold main, heart rule, place
-  const { lead, main } = memorySplitTitle(trip.title || '');
+  const { lead, main } = memorySplitTitle(tripName(trip.title));
   const w = reelWrap(ctx, main, hw - 120, 92, "900 {s}px 'Playfair Display', Georgia, serif");
   const lh = w.size*1.06;
   const bottom = 1330 + off;                       // the place line; all clear of Instagram's caption
@@ -999,7 +999,7 @@ async function reelShare(){
   const r = _reel; if(!r || !r.blob) return;
   const name = (r.trip.title||'sail').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase() || 'sail';
   try{
-    await shareOrDownloadFile(r.blob, `${name}-reel.${r.ext}`, r.blob.type, r.trip.title || 'NimoSail', 'reel.downloaded');
+    await shareOrDownloadFile(r.blob, `${name}-reel.${r.ext}`, r.blob.type, tripName(r.trip.title) || 'NimoSail', 'reel.downloaded');
   }catch(e){
     if(!(e && e.name === 'AbortError')){ console.error('reel share failed', e); showToast(t('share.failed')); }
   }

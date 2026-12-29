@@ -101,6 +101,8 @@ public class SailTrackerPlugin extends Plugin {
         Intent intent = new Intent(getContext(), SailTrackerService.class);
         intent.putExtra("title", call.getString("title", "NimoSail"));
         intent.putExtra("text", call.getString("text", "Recording your journey"));
+        intent.putExtra("channelName", call.getString("channelName"));
+        intent.putExtra("channelDesc", call.getString("channelDesc"));
         intent.putExtra("intervalMs", (long) call.getInt("intervalMs", 1000));
         try {
             ContextCompat.startForegroundService(getContext(), intent);

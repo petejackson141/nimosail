@@ -1,0 +1,7 @@
+Email subjects for the Supabase dashboard (Authentication > Emails). Paste the whole line.
+
+Confirm signup:
+{{ if eq (printf "%v" .Data.lang) "he" }}אישור חשבון NimoSail{{ else }}Confirm your NimoSail account{{ end }}
+
+Reset password:
+{{ if eq (printf "%v" .Data.lang) "he" }}איפוס הסיסמה ל־NimoSail{{ else }}Reset your NimoSail password{{ end }}

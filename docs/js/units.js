@@ -9,11 +9,11 @@ let activeUnitSystem = 'nautical'; // session state for the log-entry screen, se
 function appUnitSystem(){ return state.profile.unitSystem || 'nautical'; }
 function fmtSpeed(kts, sys){
   sys = sys || appUnitSystem();
-  return sys==='metric' ? (kts*KT_TO_KMH).toFixed(1)+' km/h' : (kts||0).toFixed(1)+' kts';
+  return sys==='metric' ? (kts*KT_TO_KMH).toFixed(1)+' '+speedUnitLabel(sys) : (kts||0).toFixed(1)+' '+speedUnitLabel(sys);
 }
 function fmtDistance(nm, sys){
   sys = sys || appUnitSystem();
-  return sys==='metric' ? (nm*NM_TO_KM).toFixed(1)+' km' : (nm||0).toFixed(1)+' NM';
+  return sys==='metric' ? (nm*NM_TO_KM).toFixed(1)+' '+distUnitLabel(sys) : (nm||0).toFixed(1)+' '+distUnitLabel(sys);
 }
 // "12.6 km" -> "12.6<span class="stat-unit"> km</span>", so a stat box can show the
 // number big and the unit small (the same style as the Home page stats).
@@ -21,8 +21,8 @@ function statWithUnit(text){
   const i = text.lastIndexOf(' ');
   return i > 0 ? `${text.slice(0,i)}<span class="stat-unit"> ${text.slice(i+1)}</span>` : text;
 }
-function speedUnitLabel(sys){ return (sys||appUnitSystem())==='metric' ? 'km/h' : 'kts'; }
-function distUnitLabel(sys){ return (sys||appUnitSystem())==='metric' ? 'km' : 'NM'; }
+function speedUnitLabel(sys){ return t((sys||appUnitSystem())==='metric' ? 'unit.kmh' : 'unit.kts'); }
+function distUnitLabel(sys){ return t((sys||appUnitSystem())==='metric' ? 'unit.km' : 'unit.nm'); }
 
 // Wake locks are released automatically by the browser whenever the tab is hidden
 // and do NOT reacquire on their own — re-request it here so a live journey keeps

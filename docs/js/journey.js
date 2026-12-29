@@ -40,7 +40,7 @@ function renderLastSail(){
     <span class="nt-ls-pin" aria-hidden="true">📍</span>
     <div class="nt-ls-text">
       <div class="nt-ls-label">${t('home.lastSail')}</div>
-      <div class="nt-ls-title">${escapeHtml(last.title || t('detail.tripFallback'))}</div>
+      <div class="nt-ls-title">${escapeHtml(tripName(last.title) || t('detail.tripFallback'))}</div>
       <div class="nt-ls-meta">${meta}</div>
     </div>
     ${last.coverPhoto ? `<img class="nt-ls-thumb" src="${safeSrc(last.coverPhoto)}" alt="">` : ''}
@@ -57,7 +57,7 @@ function renderHomeStats(){
   // Two separate cards, not one merged box — see the Home mockup work this followed.
   el.innerHTML = `<div class="nt-stats">
     <div class="nt-stat-cell"><div class="nt-stat-label">${t('resume.totalSails')}</div><div class="nt-stat-value">${state.tripIndex.length}</div></div>
-    <div class="nt-stat-cell"><div class="nt-stat-label">${t('home.distanceLogged')}</div><div class="nt-stat-value">${nm.toFixed(1)}<span class="nt-stat-unit"> NM</span></div></div>
+    <div class="nt-stat-cell"><div class="nt-stat-label">${t('home.distanceLogged')}</div><div class="nt-stat-value">${nm.toFixed(1)}<span class="nt-stat-unit"> ${t('unit.nm')}</span></div></div>
   </div>`;
 }
 
@@ -92,7 +92,7 @@ async function openStartJourneySheet(){
    keeps the data model simple: one canonical unit, converted for display only. */
 function updateWindSpeedLabel(){
   const kts = parseFloat(document.getElementById('windSpeed').value)||0;
-  document.getElementById('windSpeedVal').textContent = (kts===0 ? '0 kts (Calm)' : fmtSpeed(kts, activeUnitSystem)).replace('kts', speedUnitLabel(activeUnitSystem));
+  document.getElementById('windSpeedVal').textContent = kts===0 ? `0 ${speedUnitLabel(activeUnitSystem)} (${t('sea.calm')})` : fmtSpeed(kts, activeUnitSystem);
 }
 function updateWaveHeightLabel(){
   const v = parseFloat(document.getElementById('waveHeight').value).toFixed(1);
@@ -841,7 +841,7 @@ async function startSailTracker(){
     }
     // Safe to call when it's already running (e.g. the app was reopened
     // mid-journey): it just carries on recording.
-    await tracker.start({ title: t('notification.recordingTitle'), text: t('notification.recordingBody'), intervalMs: 1000 });
+    await tracker.start({ title: t('notification.recordingTitle'), text: t('notification.recordingBody'), channelName: t('notification.channelName'), channelDesc: t('notification.channelDesc'), intervalMs: 1000 });
     // Pick up anything recorded while the app was closed.
     drainSailTrackerFixes();
   }catch(e){

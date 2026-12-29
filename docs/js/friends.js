@@ -892,9 +892,9 @@ function friendStatsHtml(list){
   const longest = list.reduce((a,s)=>Math.max(a, Number(s.distanceNm)||0),0);
   return `<div class="stat-card stat-grid">
     <div class="cell"><div class="stat-label">${t('friends.statSails')}</div><div class="stat-value">${list.length}</div></div>
-    <div class="cell"><div class="stat-label">${t('friends.statDistance')}</div><div class="stat-value">${nm.toFixed(1)}<span class="stat-unit"> NM</span></div></div>
+    <div class="cell"><div class="stat-label">${t('friends.statDistance')}</div><div class="stat-value">${nm.toFixed(1)}<span class="stat-unit"> ${t('unit.nm')}</span></div></div>
     <div class="cell"><div class="stat-label">${t('friends.statTime')}</div><div class="stat-value">${durationStat(secs)}</div></div>
-    <div class="cell"><div class="stat-label">${t('friends.statLongest')}</div><div class="stat-value">${longest.toFixed(1)}<span class="stat-unit"> NM</span></div></div>
+    <div class="cell"><div class="stat-label">${t('friends.statLongest')}</div><div class="stat-value">${longest.toFixed(1)}<span class="stat-unit"> ${t('unit.nm')}</span></div></div>
   </div>`;
 }
 function friendPageBack(){ nav(friendPageFrom || 'friends'); }
@@ -988,7 +988,7 @@ function renderFriendPage(){
       s.place ? '📍 '+bdi(escapeHtml(s.place)) : '', bdi(fmtDistance(Number(s.distanceNm)||0))].filter(Boolean).join(' · ');
     return `<div class="row-card" role="button" tabindex="0" onclick="openFriendTrip('${safeId(s.id)}')">
       ${s.coverPhoto ? `<img class="row-photo" src="${safeSrc(s.coverPhoto)}" alt="">` : `<div class="row-photo fr-noimg">⛵</div>`}
-      <div class="row-info"><div class="name">${escapeHtml(s.title || t('detail.tripFallback'))}</div><div class="sub">${meta}</div></div>
+      <div class="row-info"><div class="name">${escapeHtml(tripName(s.title) || t('detail.tripFallback'))}</div><div class="sub">${meta}</div></div>
     </div>`;
   }).join('');
   // Laid out like your own Profile: cover + round photo, bio card, stats, then sails.

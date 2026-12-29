@@ -324,7 +324,7 @@ async function saveSailWeatherObs(){
 /* ---------- summary ---------- */
 function wxAngleDiff(a,b){ return ((b-a+540)%360)-180; } // signed, -180..180
 function wxSpd(kts){
-  return appUnitSystem()==='metric' ? Math.round(kts*KT_TO_KMH)+' km/h' : Math.round(kts)+' kts';
+  return appUnitSystem()==='metric' ? Math.round(kts*KT_TO_KMH)+' '+t('unit.kmh') : Math.round(kts)+' '+t('unit.kts');
 }
 function wxSpdVal(kts){ return appUnitSystem()==='metric' ? kts*KT_TO_KMH : kts; }
 function wxTime(ms){ return new Date(ms).toLocaleTimeString(currentLocale(), {hour:'numeric', minute:'2-digit'}); }

@@ -156,7 +156,7 @@ function showPersistentStorageError(){
     el = document.createElement('div');
     el.id = 'storageErrorBanner';
     el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--coral);color:#fff;font-size:12.5px;font-weight:600;text-align:center;padding:10px 16px;';
-    el.textContent = "Storage isn't persisting on this device — entries will be lost on reload. Try opening this file from Chrome's Downloads page instead of a file manager/Drive share.";
+    el.textContent = typeof t === "function" ? t("storage.banner") : "Storage isn't persisting on this device — entries will be lost on reload. Try opening this file from Chrome's Downloads page instead of a file manager/Drive share.";
     document.body.appendChild(el);
   }
 }
@@ -196,7 +196,7 @@ async function backupToFile(){
     await _backupToFileInner();
   }catch(e){
     console.error('backup failed', e);
-    showToast('Backup failed: ' + (e && e.message || String(e)));
+    showToast(t('backup.failed'));
   }finally{
     _backupRunning = false;
   }
@@ -282,14 +282,14 @@ async function _backupToFileInner(){
         encoding: 'utf8'
       });
       if(window.Capacitor.Plugins.Share){
-        await window.Capacitor.Plugins.Share.share({ title: 'NimoSail backup', url: written.uri });
+        await window.Capacitor.Plugins.Share.share({ title: t('backup.title'), url: written.uri });
       }
       showToast(doneMsg);
     }catch(e){
       // Closing the share menu without picking anywhere isn't a failure.
       if(/cancel/i.test(e && e.message || '')){ showToast(t('toast.backupCancelled')); return; }
       console.error('native backup failed', e);
-      showToast('Backup failed: ' + (e.message || String(e)));
+      showToast(t('backup.failed'));
     }
     return;
   }

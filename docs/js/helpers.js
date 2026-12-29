@@ -51,7 +51,9 @@ function trackTopSpeedKt(path){
 function bdi(html){ return html ? `<bdi>${html}</bdi>` : ''; }
 function isolateLtr(txt){ return currentLang==='he' ? '\u2066' + txt + '\u2069' : txt; }
 function isolateUnits(txt){
-  return currentLang==='he' ? txt.replace(/[-−+]?\d[\d.,–]*\s?(?:kts|km\/h|NM|km|hPa|°C|m\b)/g, m => isolateLtr(m.replace(' ', '\u00A0'))) : txt;
+  return currentLang==='he' ? txt.replace(/[-−+]?\d[\d.,–]*\s?(?:kts|km\/h|NM|km|hPa|°C|m\b)/g, m => isolateLtr(m.replace(' ', '\u00A0')))
+    // Hebrew unit words read right to left, so only a range of numbers needs holding together
+    .replace(/\d[\d.,]*–\d[\d.,]*(?=\s(?:קשר|קמ״ש|ק״מ|מייל))/g, m => isolateLtr(m)) : txt;
 }
 
 const PDF_ICON_SVG = {
