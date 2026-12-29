@@ -25,6 +25,9 @@ const SUPPORT_EMAIL    = 'support@nimosail.app'; // 17.11.2026: was sailapp141@g
 // release instead of showing one they saved earlier (GitHub Pages lets them
 // keep it for 10 minutes).
 const USER_MANUAL_URL  = 'https://petejackson141.github.io/nimosail/NimoSail-User-Guide.pdf';
+// 29.12.2026: the Hebrew guide, opened when the app is in Hebrew. Update it the same
+// way: replace docs/NimoSail-User-Guide-Hebrew.pdf (same name) and go live.
+const USER_MANUAL_URL_HE = 'https://petejackson141.github.io/nimosail/NimoSail-User-Guide-Hebrew.pdf';
 const HOW_TO_URL       = 'https://nimosail.app/how-to'; // forwards to YouTube; change the target on the website, not here
 const PRIVACY_URL      = 'https://petejackson141.github.io/nimosail/privacy.html';
 const TERMS_URL        = 'https://petejackson141.github.io/nimosail/terms.html';
@@ -149,8 +152,9 @@ function initAboutPage(){
 
 /* ---------- Help links ---------- */
 function openUserManual(){
-  if(!USER_MANUAL_URL){ showToast(t('about.manualSoon')); return; }
-  openExternalUrl(USER_MANUAL_URL + '?v=' + encodeURIComponent(APP_VERSION));
+  const url = currentLang === 'he' ? USER_MANUAL_URL_HE : USER_MANUAL_URL;
+  if(!url){ showToast(t('about.manualSoon')); return; }
+  openExternalUrl(url + '?v=' + encodeURIComponent(APP_VERSION));
 }
 function openHowToVideos(){
   openExternalUrl(HOW_TO_URL);
