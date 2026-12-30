@@ -752,7 +752,13 @@ function haversineNm(a,b){
 // track, snapping the line miles off course. Tune this up if legit fixes at sea
 // are getting rejected too often (weak-signal status will show if so); tune it
 // down if occasional jumps still slip through.
-const GPS_ACCURACY_LIMIT_M = 60;
+// Lowered from 60 to 35 on 30.12.2026: fixes of 35-60 m zig-zagged the track.
+const GPS_ACCURACY_LIMIT_M = 35;
+// Wobble filter (30.12.2026): once a fix is rougher than GPS_WOBBLE_ACC_M, a move
+// smaller than this share of its accuracy radius can't be told apart from GPS
+// noise. We wait: a real move adds up against the last kept point and gets in.
+const GPS_WOBBLE_ACC_M = 15;
+const GPS_WOBBLE_SHARE = 0.75;
 // How long to go without ANY fix (good or bad) before we treat GPS as silently
 // dead rather than just between fixes. watchPosition can stop delivering
 // callbacks on mobile (especially iOS Safari/PWAs) without ever firing an
@@ -976,6 +982,15 @@ function acceptFix(point){
   if(!prev){ commitFix(point, false); return; }
 
   const segNm = haversineNm(prev, point);
+
+  if(point.acc > GPS_WOBBLE_ACC_M && segNm*1852 < point.acc*GPS_WOBBLE_SHARE){
+    pendingJumpCandidate = null; // back near the last kept point, so any held jump was a glitch
+    bestRejectedFix = null;
+    const statusEl = document.getElementById('gpsStatus');
+    statusEl.textContent = t('gps.live'); statusEl.style.color='var(--navy-text)';
+    return;
+  }
+
   const dtHours = (point.t - prev.t)/3600000;
   const instSpeed = dtHours>0 ? segNm/dtHours : Infinity;
 
