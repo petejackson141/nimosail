@@ -1454,6 +1454,17 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
   /* track map: the three numbers fit, and the full-screen button moves clear of them */
   .big-text .map-stats-overlay{ gap:8px; }
   .big-text .map-stats-overlay div{ min-width:0; }
+  /* Share menu: the icons are symbols, so they stay their normal size and keep to their column. */
+  .big-text .share-opt-ico{ font-size:calc(22px / var(--ts)); }
+  /* Maps: the buttons and speed key grow with the text, so Mapbox's logo and (i) move up with them.
+     Mapbox's terms say neither may be covered. */
+  .big-text #liveTrackMap .mapboxgl-ctrl-bottom-left, .big-text #liveTrackMap .mapboxgl-ctrl-bottom-right,
+  .big-text #detailTrackMap .mapboxgl-ctrl-bottom-left, .big-text #detailTrackMap .mapboxgl-ctrl-bottom-right{ margin-bottom:calc(30px + 14px * var(--ts)); }
+  .big-text #liveMapWrap .map-recenter-btn{ bottom:calc(74px + 14px * var(--ts)); }
+  .big-text .map-fs .speed-legend{ font-size:min(11px, calc(4vw / var(--ts))); bottom:calc(34px + 14px * var(--ts) + env(safe-area-inset-bottom)); }
+  .big-text .map-fs #liveTrackMap .mapboxgl-ctrl-bottom-left, .big-text .map-fs #liveTrackMap .mapboxgl-ctrl-bottom-right,
+  .big-text .map-fs #detailTrackMap .mapboxgl-ctrl-bottom-left, .big-text .map-fs #detailTrackMap .mapboxgl-ctrl-bottom-right{ margin-bottom:calc(56px + 28px * var(--ts) + env(safe-area-inset-bottom)); }
+  .big-text .map-fs #liveMapRecenterBtn{ bottom:calc(100px + 28px * var(--ts) + env(safe-area-inset-bottom)); }
   .big-text .map-stats-overlay div b{ font-size:min(15px, calc(4.8vw / var(--ts))); white-space:nowrap; }
   .big-text .map-stats-overlay div span{ font-size:min(8.5px, calc(3.2vw / var(--ts))); }
   .big-text #detailMapExpandBtn{ top:auto; bottom:96px; }
@@ -2669,7 +2680,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
       </div>
       <h3 data-i18n="auth.newPwTitle">Choose a new password</h3>
-      <p data-i18n="auth.newPwHint">You're signed in from the reset link. Pick a new password for your account.</p>
+      <p data-i18n="auth.newPwHint">Pick a new password for your account. If you leave without saving one, you'll be signed out.</p>
     </div>
     <div class="field input-icon-field">
       <label for="newPassword1" data-i18n="auth.newPw">New password</label>
@@ -2688,7 +2699,7 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     </div>
     <p id="newPwErrorMsg" style="font-size:12.5px;color:var(--coral);display:none;"></p>
     <button class="btn btn-primary" id="newPwSaveBtn" style="margin-top:4px;" onclick="submitNewPassword()" data-i18n="auth.newPwSave">Save new password</button>
-    <button class="btn btn-ghost" onclick="closeSheets()" data-i18n="auth.newPwLater">Not now</button>
+    <button class="btn btn-ghost" onclick="closeSheets()" data-i18n="auth.newPwLater">Cancel</button>
   </div>
 
   <div class="sheet" id="sheetReset" style="display:none;">

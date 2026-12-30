@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '30.12.2026.1547';
+const APP_VERSION = '30.12.2026.1612';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -406,6 +406,7 @@ function closeSheets(fromPopState){
   // Sheets (modals) are just divs toggled between display:none/block — hiding "all of them"
   // is simplest since only one is ever open at a time anyway.
   const wasOpen = [...document.querySelectorAll('.sheet')].some(s=>s.style.display==='block');
+  const leftNewPassword = document.getElementById('sheetNewPassword').style.display==='block';
   document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');
   document.getElementById('overlay').classList.remove('active');
   crewPickerActive = false;
@@ -418,9 +419,11 @@ function closeSheets(fromPopState){
     ignoreNextPopState = true;
     history.back();
   }
+  if(leftNewPassword) abandonPasswordReset(); // auth.js
 }
 function openSheet(id){
   const wasSheetOpen = [...document.querySelectorAll('.sheet')].some(s=>s.style.display==='block');
+  const leftNewPassword = id!=='sheetNewPassword' && document.getElementById('sheetNewPassword').style.display==='block';
   document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');
   document.getElementById(id).style.display='block';
   document.getElementById('overlay').classList.add('active');
@@ -435,6 +438,7 @@ function openSheet(id){
   } else {
     history.pushState(state, '', location.href);
   }
+  if(leftNewPassword) abandonPasswordReset(); // auth.js
 }
 
 /* ---------- Android back-button integration ----------

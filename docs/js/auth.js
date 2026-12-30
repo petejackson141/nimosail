@@ -96,6 +96,48 @@ let authMode = 'signin'; // 'signin' | 'signup' | 'reset' — which mode sheetAu
 const _openedFromRecoveryLink = /[#&?]type=recovery\b/.test(location.hash + location.search);
 let _newPasswordShown = false;
 
+/* ---------- unfinished password reset (30.12.2026) ----------
+   The reset link has to sign the person in so they can change their password.
+   That sign-in is only for setting the new password: leaving without saving
+   one (Cancel, tap outside, Back, or closing the app) signs this device out.
+   The note is kept on the device so it survives the app being closed. */
+const RECOVERY_PENDING_KEY = 'nimosail-recovery-pending';
+function markRecoveryPending(){ try{ localStorage.setItem(RECOVERY_PENDING_KEY, '1'); }catch(e){} }
+function clearRecoveryPending(){ try{ localStorage.removeItem(RECOVERY_PENDING_KEY); }catch(e){} }
+function isRecoveryPending(){ try{ return localStorage.getItem(RECOVERY_PENDING_KEY) === '1'; }catch(e){ return false; } }
+
+let _endingRecovery = false;
+// Signs out this device only. The logbook copy stays, behind the welcome gate
+// (ensureLocalDataOwner clears it if a different account signs in).
+async function endRecoverySession(){
+  if(_endingRecovery) return;
+  _endingRecovery = true;
+  const client = getSupabaseClient();
+  // Don't hang with no signal
+  const briefly = (p) => Promise.race([Promise.resolve(p).catch(e => console.warn('end recovery', e)), new Promise(r => setTimeout(r, 4000))]);
+  try{
+    if(typeof removePushToken === 'function') await briefly(removePushToken()); // needs the session, so first
+    await briefly(client.auth.signOut({ scope: 'local' }));
+    // With no signal Supabase can keep the saved sign-in, so remove it ourselves
+    try{ localStorage.removeItem(client.auth.storageKey); }catch(e){}
+    forgetGoogleAccount();
+    applySession(null, true);
+    clearRecoveryPending(); // last, so closing the app halfway still finishes the job next time
+    _newPasswordShown = false;
+  } finally {
+    _endingRecovery = false;
+  }
+}
+
+// The new-password sheet was closed (state-core.js → closeSheets / openSheet).
+async function abandonPasswordReset(){
+  if(!isRecoveryPending()) return; // the password was saved
+  _newPasswordShown = false;
+  if(currentTrip) return; // never cover a sail being recorded: signs out next time the app opens
+  await endRecoverySession();
+  showToast(t('auth.newPwAbandoned'));
+}
+
 /* ---------- email-link deep link (Android app) ----------
    Supabase's confirmation email link first verifies the account on
    Supabase's servers, then redirects to `emailRedirectTo`. In the installed
@@ -166,6 +208,7 @@ async function handleAuthDeepLink(url, {runSync} = {runSync:true}){
       return false; // nothing usable in the link
     }
     const isRecovery = params.get('type') === 'recovery';
+    if(isRecovery) markRecoveryPending(); // before the sync, in case the app is closed during it
     if(!isRecovery) closeSheets();
     hideWelcomeGate();
     if(runSync){
@@ -234,6 +277,12 @@ function syncAfterOfflineStart(){
 }
 
 async function initAuth(){
+  // A reset was left unfinished last time (app or page closed): sign out before
+  // anything else, unless this start is itself from a new reset link.
+  if(isRecoveryPending() && !_openedFromRecoveryLink && !(await storeGet(KEYS.ACTIVE_TRIP))){
+    await endRecoverySession();
+  }
+
   // If the app was launched by tapping the confirmation link (app was fully
   // closed), turn that link into a signed-in session FIRST, so the session
   // check below finds it and the welcome gate never shows. The normal
@@ -251,6 +300,7 @@ async function initAuth(){
   const { data } = await checking;
   applySession(data.session);
   if(!data.session && state.user) _syncWhenBack = true;
+  if(data.session && _openedFromRecoveryLink) markRecoveryPending();
 
   if(data.session){
     // Silent pull on a restored session, so edits made on another device
@@ -662,6 +712,7 @@ async function submitAuthForm(){
     } else {
       const { error } = await getSupabaseClient().auth.signInWithPassword({ email, password });
       if(error) throw error;
+      clearRecoveryPending(); // a normal sign-in
       closeSheets();
       await resolveProfileSyncOnSignIn();
       await resolveBoatsSyncOnSignIn();
@@ -734,6 +785,7 @@ async function signInWithGoogle(){
     if(!token) throw new Error('Google sent no ID token');
     const { error } = await getSupabaseClient().auth.signInWithIdToken({ provider: 'google', token, nonce: nonce.raw });
     if(error) throw error;
+    clearRecoveryPending(); // a normal sign-in
     closeSheets();
     // Same first sync as signing in with a password.
     await resolveProfileSyncOnSignIn();
@@ -800,6 +852,7 @@ async function sendPasswordReset(email){
 function openNewPasswordSheet(){
   if(_newPasswordShown) return; // the link can trigger this twice (event + boot check)
   _newPasswordShown = true;
+  markRecoveryPending();
   document.getElementById('newPassword1').value = '';
   document.getElementById('newPassword2').value = '';
   document.getElementById('newPwErrorMsg').style.display = 'none';
@@ -825,12 +878,20 @@ async function submitNewPassword(){
     const client = getSupabaseClient();
     const { error } = await client.auth.updateUser({ password: p1 });
     if(error) throw error;
+    clearRecoveryPending(); // saved, so closing the sheet now is not giving up
+    const email = (state.user && state.user.email) || '';
     // Sign out any other phone or browser still signed in to this account.
     try{ await client.auth.signOut({ scope: 'others' }); }catch(e){ console.error('sign out others failed', e); }
     closeSheets();
-    showToast(t('auth.newPwSaved'));
+    // Then sign out here too, and sign in with the new password
+    await endRecoverySession();
+    openAuthSheet('signin');
+    document.getElementById('authEmail').value = email;
+    showAuthInfo(t('auth.newPwSaved'));
   } catch(e){
     fail(authErrorText(e));
+    // Closed while it was saving, and the save failed
+    if(document.getElementById('sheetNewPassword').style.display !== 'block') abandonPasswordReset();
   } finally {
     btn.disabled = false;
     btn.textContent = originalLabel;
