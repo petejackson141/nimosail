@@ -475,7 +475,13 @@ function resetActiveFormFields(){
 // MODE 1: live GPS journey. Creates a fresh currentTrip, starts the timer and
 // GPS watch immediately. See beginManualJourney() and editTrip() for the other
 // two ways this same screen gets used.
+let checkingLocation = false; // stops a double tap on Cast Off starting two checks
 async function beginJourney(){
+  if(checkingLocation) return;
+  checkingLocation = true;
+  let ready;
+  try{ ready = await ensureLocationReady(); } finally { checkingLocation = false; }
+  if(!ready) return; // no permission or Location off: no sail
   const boatId = document.getElementById('startBoatSelect').value;
   currentTrip = {
     id: uid(),
@@ -727,6 +733,7 @@ async function beginManualJourney(){
 function tickTimer(){
   const secs = Math.floor((Date.now()-startedAt)/1000);
   currentTrip.elapsedSeconds = secs;
+  updateGpsWarning();
   const h = String(Math.floor(secs/3600)).padStart(2,'0');
   const m = String(Math.floor((secs%3600)/60)).padStart(2,'0');
   const s = String(secs%60).padStart(2,'0');
@@ -765,6 +772,8 @@ const GPS_WOBBLE_SHARE = 0.75;
 // error — nothing previously caught this, so the elapsed timer (which runs on
 // its own independent setInterval) just kept counting while nothing recorded.
 const GPS_STALE_MS = 45000;
+// A longer hole than this in the track is a gap: its distance isn't counted.
+const GPS_GAP_MS = 10000;
 
 // True when running inside the Capacitor native app (Android/iOS), false in
 // the browser/PWA. The web version uses the plain browser geolocation API;
@@ -852,12 +861,52 @@ async function startSailTracker(){
     drainSailTrackerFixes();
   }catch(e){
     nativeGpsActive = false;
+    recorderBlocked = true;
     onGpsError();
+    updateGpsWarning();
+    ensureLocationReady(); // says what's wrong, with a button to the settings
   }
+}
+// ---- Is the phone able to record? (31.12.2026) ----
+// Asks for location permission if needed. If it's refused, or the phone's
+// Location switch is off, says so and offers the settings screen.
+async function ensureLocationReady(){
+  const tracker = getSailTracker();
+  if(!tracker) return true; // web version: the browser asks for itself
+  let r;
+  try{ r = await tracker.prepare(); }catch(e){ return true; } // never block a sail because the check itself failed
+  if(r.precise && r.locationOn) return true;
+  const name = r.precise ? 'locationOff' : 'noLocationPerm';
+  if(await confirmDialog(name, {icon:'pin'})){
+    tracker.openSettings({ target: r.precise ? 'location' : 'app' }).catch(()=>{});
+  }
+  return false;
+}
+// Back from the settings screen: start the recorder for the sail already running.
+async function retryBlockedRecorder(){
+  if(!recorderBlocked || !currentTrip || currentTrip.isManual) return;
+  try{
+    const r = await getSailTracker().prepare();
+    if(!r.precise || !r.locationOn) return;
+  }catch(e){ return; }
+  if(!recorderBlocked) return;
+  recorderBlocked = false;
+  startGPS();
+}
+// The big "not recording" box: shown until the first good point, and again
+// whenever nothing has reached the track for a while, whatever the reason.
+function updateGpsWarning(){
+  const el = document.getElementById('gpsWarning');
+  if(!el) return;
+  const live = !!(currentTrip && !currentTrip.isManual && timerId);
+  const show = live && (recorderBlocked || !lastTrackTime || Date.now() - lastTrackTime > GPS_STALE_MS);
+  el.style.display = show ? 'block' : 'none';
 }
 // Coming back to the app: collect whatever was recorded while it was hidden.
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible' && nativeGpsActive && useSailTracker()) drainSailTrackerFixes();
+  if(document.visibilityState !== 'visible' || !useSailTracker()) return;
+  if(recorderBlocked) retryBlockedRecorder();
+  else if(nativeGpsActive) drainSailTrackerFixes();
 });
 
 function startGPS(){
@@ -873,6 +922,10 @@ function startGPS(){
   lastFixTime = null;
   bestRejectedFix = null;
   pendingJumpCandidate = null;
+  recorderBlocked = false;
+  const lastPoint = currentTrip.path[currentTrip.path.length-1];
+  lastTrackTime = lastPoint ? lastPoint.t : null;
+  updateGpsWarning();
   if(useSailTracker()){
     nativeGpsActive = true;
     startSailTracker();
@@ -957,26 +1010,11 @@ function onFix(pos){
 // Since 31.10.2026 the ceiling follows the chosen map icon (track-icons.js):
 // 60 kt for the motorboat and windsurfer, 30 kt for sailboat, kayak and arrow.
 // See maxPlausibleSpeedKt().
-// Actually commits a fix to the trip: sanity-checks it against the previous
-// accepted point and only THEN adds it to the path. A fix implying an
-// impossible speed (see maxPlausibleSpeedKt(), track-icons.js) is almost certainly a
-// glitch, not real movement — but a plain "reject and wait" isn't enough on
-// its own: the longer fixes keep getting rejected, the more elapsed time
-// stacks up against that same stale last-good point, and distance÷time
-// eventually dips back under the cutoff for ANY distance, however wrong —
-// the filter quietly gets weaker over time instead of staying strict. That's
-// what let a multi-mile jump back in after ~30s of "Ignored bad fix".
-// Fix: once a fix gets rejected, we hold it as pendingJumpCandidate and stop
-// trusting the stale-anchor math entirely — the ONLY way out of "disputed"
-// state is a SECOND raw fix that closely agrees with the first rejected one
-// (checked against each other, not the old anchor). Two fixes in a row
-// landing in the same place is real, if abrupt, movement — e.g. GPS handing
-// off between providers while another location app runs at the same time,
-// which can happen even when each individual fix reports decent accuracy.
-// An isolated one-off glitch won't have a second fix agreeing with it and
-// just gets dropped. We don't count a confirmed jump's distance/speed toward
-// trip stats, since we don't actually know the true path across whatever
-// gap caused the dispute.
+// Adds a fix to the track, unless it implies an impossible speed (see
+// maxPlausibleSpeedKt()). Such a fix is held. Recording carries on as soon as
+// the next one fits either the track (the held fix was a stray) or the held fix
+// (we really did move). 31.12.2026: the old rule needed two fixes under a quarter
+// of the limit, so going over it once stopped the track until you slowed right down.
 function acceptFix(point){
   const prev = currentTrip.path[currentTrip.path.length-1];
   if(!prev){ commitFix(point, false); return; }
@@ -986,6 +1024,7 @@ function acceptFix(point){
   if(point.acc > GPS_WOBBLE_ACC_M && segNm*1852 < point.acc*GPS_WOBBLE_SHARE){
     pendingJumpCandidate = null; // back near the last kept point, so any held jump was a glitch
     bestRejectedFix = null;
+    lastTrackTime = point.t; // sitting still counts as recording
     const statusEl = document.getElementById('gpsStatus');
     statusEl.textContent = t('gps.live'); statusEl.style.color='var(--navy-text)';
     return;
@@ -994,7 +1033,10 @@ function acceptFix(point){
   const dtHours = (point.t - prev.t)/3600000;
   const instSpeed = dtHours>0 ? segNm/dtHours : Infinity;
 
-  if(instSpeed < maxPlausibleSpeedKt() && !pendingJumpCandidate){
+  const limitKt = maxPlausibleSpeedKt();
+  const fitsLast = instSpeed < limitKt; // believable from the last point on the track
+
+  if(!pendingJumpCandidate && fitsLast){
     commitFix(point, true);
     return;
   }
@@ -1002,10 +1044,12 @@ function acceptFix(point){
   if(pendingJumpCandidate){
     const confirmNm = haversineNm(pendingJumpCandidate, point);
     const confirmDtHours = (point.t - pendingJumpCandidate.t)/3600000;
-    const confirmSpeed = confirmDtHours>0 ? confirmNm/confirmDtHours : Infinity;
-    if(confirmSpeed < maxPlausibleSpeedKt()/4){ // much stricter — this is checking that TWO consecutive fixes agree with each other, not just against a stale anchor
+    // Do the held fix and this one agree with each other, within the normal limit?
+    const fitsHeld = confirmDtHours>0 && confirmNm/confirmDtHours < limitKt;
+    if(fitsHeld || fitsLast){
       pendingJumpCandidate = null;
-      commitFix(point, false); // confirmed relocation, but skip stats — the true path across the disputed gap is unknown
+      // After a real gap the route in between is unknown: draw it, but don't count it.
+      commitFix(point, fitsLast && (point.t - prev.t) <= GPS_GAP_MS);
       return;
     }
   }
@@ -1026,6 +1070,7 @@ function commitFix(point, countStats){
   // A jump whose true route is unknown (see acceptFix): mark it, so speeds are never measured across it.
   if(!countStats && prev) point.jump = true;
   currentTrip.path.push(point);
+  lastTrackTime = point.t;
   // Top speed is measured over 10 seconds, not between two fixes a second apart: there, a few
   // metres of GPS wobble looked like a burst (13.3 kt on a sail that never passed 7). See helpers.js.
   const recentSpeed = speedOverWindowKt(currentTrip.path, currentTrip.path.length-1);
@@ -1100,6 +1145,9 @@ function stopGPS(){
   lastFixTime = null;
   bestRejectedFix = null;
   pendingJumpCandidate = null;
+  lastTrackTime = null;
+  recorderBlocked = false;
+  updateGpsWarning();
   clearRecordingNotification();
   stopLiveConnCheck();
   releaseWakeLock();

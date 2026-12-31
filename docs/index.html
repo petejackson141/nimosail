@@ -1561,6 +1561,10 @@ html[dir="rtl"] .fr-faces img + img{ margin-left:0; margin-right:-12px; }
     </div>
 
     <div id="liveStatsBlock">
+      <div id="gpsWarning" role="alert" style="display:none;margin-bottom:12px;padding:14px 16px;border-radius:14px;background:#A8321F;color:#fff;text-align:center;">
+        <div style="font-weight:700;font-size:18px;" data-i18n="gps.warnTitle">Not recording your track</div>
+        <div style="font-size:14px;margin-top:4px;" data-i18n="gps.warnBody">Waiting for a good GPS signal. Check that Location is on.</div>
+      </div>
       <div class="weather-autofill-banner" id="weatherAutoFillBanner" style="display:none;" onclick="scrollToLogEntryWeather(event)">
         <span id="weatherAutoFillText" role="button" tabindex="0"></span>
         <button type="button" class="dismiss" onclick="event.stopPropagation();dismissWeatherAutoFillBanner()" aria-label="Close" data-i18n-aria="map.close">✕</button>

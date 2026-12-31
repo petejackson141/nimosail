@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '30.12.2026.1612';
+const APP_VERSION = '31.12.2026.1011';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -148,6 +148,8 @@ let lastFixTime = null;   // Date.now() of the last GPS fix we RECEIVED (accepte
 let gpsWatchdogInterval = null; // setInterval() handle that checks lastFixTime and flags/restarts a silently-dead GPS watch
 let bestRejectedFix = null;     // best (lowest-accuracy-radius) fix we've rejected for being too imprecise, kept as a fallback so chronically weak signal doesn't mean zero points get recorded
 let pendingJumpCandidate = null; // last fix rejected for implying an implausible (60+kt) jump — held so a SECOND agreeing fix can confirm it's a real relocation rather than a one-off glitch (see acceptFix() in journey.js)
+let lastTrackTime = null; // time of the last fix that counted for the track, drives the "not recording" box (journey.js)
+let recorderBlocked = false; // true when the Android recorder could not start (permission, etc.)
 let wakeLock = null;      // Screen Wake Lock, held while a live journey is running to reduce the chance
                            // of the OS suspending/killing the tab when the screen would otherwise sleep
 

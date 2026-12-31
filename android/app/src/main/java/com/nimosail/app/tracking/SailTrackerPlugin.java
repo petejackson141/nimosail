@@ -1,13 +1,18 @@
 package com.nimosail.app.tracking;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.location.LocationManagerCompat;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -64,6 +69,41 @@ public class SailTrackerPlugin extends Plugin {
     private boolean hasPreciseLocation() {
         return ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Asks for permission if needed, then reports whether recording can work. */
+    @PluginMethod
+    public void prepare(PluginCall call) {
+        if (!hasPreciseLocation()) {
+            requestPermissionForAlias("location", call, "prepareResult");
+            return;
+        }
+        prepareResult(call);
+    }
+
+    @PermissionCallback
+    private void prepareResult(PluginCall call) {
+        LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
+        JSObject result = new JSObject();
+        result.put("precise", hasPreciseLocation());
+        result.put("locationOn", lm == null || LocationManagerCompat.isLocationEnabled(lm));
+        call.resolve(result);
+    }
+
+    /** Opens this app's settings page, or the phone's Location switch. */
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        Intent intent = "location".equals(call.getString("target"))
+                ? new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getContext().getPackageName(), null));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Could not open settings: " + e.getMessage());
+        }
     }
 
     @PluginMethod
