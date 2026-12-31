@@ -9,7 +9,7 @@
 // caching mess a few pushes back, where nobody could tell whether an old
 // build was still stuck on someone's phone. You shouldn't need to touch
 // this yourself.
-const APP_VERSION = '31.12.2026.2110';
+const APP_VERSION = '31.12.2026.2145';
 
 /* ============================================================
    CONFIRM DIALOG (shared across all screens)
@@ -158,6 +158,8 @@ let wakeLock = null;      // Screen Wake Lock, held while a live journey is runn
 // tick of the timer, and on any state-changing action while a trip is active.
 // Cheap (small JSON) so it's safe to call this often; storeSet is fire-and-forget here.
 function saveActiveTripCheckpoint(){
+  // Keep the weather boxes in the checkpoint, so a restart mid-sail doesn't lose them.
+  if(currentTrip && wxFormTripId===currentTrip.id) currentTrip.weather = readFormWeather();
   if(!currentTrip) return;
   // Returns the storeSet promise (rather than fire-and-forget internally) so the one
   // call site that needs a guarantee — beginJourney(), right after Cast Off — can

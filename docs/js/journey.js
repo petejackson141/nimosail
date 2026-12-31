@@ -86,17 +86,75 @@ async function openStartJourneySheet(){
   populateBoatSelects();
   openSheet('sheetStartJourney');
 }
-/* ---- weather slider labels & the per-entry unit toggle ----
-   Sliders (windSpeed, gusts) always STORE kts internally regardless of what's
-   displayed — activeUnitSystem only changes the label text via fmtSpeed(). This
-   keeps the data model simple: one canonical unit, converted for display only. */
+/* ---- the weather boxes on the log screen (31.12.2026) ----
+   An empty box means "not recorded": nothing is made up, and nothing is saved
+   for it. Wind and gusts are always STORED in knots; the boxes hold whatever
+   unit the log screen is showing, so they are converted on the way in and out.
+   Always read and write them through readFormWeather() / setFormWeather(). */
+const WX_FIELDS = ['sky','windDir','windSpeed','gusts','seaState','waveDir','waveHeight','temp'];
+const WX_SPEED_MAX = { windSpeed:99, gusts:150 }; // knots
+let wxTouched = new Set(); // fields the sailor set by hand: the auto-fill leaves these alone
+let wxFormTripId = null;   // which trip the boxes belong to (so a checkpoint never reads another sail's)
+const wxRound = v => Math.round(v*100)/100;
+
+// "8", 8 or older saved text like "8.0 kts" → 8; nothing → null
+function wxNumber(v){
+  const n = typeof v==='number' ? v : parseFloat(String(v==null?'':v).match(/-?[\d.]+/)?.[0]);
+  return isFinite(n) ? n : null;
+}
+// The box's value in knots. An untouched box gives back exactly what was loaded,
+// so showing a sail in km/h and saving it never shifts its numbers by rounding.
+function readSpeedKts(id){
+  const el = document.getElementById(id);
+  if(el.value==='') return null;
+  if(el.value===el.dataset.shown) return parseFloat(el.dataset.kts);
+  const v = parseFloat(el.value);
+  if(!isFinite(v)) return null;
+  return wxRound(activeUnitSystem==='metric' ? v/KT_TO_KMH : v);
+}
+function setSpeedBox(id, kts){
+  const el = document.getElementById(id);
+  const metric = activeUnitSystem==='metric';
+  el.max = Math.round(WX_SPEED_MAX[id] * (metric ? KT_TO_KMH : 1));
+  el.value = kts==null ? '' : String(Math.round((metric ? kts*KT_TO_KMH : kts)*10)/10);
+  el.dataset.shown = el.value;
+  el.dataset.kts = kts==null ? '' : String(kts);
+}
+// Only the filled boxes.
+function readFormWeather(){
+  const w = {};
+  WX_FIELDS.forEach(id=>{
+    const v = WX_SPEED_MAX[id] ? readSpeedKts(id) : document.getElementById(id).value;
+    if(v!=null && v!=='') w[id] = v;
+  });
+  return w;
+}
+function setFormWeather(w){
+  w = w || {};
+  WX_FIELDS.forEach(id=>{
+    if(WX_SPEED_MAX[id]) setSpeedBox(id, wxNumber(w[id]));
+    else document.getElementById(id).value = w[id]==null ? '' : String(w[id]);
+  });
+  wxTouched = new Set();
+  wxFormTripId = currentTrip ? currentTrip.id : null;
+  updateWindSpeedLabel(); updateGustsLabel(); updateWaveHeightLabel(); updateTempLabel();
+}
+// A change made by hand: remember it, and during a live sail save it at once.
+function weatherFieldChanged(id){
+  wxTouched.add(id);
+  if(currentTrip && !currentTrip.isManual) saveActiveTripCheckpoint();
+}
+WX_FIELDS.forEach(id=>{
+  ['input','change'].forEach(type=> document.getElementById(id).addEventListener(type, ()=> weatherFieldChanged(id)));
+});
 function updateWindSpeedLabel(){
-  const kts = parseFloat(document.getElementById('windSpeed').value)||0;
-  document.getElementById('windSpeedVal').textContent = kts===0 ? `0 ${speedUnitLabel(activeUnitSystem)} (${t('sea.calm')})` : fmtSpeed(kts, activeUnitSystem);
+  const kts = readSpeedKts('windSpeed');
+  document.getElementById('windSpeedVal').textContent = kts==null ? speedUnitLabel(activeUnitSystem)
+    : kts===0 ? `0 ${speedUnitLabel(activeUnitSystem)} (${t('sea.calm')})` : fmtSpeed(kts, activeUnitSystem);
 }
 function updateWaveHeightLabel(){
-  const v = parseFloat(document.getElementById('waveHeight').value).toFixed(1);
-  document.getElementById('waveHeightVal').textContent = v+' m';
+  const v = parseFloat(document.getElementById('waveHeight').value);
+  document.getElementById('waveHeightVal').textContent = isFinite(v) ? v.toFixed(1)+' m' : 'm';
 }
 function updateTempLabel(){
   const v = document.getElementById('temp').value;
@@ -112,10 +170,11 @@ function toggleTempSign(){
   const min = parseFloat(el.min), max = parseFloat(el.max);
   el.value = Math.max(min, Math.min(max, -v));
   updateTempLabel();
+  weatherFieldChanged('temp');
 }
 function updateGustsLabel(){
-  const kts = parseFloat(document.getElementById('gusts').value)||0;
-  document.getElementById('gustsVal').textContent = fmtSpeed(kts, activeUnitSystem);
+  const kts = readSpeedKts('gusts');
+  document.getElementById('gustsVal').textContent = kts==null ? speedUnitLabel(activeUnitSystem) : fmtSpeed(kts, activeUnitSystem);
 }
 /* ---- auto-fill weather at Cast Off ----
    Pre-fills the wind/wave/sky fields above from live conditions at the
@@ -220,52 +279,54 @@ function autoFillWeatherAtCastOff(){
   if(!('geolocation' in navigator)) return;
   navigator.geolocation.getCurrentPosition(
     (pos)=> applyAutoWeather(pos.coords.latitude, pos.coords.longitude),
-    ()=>{}, // no position yet (no signal at the dock) — fields just keep their defaults
+    ()=>{}, // no position yet (no signal at the dock) — fields just stay empty
     {enableHighAccuracy:true, timeout:15000, maximumAge:60000}
   );
 }
 async function applyAutoWeather(lat, lng){
+  const tripId = currentTrip && currentTrip.id;
   try{
     const [wxRes, marineRes] = await Promise.all([
       fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn`),
       fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lng}&current=wave_height,wave_direction`)
     ]);
-    // currentTrip may have been discarded/ended while these requests were in
-    // flight — bail out rather than filling in a form that's no longer live.
-    if(!currentTrip || currentTrip.isManual) return;
     const wx = wxRes.ok ? (await wxRes.json()).current : null;
     const marine = marineRes.ok ? (await marineRes.json()).current : null;
+    // The sail may have been ended or discarded (or another one started) while
+    // these requests were in flight: only fill the form of the sail that asked.
+    if(!currentTrip || currentTrip.isManual || currentTrip.id!==tripId) return;
     let filledAny = false;
+    const fill = (id, value)=>{
+      if(value==null || value==='' || wxTouched.has(id)) return;
+      if(WX_SPEED_MAX[id]) setSpeedBox(id, Math.max(0,Math.min(WX_SPEED_MAX[id],Math.round(value))));
+      else document.getElementById(id).value = value;
+      filledAny = true;
+    };
     if(wx){
-      const dir = degToCompass8(wx.wind_direction_10m);
-      if(dir){ document.getElementById('windDir').value = dir; filledAny = true; }
-      if(wx.wind_speed_10m!=null){ document.getElementById('windSpeed').value = Math.max(0,Math.min(19,Math.round(wx.wind_speed_10m))); updateWindSpeedLabel(); filledAny = true; }
-      if(wx.wind_gusts_10m!=null){ document.getElementById('gusts').value = Math.max(0,Math.min(40,Math.round(wx.wind_gusts_10m))); updateGustsLabel(); filledAny = true; }
-      if(wx.temperature_2m!=null){ document.getElementById('temp').value = Math.max(-20,Math.min(50,Math.round(wx.temperature_2m))); updateTempLabel(); filledAny = true; }
-      const sky = weatherCodeToSky(wx.weather_code);
-      if(sky){ document.getElementById('sky').value = sky; filledAny = true; }
+      fill('windDir', degToCompass8(wx.wind_direction_10m));
+      fill('windSpeed', wx.wind_speed_10m);
+      fill('gusts', wx.wind_gusts_10m);
+      if(wx.temperature_2m!=null) fill('temp', String(Math.max(-20,Math.min(50,Math.round(wx.temperature_2m)))));
+      fill('sky', weatherCodeToSky(wx.weather_code));
     }
     if(marine){
-      const dir = degToCompass8(marine.wave_direction);
-      if(dir){ document.getElementById('waveDir').value = dir; filledAny = true; }
+      fill('waveDir', degToCompass8(marine.wave_direction));
       if(marine.wave_height!=null){
-        document.getElementById('waveHeight').value = Math.max(0,Math.min(5,marine.wave_height)).toFixed(1);
-        updateWaveHeightLabel();
-        const seaState = waveHeightToSeaState(marine.wave_height);
-        if(seaState){ document.getElementById('seaState').value = seaState; }
-        filledAny = true;
+        fill('waveHeight', Math.max(0,Math.min(20,marine.wave_height)).toFixed(1));
+        fill('seaState', waveHeightToSeaState(marine.wave_height));
       }
     }
+    updateWindSpeedLabel(); updateGustsLabel(); updateWaveHeightLabel(); updateTempLabel();
+    if(filledAny) saveActiveTripCheckpoint();
     if(filledAny){
-      const bits = [];
-      const skyVal = document.getElementById('sky').value;
-      if(skyVal) bits.push(`${skyIcon(skyVal)} ${skyLabel(skyVal)}`);
-      if(wx && wx.wind_direction_10m!=null) bits.push(`💨 ${compassLabel(document.getElementById('windDir').value)} ${fmtSpeed(parseFloat(document.getElementById('windSpeed').value)||0, activeUnitSystem)}`);
-      if(marine && marine.wave_height!=null) bits.push(`🌊 ${document.getElementById('waveHeight').value}m`);
-      if(wx && wx.temperature_2m!=null) bits.push(`🌡 ${document.getElementById('temp').value}°C`);
+      const w = readFormWeather(), bits = [];
+      if(w.sky) bits.push(`${skyIcon(w.sky)} ${skyLabel(w.sky)}`);
+      if(w.windSpeed!=null) bits.push(`💨 ${compassLabel(w.windDir)} ${fmtSpeed(w.windSpeed, activeUnitSystem)}`);
+      if(w.waveHeight) bits.push(`🌊 ${w.waveHeight}m`);
+      if(w.temp) bits.push(`🌡 ${w.temp}°C`);
       showWeatherAutoFillBanner(bits.join(' · '));
     }
-  }catch(e){ /* no connectivity or the request failed — fields just keep their defaults */ }
+  }catch(e){ /* no connectivity or the request failed — fields just stay empty */ }
 }
 function showWeatherAutoFillBanner(summary){
   const banner = document.getElementById('weatherAutoFillBanner');
@@ -284,10 +345,9 @@ function scrollToLogEntryWeather(event){
   const el = document.getElementById('sky');
   if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
 }
-// The little ⚓/🌍 switch on the log screen. Unlike wind speed/gusts (which
-// stay in kts and only relabel), the distance fields hold whatever unit is
-// currently selected — so flipping here has to actually convert their typed
-// values, not just relabel them.
+// The little ⚓/🌍 switch on the log screen. The distance, speed, wind and gust
+// boxes hold whatever unit is currently selected — so flipping here has to
+// actually convert their values, not just relabel them.
 function toggleLogUnitSystem(){
   const from = activeUnitSystem;
   const to = from==='metric' ? 'nautical' : 'metric';
@@ -301,7 +361,10 @@ function toggleLogUnitSystem(){
       el.value = (to==='metric' ? canonical*NM_TO_KM : canonical).toFixed(1);
     }
   });
+  const wind = readSpeedKts('windSpeed'), gusts = readSpeedKts('gusts'); // read in the old unit
   activeUnitSystem = to;
+  setSpeedBox('windSpeed', wind);
+  setSpeedBox('gusts', gusts);
   refreshLogUnitsUI();
 }
 // Refreshes the avg/max speed + distance stat cards on the active screen to
@@ -459,12 +522,7 @@ function resetActiveFormFields(){
   dismissWeatherAutoFillBanner();
   document.getElementById('tripTitle').value = '';
   document.getElementById('tripPlace').value = '';
-  document.getElementById('windSpeed').value = 8; updateWindSpeedLabel();
-  document.getElementById('waveHeight').value = 0.5; updateWaveHeightLabel();
-  document.getElementById('temp').value = 20; updateTempLabel();
-  document.getElementById('gusts').value = 10; updateGustsLabel();
-  document.getElementById('waveDir').value = 'N';
-  document.getElementById('sky').value = 'Clear / Sunny';
+  setFormWeather(null); // blank until it's fetched or typed: nothing carries over from the last sail
   document.getElementById('activePhotoStrip').querySelectorAll('.photo-thumb').forEach(n=>n.remove());
   document.getElementById('tripNotes').value = '';
   document.getElementById('mapImagePreviewWrap').style.display = 'none';
@@ -578,25 +636,9 @@ function editTrip(){
   // (only saved if the sailor taps Save changes).
   if(!trip.place && trip.path && trip.path.length) autoFillPlaceFrom(trip.path[0].lat, trip.path[0].lng);
   document.getElementById('activeBoatSelect').value = trip.boatId || '';
-  document.getElementById('windDir').value = trip.weather?.windDir || 'N';
-  // windSpeed may be a plain kts number (current format) or older saved text like "8.0 kts" — handle both
-  const wsRaw = trip.weather?.windSpeed;
-  const wsNum = typeof wsRaw === 'number' ? wsRaw : parseFloat(String(wsRaw||'').match(/[\d.]+/)?.[0]) || 8;
-  document.getElementById('windSpeed').value = wsNum;
-  const gustsRaw = trip.weather?.gusts;
-  const gustsNum = typeof gustsRaw === 'number' ? gustsRaw : parseFloat(String(gustsRaw||'').match(/[\d.]+/)?.[0]) || 10;
-  document.getElementById('gusts').value = gustsNum;
-  document.getElementById('waveDir').value = trip.weather?.waveDir || 'N';
-  document.getElementById('seaState').value = trip.weather?.seaState || 'Moderate';
-  document.getElementById('sky').value = trip.weather?.sky || 'Clear / Sunny';
-  document.getElementById('waveHeight').value = trip.weather?.waveHeight || 0.5;
-  document.getElementById('temp').value = trip.weather?.temp || 20;
+  setFormWeather(trip.weather); // whatever wasn't recorded stays blank
   document.getElementById('tripNotes').value = trip.notes || '';
   refreshLogUnitsUI();
-  updateWindSpeedLabel();
-  updateGustsLabel();
-  updateWaveHeightLabel();
-  updateTempLabel();
 
   const d = new Date(trip.date);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -644,17 +686,9 @@ async function resumeActiveTripIfAny(){
   document.getElementById('tripPlace').value = currentTrip.place || '';
   document.getElementById('activeBoatSelect').value = currentTrip.boatId || '';
   englishWeather(currentTrip.weather); // a journey or draft saved by an older version
-  document.getElementById('windDir').value = currentTrip.weather?.windDir || 'N';
-  document.getElementById('windSpeed').value = currentTrip.weather?.windSpeed ?? 8;
-  document.getElementById('gusts').value = currentTrip.weather?.gusts ?? 10;
-  document.getElementById('waveDir').value = currentTrip.weather?.waveDir || 'N';
-  document.getElementById('seaState').value = currentTrip.weather?.seaState || 'Moderate';
-  document.getElementById('waveHeight').value = currentTrip.weather?.waveHeight || 0.5;
-  document.getElementById('temp').value = currentTrip.weather?.temp || 20;
-  document.getElementById('sky').value = currentTrip.weather?.sky || 'Clear / Sunny';
+  setFormWeather(currentTrip.weather);
   document.getElementById('tripNotes').value = currentTrip.notes || '';
   refreshLogUnitsUI();
-  updateWindSpeedLabel(); updateGustsLabel(); updateWaveHeightLabel(); updateTempLabel();
   if(currentTrip.mapImage){
     document.getElementById('mapImagePreview').src = photoImgSrc(currentTrip.mapImage);
     document.getElementById('mapImagePreviewWrap').style.display = 'block';
@@ -1316,16 +1350,7 @@ async function endJourney(){
       currentTrip.avgSpeed = h>0 ? currentTrip.distanceNm/h : 0;
     }
   }
-  currentTrip.weather = {
-    sky: document.getElementById('sky').value,
-    windDir: document.getElementById('windDir').value,
-    windSpeed: parseFloat(document.getElementById('windSpeed').value)||0, // canonical kts
-    gusts: parseFloat(document.getElementById('gusts').value)||0, // canonical kts
-    waveDir: document.getElementById('waveDir').value,
-    seaState: document.getElementById('seaState').value,
-    waveHeight: document.getElementById('waveHeight').value,
-    temp: document.getElementById('temp').value,
-  };
+  currentTrip.weather = readFormWeather(); // only what was fetched or typed; speeds in knots
   currentTrip.place = document.getElementById('tripPlace').value.trim();
   currentTrip.notes = document.getElementById('tripNotes').value;
   const boat = state.boats.find(b=>b.id===document.getElementById('activeBoatSelect').value);
