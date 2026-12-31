@@ -588,6 +588,7 @@ function editTrip(){
   document.getElementById('gusts').value = gustsNum;
   document.getElementById('waveDir').value = trip.weather?.waveDir || 'N';
   document.getElementById('seaState').value = trip.weather?.seaState || 'Moderate';
+  document.getElementById('sky').value = trip.weather?.sky || 'Clear / Sunny';
   document.getElementById('waveHeight').value = trip.weather?.waveHeight || 0.5;
   document.getElementById('temp').value = trip.weather?.temp || 20;
   document.getElementById('tripNotes').value = trip.notes || '';
@@ -642,6 +643,7 @@ async function resumeActiveTripIfAny(){
   document.getElementById('tripTitle').value = currentTrip._customTitle ? currentTrip.title : '';
   document.getElementById('tripPlace').value = currentTrip.place || '';
   document.getElementById('activeBoatSelect').value = currentTrip.boatId || '';
+  englishWeather(currentTrip.weather); // a journey or draft saved by an older version
   document.getElementById('windDir').value = currentTrip.weather?.windDir || 'N';
   document.getElementById('windSpeed').value = currentTrip.weather?.windSpeed ?? 8;
   document.getElementById('gusts').value = currentTrip.weather?.gusts ?? 10;

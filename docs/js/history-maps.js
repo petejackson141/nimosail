@@ -219,6 +219,7 @@ async function openTripDetail(id, from, friendView){
   openTripId = friendView ? null : id;
   const trip = friendView ? friendView.trip : await storeGet('trip:'+id);
   if(!trip){ showToast(t('toast.tripLoadFail')); return; }
+  englishWeather(trip.weather);
   window._friendDetail = friendView || null;
   document.getElementById('detailEditBtn').style.display = friendView ? 'none' : '';
   document.getElementById('detailDeleteBtn').style.display = friendView ? 'none' : '';

@@ -1811,6 +1811,19 @@ function currentLocale(){ return currentLang==='he' ? 'he-IL' : 'en-US'; }
 const SEA_STATE_KEYS = {'Calm':'sea.calm','Slight':'sea.slight','Moderate':'sea.moderate','Rough':'sea.rough','Very Rough':'sea.veryRough'};
 function seaStateLabel(v){ return v ? (SEA_STATE_KEYS[v] ? t(SEA_STATE_KEYS[v]) : v) : ''; }
 function compassLabel(v){ return v ? t('compass.'+v) : ''; }
+// Weather is stored as English words in every language. Sails saved before 31.12.2026 may hold the
+// translated word instead (e.g. 'צפ' for N): turn those back. Changes the object it is given.
+function englishWeather(w){
+  if(!w) return w;
+  const compass = {}; ['N','NE','E','SE','S','SW','W','NW'].forEach(d=>{ compass[d] = 'compass.'+d; });
+  [['sky',SKY_KEYS],['windDir',compass],['waveDir',compass],['seaState',SEA_STATE_KEYS]].forEach(([field,keys])=>{
+    const v = w[field];
+    if(!v || keys[v]) return;
+    const found = Object.keys(keys).find(k=>Object.values(TRANSLATIONS).some(words=>words[keys[k]]===v));
+    if(found) w[field] = found;
+  });
+  return w;
+}
 const SKY_KEYS = {'Clear / Sunny':'sky.clear','Partly Cloudy':'sky.partlyCloudy','Cloudy':'sky.cloudy','Fog':'sky.fog','Rain':'sky.rain','Thunderstorm':'sky.thunderstorm','Snow':'sky.snow'};
 const SKY_ICONS = {'Clear / Sunny':'☀️','Partly Cloudy':'⛅','Cloudy':'☁️','Fog':'🌫️','Rain':'🌧️','Thunderstorm':'⛈️','Snow':'❄️'};
 // Sails saved without a typed title carry an English automatic one; show it in the app's language.
